@@ -1,15 +1,118 @@
 {
+  "protocol": "rest",
+  "auth": {
+    "oauth2": {
+      "scopes": {
+        "https://www.googleapis.com/auth/firebase": {
+          "description": "View and administer all your Firebase data and settings"
+        },
+        "https://www.googleapis.com/auth/cloud-platform": {
+          "description": "See, edit, configure, and delete your Google Cloud data and see the email address for your Google Account."
+        }
+      }
+    }
+  },
+  "batchPath": "batch",
+  "version": "v1beta",
+  "revision": "20261210",
+  "schemas": {
+    "Bucket": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "description": "Output only. Resource name of the bucket.",
+          "type": "string",
+          "readOnly": true
+        }
+      },
+      "id": "Bucket",
+      "description": "A storage bucket and its relation to a parent Firebase project."
+    },
+    "DefaultBucket": {
+      "properties": {
+        "location": {
+          "description": "Required. Immutable. Location of the default bucket.",
+          "type": "string"
+        },
+        "bucket": {
+          "readOnly": true,
+          "$ref": "Bucket",
+          "description": "Output only. Underlying bucket resource."
+        },
+        "storageClass": {
+          "description": "Immutable. Storage class of the default bucket. Supported values are available at https://cloud.google.com/storage/docs/storage-classes#classes.",
+          "type": "string"
+        },
+        "name": {
+          "type": "string",
+          "description": "Identifier. Resource name of the default bucket."
+        }
+      },
+      "type": "object",
+      "description": "Spark tier-eligible Cloud Storage bucket. One per project. This resource exists if the underlying Cloud Storage bucket exists and it is linked to your Firebase project. See https://firebase.google.com/pricing for pricing details.",
+      "id": "DefaultBucket"
+    },
+    "ListBucketsResponse": {
+      "description": "The response returned by `ListBuckets`.",
+      "type": "object",
+      "id": "ListBucketsResponse",
+      "properties": {
+        "buckets": {
+          "items": {
+            "$ref": "Bucket"
+          },
+          "description": "The list of linked buckets.",
+          "type": "array"
+        },
+        "nextPageToken": {
+          "type": "string",
+          "description": "A token that can be sent as `page_token` to retrieve the next page. If this field is omitted, there are no subsequent pages."
+        }
+      }
+    },
+    "Empty": {
+      "id": "Empty",
+      "description": "A generic empty message that you can re-use to avoid defining duplicated empty messages in your APIs. A typical example is to use it as the request or the response type of an API method. For instance: service Foo { rpc Bar(google.protobuf.Empty) returns (google.protobuf.Empty); }",
+      "properties": {},
+      "type": "object"
+    },
+    "RemoveFirebaseRequest": {
+      "properties": {},
+      "type": "object",
+      "id": "RemoveFirebaseRequest",
+      "description": "The request used to unlink a Google Cloud Storage bucket from a Firebase project."
+    },
+    "AddFirebaseRequest": {
+      "description": "The request used to link a Google Cloud Storage bucket to a Firebase project.",
+      "type": "object",
+      "properties": {},
+      "id": "AddFirebaseRequest"
+    }
+  },
+  "name": "firebasestorage",
+  "canonicalName": "Firebasestorage",
+  "fullyEncodeReservedExpansion": true,
+  "title": "Cloud Storage for Firebase API",
+  "basePath": "",
+  "kind": "discovery#restDescription",
+  "version_module": true,
+  "baseUrl": "https://firebasestorage.googleapis.com/",
+  "id": "firebasestorage:v1beta",
+  "icons": {
+    "x32": "http://www.google.com/images/icons/product/search-32.gif",
+    "x16": "http://www.google.com/images/icons/product/search-16.gif"
+  },
+  "servicePath": "",
+  "rootUrl": "https://firebasestorage.googleapis.com/",
+  "documentationLink": "https://firebase.google.com/docs/storage",
   "resources": {
     "projects": {
       "resources": {
         "defaultBucket": {
           "methods": {
             "create": {
-              "id": "firebasestorage.projects.defaultBucket.create",
+              "httpMethod": "POST",
               "description": "Creates a Spark tier-eligible Cloud Storage bucket and links it to your Firebase project. If the default bucket already exists, this method will re-link it to your Firebase project. See https://firebase.google.com/pricing for pricing details.",
-              "parameterOrder": [
-                "parent"
-              ],
               "flatPath": "v1beta/projects/{projectsId}/defaultBucket",
               "request": {
                 "$ref": "DefaultBucket"
@@ -18,281 +121,255 @@
                 "https://www.googleapis.com/auth/cloud-platform",
                 "https://www.googleapis.com/auth/firebase"
               ],
-              "response": {
-                "$ref": "DefaultBucket"
-              },
-              "httpMethod": "POST",
+              "path": "v1beta/{+parent}/defaultBucket",
+              "id": "firebasestorage.projects.defaultBucket.create",
               "parameters": {
                 "parent": {
-                  "description": "Required. The parent resource where the default bucket will be created, `projects/{project_id_or_number}`.",
                   "pattern": "^projects/[^/]+$",
+                  "type": "string",
                   "location": "path",
-                  "required": true,
-                  "type": "string"
+                  "description": "Required. The parent resource where the default bucket will be created, `projects/{project_id_or_number}`.",
+                  "required": true
                 }
               },
-              "path": "v1beta/{+parent}/defaultBucket"
+              "parameterOrder": [
+                "parent"
+              ],
+              "response": {
+                "$ref": "DefaultBucket"
+              }
             }
           }
         },
         "buckets": {
           "methods": {
-            "list": {
-              "httpMethod": "GET",
-              "parameters": {
-                "parent": {
-                  "description": "Required. Resource name of the parent Firebase project, `projects/{project_id_or_number}`.",
-                  "pattern": "^projects/[^/]+$",
-                  "type": "string",
-                  "required": true,
-                  "location": "path"
-                },
-                "pageSize": {
-                  "description": "The maximum number of buckets to return. If not set, the server will use a reasonable default.",
-                  "type": "integer",
-                  "location": "query",
-                  "format": "int32"
-                },
-                "pageToken": {
-                  "type": "string",
-                  "location": "query",
-                  "description": "A page token, received from a previous `ListBuckets` call. Provide this to retrieve the subsequent page. When paginating, all other parameters provided to `ListBuckets` must match the call that provided the page token."
-                }
-              },
-              "flatPath": "v1beta/projects/{projectsId}/buckets",
-              "description": "Lists the linked storage buckets for a project.",
-              "path": "v1beta/{+parent}/buckets",
-              "response": {
-                "$ref": "ListBucketsResponse"
-              },
-              "parameterOrder": [
-                "parent"
-              ],
-              "scopes": [
-                "https://www.googleapis.com/auth/cloud-platform",
-                "https://www.googleapis.com/auth/firebase"
-              ],
-              "id": "firebasestorage.projects.buckets.list"
-            },
-            "addFirebase": {
-              "path": "v1beta/{+bucket}:addFirebase",
-              "parameterOrder": [
-                "bucket"
-              ],
-              "description": "Links a Google Cloud Storage bucket to a Firebase project.",
+            "get": {
               "response": {
                 "$ref": "Bucket"
               },
+              "parameters": {
+                "name": {
+                  "location": "path",
+                  "description": "Required. Resource name of the bucket, mirrors the ID of the underlying Google Cloud Storage bucket, `projects/{project_id_or_number}/buckets/{bucket_id}`.",
+                  "required": true,
+                  "pattern": "^projects/[^/]+/buckets/[^/]+$",
+                  "type": "string"
+                }
+              },
+              "id": "firebasestorage.projects.buckets.get",
               "scopes": [
                 "https://www.googleapis.com/auth/cloud-platform",
                 "https://www.googleapis.com/auth/firebase"
               ],
-              "parameters": {
-                "bucket": {
-                  "required": true,
-                  "description": "Required. Resource name of the bucket, mirrors the ID of the underlying Google Cloud Storage bucket, `projects/{project_id_or_number}/buckets/{bucket_id}`.",
-                  "location": "path",
-                  "type": "string",
-                  "pattern": "^projects/[^/]+/buckets/[^/]+$"
-                }
-              },
-              "id": "firebasestorage.projects.buckets.addFirebase",
-              "httpMethod": "POST",
-              "request": {
-                "$ref": "AddFirebaseRequest"
-              },
-              "flatPath": "v1beta/projects/{projectsId}/buckets/{bucketsId}:addFirebase"
+              "httpMethod": "GET",
+              "description": "Gets a single linked storage bucket.",
+              "parameterOrder": [
+                "name"
+              ],
+              "path": "v1beta/{+name}",
+              "flatPath": "v1beta/projects/{projectsId}/buckets/{bucketsId}"
             },
             "removeFirebase": {
-              "id": "firebasestorage.projects.buckets.removeFirebase",
+              "scopes": [
+                "https://www.googleapis.com/auth/cloud-platform",
+                "https://www.googleapis.com/auth/firebase"
+              ],
               "parameterOrder": [
                 "bucket"
               ],
-              "flatPath": "v1beta/projects/{projectsId}/buckets/{bucketsId}:removeFirebase",
-              "scopes": [
-                "https://www.googleapis.com/auth/cloud-platform",
-                "https://www.googleapis.com/auth/firebase"
-              ],
-              "httpMethod": "POST",
-              "parameters": {
-                "bucket": {
-                  "required": true,
-                  "location": "path",
-                  "type": "string",
-                  "description": "Required. Resource name of the bucket, mirrors the ID of the underlying Google Cloud Storage bucket, `projects/{project_id_or_number}/buckets/{bucket_id}`.",
-                  "pattern": "^projects/[^/]+/buckets/[^/]+$"
-                }
-              },
+              "id": "firebasestorage.projects.buckets.removeFirebase",
               "response": {
                 "$ref": "Empty"
+              },
+              "parameters": {
+                "bucket": {
+                  "pattern": "^projects/[^/]+/buckets/[^/]+$",
+                  "type": "string",
+                  "required": true,
+                  "description": "Required. Resource name of the bucket, mirrors the ID of the underlying Google Cloud Storage bucket, `projects/{project_id_or_number}/buckets/{bucket_id}`.",
+                  "location": "path"
+                }
               },
               "description": "Unlinks a linked Google Cloud Storage bucket from a Firebase project.",
               "request": {
                 "$ref": "RemoveFirebaseRequest"
               },
+              "httpMethod": "POST",
+              "flatPath": "v1beta/projects/{projectsId}/buckets/{bucketsId}:removeFirebase",
               "path": "v1beta/{+bucket}:removeFirebase"
             },
-            "get": {
-              "id": "firebasestorage.projects.buckets.get",
-              "description": "Gets a single linked storage bucket.",
-              "flatPath": "v1beta/projects/{projectsId}/buckets/{bucketsId}",
+            "list": {
+              "response": {
+                "$ref": "ListBucketsResponse"
+              },
+              "description": "Lists the linked storage buckets for a project.",
+              "path": "v1beta/{+parent}/buckets",
               "scopes": [
                 "https://www.googleapis.com/auth/cloud-platform",
                 "https://www.googleapis.com/auth/firebase"
               ],
+              "id": "firebasestorage.projects.buckets.list",
               "httpMethod": "GET",
               "parameterOrder": [
-                "name"
+                "parent"
               ],
+              "parameters": {
+                "pageToken": {
+                  "description": "A page token, received from a previous `ListBuckets` call. Provide this to retrieve the subsequent page. When paginating, all other parameters provided to `ListBuckets` must match the call that provided the page token.",
+                  "location": "query",
+                  "type": "string"
+                },
+                "pageSize": {
+                  "location": "query",
+                  "type": "integer",
+                  "description": "The maximum number of buckets to return. If not set, the server will use a reasonable default.",
+                  "format": "int32"
+                },
+                "parent": {
+                  "description": "Required. Resource name of the parent Firebase project, `projects/{project_id_or_number}`.",
+                  "type": "string",
+                  "required": true,
+                  "pattern": "^projects/[^/]+$",
+                  "location": "path"
+                }
+              },
+              "flatPath": "v1beta/projects/{projectsId}/buckets"
+            },
+            "addFirebase": {
+              "parameters": {
+                "bucket": {
+                  "pattern": "^projects/[^/]+/buckets/[^/]+$",
+                  "description": "Required. Resource name of the bucket, mirrors the ID of the underlying Google Cloud Storage bucket, `projects/{project_id_or_number}/buckets/{bucket_id}`.",
+                  "location": "path",
+                  "required": true,
+                  "type": "string"
+                }
+              },
+              "path": "v1beta/{+bucket}:addFirebase",
               "response": {
                 "$ref": "Bucket"
               },
-              "path": "v1beta/{+name}",
-              "parameters": {
-                "name": {
-                  "location": "path",
-                  "pattern": "^projects/[^/]+/buckets/[^/]+$",
-                  "type": "string",
-                  "required": true,
-                  "description": "Required. Resource name of the bucket, mirrors the ID of the underlying Google Cloud Storage bucket, `projects/{project_id_or_number}/buckets/{bucket_id}`."
-                }
-              }
+              "scopes": [
+                "https://www.googleapis.com/auth/cloud-platform",
+                "https://www.googleapis.com/auth/firebase"
+              ],
+              "flatPath": "v1beta/projects/{projectsId}/buckets/{bucketsId}:addFirebase",
+              "request": {
+                "$ref": "AddFirebaseRequest"
+              },
+              "parameterOrder": [
+                "bucket"
+              ],
+              "id": "firebasestorage.projects.buckets.addFirebase",
+              "description": "Links a Google Cloud Storage bucket to a Firebase project.",
+              "httpMethod": "POST"
             }
           }
         }
       },
       "methods": {
         "deleteDefaultBucket": {
+          "description": "Unlinks and deletes the default bucket.",
           "parameterOrder": [
             "name"
           ],
-          "path": "v1beta/{+name}",
-          "description": "Unlinks and deletes the default bucket.",
-          "id": "firebasestorage.projects.deleteDefaultBucket",
-          "httpMethod": "DELETE",
+          "response": {
+            "$ref": "Empty"
+          },
           "scopes": [
             "https://www.googleapis.com/auth/cloud-platform",
             "https://www.googleapis.com/auth/firebase"
           ],
+          "httpMethod": "DELETE",
           "parameters": {
             "name": {
               "description": "Required. The name of the default bucket to delete, `projects/{project_id_or_number}/defaultBucket`.",
               "pattern": "^projects/[^/]+/defaultBucket$",
-              "required": true,
               "type": "string",
-              "location": "path"
+              "location": "path",
+              "required": true
             }
           },
-          "flatPath": "v1beta/projects/{projectsId}/defaultBucket",
-          "response": {
-            "$ref": "Empty"
-          }
+          "id": "firebasestorage.projects.deleteDefaultBucket",
+          "path": "v1beta/{+name}",
+          "flatPath": "v1beta/projects/{projectsId}/defaultBucket"
         },
         "getDefaultBucket": {
-          "parameters": {
-            "name": {
-              "pattern": "^projects/[^/]+/defaultBucket$",
-              "description": "Required. The name of the default bucket to retrieve, `projects/{project_id_or_number}/defaultBucket`.",
-              "location": "path",
-              "required": true,
-              "type": "string"
-            }
-          },
-          "httpMethod": "GET",
           "description": "Gets the default bucket.",
-          "response": {
-            "$ref": "DefaultBucket"
-          },
-          "path": "v1beta/{+name}",
-          "flatPath": "v1beta/projects/{projectsId}/defaultBucket",
           "scopes": [
             "https://www.googleapis.com/auth/cloud-platform",
             "https://www.googleapis.com/auth/firebase"
           ],
+          "parameters": {
+            "name": {
+              "type": "string",
+              "description": "Required. The name of the default bucket to retrieve, `projects/{project_id_or_number}/defaultBucket`.",
+              "location": "path",
+              "required": true,
+              "pattern": "^projects/[^/]+/defaultBucket$"
+            }
+          },
+          "flatPath": "v1beta/projects/{projectsId}/defaultBucket",
+          "response": {
+            "$ref": "DefaultBucket"
+          },
           "id": "firebasestorage.projects.getDefaultBucket",
           "parameterOrder": [
             "name"
-          ]
+          ],
+          "httpMethod": "GET",
+          "path": "v1beta/{+name}"
         }
       }
     }
   },
-  "icons": {
-    "x32": "http://www.google.com/images/icons/product/search-32.gif",
-    "x16": "http://www.google.com/images/icons/product/search-16.gif"
-  },
-  "title": "Cloud Storage for Firebase API",
-  "rootUrl": "https://firebasestorage.googleapis.com/",
-  "kind": "discovery#restDescription",
-  "mtlsRootUrl": "https://firebasestorage.mtls.googleapis.com/",
-  "version": "v1beta",
+  "ownerDomain": "google.com",
+  "discoveryVersion": "v1",
   "ownerName": "Google",
-  "batchPath": "batch",
-  "auth": {
-    "oauth2": {
-      "scopes": {
-        "https://www.googleapis.com/auth/cloud-platform": {
-          "description": "See, edit, configure, and delete your Google Cloud data and see the email address for your Google Account."
-        },
-        "https://www.googleapis.com/auth/firebase": {
-          "description": "View and administer all your Firebase data and settings"
-        }
-      }
-    }
-  },
-  "documentationLink": "https://firebase.google.com/docs/storage",
+  "description": "The Cloud Storage for Firebase API enables programmatic management of Cloud Storage buckets for use in Firebase projects",
+  "mtlsRootUrl": "https://firebasestorage.mtls.googleapis.com/",
   "parameters": {
+    "oauth_token": {
+      "location": "query",
+      "description": "OAuth 2.0 token for the current user.",
+      "type": "string"
+    },
+    "callback": {
+      "location": "query",
+      "description": "JSONP",
+      "type": "string"
+    },
+    "prettyPrint": {
+      "location": "query",
+      "type": "boolean",
+      "default": "true",
+      "description": "Returns response with indentations and line breaks."
+    },
     "alt": {
-      "type": "string",
+      "description": "Data format for response.",
       "enumDescriptions": [
         "Responses with Content-Type of application/json",
         "Media download with context-dependent Content-Type",
         "Responses with Content-Type of application/x-protobuf"
       ],
-      "default": "json",
       "location": "query",
-      "description": "Data format for response.",
       "enum": [
         "json",
         "media",
         "proto"
-      ]
-    },
-    "uploadType": {
-      "type": "string",
-      "description": "Legacy upload protocol for media (e.g. \"media\", \"multipart\").",
-      "location": "query"
-    },
-    "prettyPrint": {
-      "default": "true",
-      "type": "boolean",
-      "location": "query",
-      "description": "Returns response with indentations and line breaks."
-    },
-    "oauth_token": {
-      "description": "OAuth 2.0 token for the current user.",
-      "type": "string",
-      "location": "query"
-    },
-    "callback": {
-      "description": "JSONP",
-      "type": "string",
-      "location": "query"
-    },
-    "upload_protocol": {
-      "description": "Upload protocol for media (e.g. \"raw\", \"multipart\").",
-      "location": "query",
+      ],
+      "default": "json",
       "type": "string"
     },
-    "quotaUser": {
+    "key": {
+      "description": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
       "type": "string",
-      "description": "Available to use for quota purposes for server-side applications. Can be any arbitrary string assigned to a user, but should not exceed 40 characters.",
       "location": "query"
     },
-    "key": {
-      "type": "string",
-      "description": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
-      "location": "query"
+    "fields": {
+      "location": "query",
+      "description": "Selector specifying which fields to include in a partial response.",
+      "type": "string"
     },
     "access_token": {
       "location": "query",
@@ -300,109 +377,32 @@
       "type": "string"
     },
     "$.xgafv": {
-      "description": "V1 error format.",
-      "location": "query",
       "type": "string",
       "enumDescriptions": [
         "v1 error format",
         "v2 error format"
       ],
+      "location": "query",
+      "description": "V1 error format.",
       "enum": [
         "1",
         "2"
       ]
     },
-    "fields": {
+    "uploadType": {
+      "description": "Legacy upload protocol for media (e.g. \"media\", \"multipart\").",
       "type": "string",
+      "location": "query"
+    },
+    "quotaUser": {
       "location": "query",
-      "description": "Selector specifying which fields to include in a partial response."
+      "description": "Available to use for quota purposes for server-side applications. Can be any arbitrary string assigned to a user, but should not exceed 40 characters.",
+      "type": "string"
+    },
+    "upload_protocol": {
+      "type": "string",
+      "description": "Upload protocol for media (e.g. \"raw\", \"multipart\").",
+      "location": "query"
     }
-  },
-  "schemas": {
-    "Empty": {
-      "properties": {},
-      "description": "A generic empty message that you can re-use to avoid defining duplicated empty messages in your APIs. A typical example is to use it as the request or the response type of an API method. For instance: service Foo { rpc Bar(google.protobuf.Empty) returns (google.protobuf.Empty); }",
-      "type": "object",
-      "id": "Empty"
-    },
-    "ListBucketsResponse": {
-      "id": "ListBucketsResponse",
-      "properties": {
-        "nextPageToken": {
-          "description": "A token that can be sent as `page_token` to retrieve the next page. If this field is omitted, there are no subsequent pages.",
-          "type": "string"
-        },
-        "buckets": {
-          "type": "array",
-          "items": {
-            "$ref": "Bucket"
-          },
-          "description": "The list of linked buckets."
-        }
-      },
-      "description": "The response returned by `ListBuckets`.",
-      "type": "object"
-    },
-    "Bucket": {
-      "type": "object",
-      "description": "A storage bucket and its relation to a parent Firebase project.",
-      "id": "Bucket",
-      "properties": {
-        "name": {
-          "type": "string",
-          "description": "Output only. Resource name of the bucket.",
-          "readOnly": true
-        }
-      }
-    },
-    "AddFirebaseRequest": {
-      "id": "AddFirebaseRequest",
-      "description": "The request used to link a Google Cloud Storage bucket to a Firebase project.",
-      "type": "object",
-      "properties": {}
-    },
-    "RemoveFirebaseRequest": {
-      "properties": {},
-      "id": "RemoveFirebaseRequest",
-      "type": "object",
-      "description": "The request used to unlink a Google Cloud Storage bucket from a Firebase project."
-    },
-    "DefaultBucket": {
-      "properties": {
-        "name": {
-          "description": "Identifier. Resource name of the default bucket.",
-          "type": "string"
-        },
-        "storageClass": {
-          "description": "Immutable. Storage class of the default bucket. Supported values are available at https://cloud.google.com/storage/docs/storage-classes#classes.",
-          "type": "string"
-        },
-        "location": {
-          "description": "Required. Immutable. Location of the default bucket.",
-          "type": "string"
-        },
-        "bucket": {
-          "description": "Output only. Underlying bucket resource.",
-          "$ref": "Bucket",
-          "readOnly": true
-        }
-      },
-      "id": "DefaultBucket",
-      "type": "object",
-      "description": "Spark tier-eligible Cloud Storage bucket. One per project. This resource exists if the underlying Cloud Storage bucket exists and it is linked to your Firebase project. See https://firebase.google.com/pricing for pricing details."
-    }
-  },
-  "servicePath": "",
-  "fullyEncodeReservedExpansion": true,
-  "basePath": "",
-  "protocol": "rest",
-  "id": "firebasestorage:v1beta",
-  "ownerDomain": "google.com",
-  "baseUrl": "https://firebasestorage.googleapis.com/",
-  "name": "firebasestorage",
-  "canonicalName": "Firebasestorage",
-  "version_module": true,
-  "revision": "20261209",
-  "description": "The Cloud Storage for Firebase API enables programmatic management of Cloud Storage buckets for use in Firebase projects",
-  "discoveryVersion": "v1"
+  }
 }

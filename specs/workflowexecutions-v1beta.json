@@ -1,123 +1,88 @@
 {
-  "id": "workflowexecutions:v1beta",
-  "description": "Execute workflows created with Workflows API.",
+  "protocol": "rest",
+  "basePath": "",
+  "icons": {
+    "x32": "http://www.google.com/images/icons/product/search-32.gif",
+    "x16": "http://www.google.com/images/icons/product/search-16.gif"
+  },
   "schemas": {
-    "Status": {
-      "properties": {
-        "currentSteps": {
-          "description": "A list of currently executing or last executed step names for the workflow execution currently running. If the workflow has succeeded or failed, this is the last attempted or executed step. Presently, if the current step is inside a subworkflow, the list only includes that step. In the future, the list will contain items for each step in the call stack, starting with the outermost step in the `main` subworkflow, and ending with the most deeply nested step.",
-          "type": "array",
-          "items": {
-            "$ref": "Step"
-          }
-        }
-      },
-      "description": "Represents the current status of this execution.",
-      "id": "Status",
-      "type": "object"
-    },
-    "Position": {
-      "description": "Position contains source position information about the stack trace element such as line number, column number and length of the code block in bytes.",
+    "CancelExecutionRequest": {
       "type": "object",
-      "properties": {
-        "column": {
-          "type": "string",
-          "format": "int64",
-          "description": "The source code column position (of the line) the current instruction was generated from."
-        },
-        "length": {
-          "format": "int64",
-          "description": "The number of bytes of source code making up this stack trace element.",
-          "type": "string"
-        },
-        "line": {
-          "description": "The source code line number the current instruction was generated from.",
-          "format": "int64",
-          "type": "string"
-        }
-      },
-      "id": "Position"
+      "description": "Request for the CancelExecution method.",
+      "properties": {},
+      "id": "CancelExecutionRequest"
     },
     "Error": {
+      "id": "Error",
+      "description": "Error describes why the execution was abnormally terminated.",
+      "type": "object",
       "properties": {
-        "context": {
-          "description": "Human-readable stack trace string.",
+        "payload": {
+          "description": "Error message and data returned represented as a JSON string.",
           "type": "string"
+        },
+        "context": {
+          "type": "string",
+          "description": "Human-readable stack trace string."
         },
         "stackTrace": {
           "description": "Stack trace with detailed information of where error was generated.",
           "$ref": "StackTrace"
-        },
-        "payload": {
-          "description": "Error message and data returned represented as a JSON string.",
-          "type": "string"
         }
-      },
-      "id": "Error",
-      "description": "Error describes why the execution was abnormally terminated.",
-      "type": "object"
+      }
+    },
+    "ListExecutionsResponse": {
+      "type": "object",
+      "id": "ListExecutionsResponse",
+      "description": "Response for the ListExecutions method.",
+      "properties": {
+        "executions": {
+          "type": "array",
+          "description": "The executions which match the request.",
+          "items": {
+            "$ref": "Execution"
+          }
+        },
+        "nextPageToken": {
+          "type": "string",
+          "description": "A token, which can be sent as `page_token` to retrieve the next page. If this field is omitted, there are no subsequent pages."
+        }
+      }
+    },
+    "Position": {
+      "description": "Position contains source position information about the stack trace element such as line number, column number and length of the code block in bytes.",
+      "id": "Position",
+      "type": "object",
+      "properties": {
+        "column": {
+          "format": "int64",
+          "type": "string",
+          "description": "The source code column position (of the line) the current instruction was generated from."
+        },
+        "length": {
+          "description": "The number of bytes of source code making up this stack trace element.",
+          "type": "string",
+          "format": "int64"
+        },
+        "line": {
+          "type": "string",
+          "description": "The source code line number the current instruction was generated from.",
+          "format": "int64"
+        }
+      }
     },
     "Execution": {
       "type": "object",
+      "id": "Execution",
+      "description": "A running instance of a [Workflow](/workflows/docs/reference/rest/v1beta/projects.locations.workflows).",
       "properties": {
-        "error": {
-          "$ref": "Error",
-          "description": "Output only. The error which caused the execution to finish prematurely. The value is only present if the execution's state is `FAILED` or `CANCELLED`.",
-          "readOnly": true
-        },
         "status": {
           "$ref": "Status",
           "readOnly": true,
           "description": "Output only. Status tracks the current steps and progress data of this execution."
         },
-        "startTime": {
-          "type": "string",
-          "description": "Output only. Marks the beginning of execution.",
-          "format": "google-datetime",
-          "readOnly": true
-        },
-        "argument": {
-          "type": "string",
-          "description": "Input parameters of the execution represented as a JSON string. The size limit is 32KB. *Note*: If you are using the REST API directly to run your workflow, you must escape any JSON string value of `argument`. Example: `'{\"argument\":\"{\\\"firstName\\\":\\\"FIRST\\\",\\\"lastName\\\":\\\"LAST\\\"}\"}'`"
-        },
-        "result": {
-          "type": "string",
-          "description": "Output only. Output of the execution represented as a JSON string. The value can only be present if the execution's state is `SUCCEEDED`.",
-          "readOnly": true
-        },
-        "endTime": {
-          "readOnly": true,
-          "format": "google-datetime",
-          "type": "string",
-          "description": "Output only. Marks the end of execution, successful or not."
-        },
-        "name": {
-          "readOnly": true,
-          "type": "string",
-          "description": "Output only. The resource name of the execution. Format: projects/{project}/locations/{location}/workflows/{workflow}/executions/{execution}"
-        },
-        "workflowRevisionId": {
-          "readOnly": true,
-          "type": "string",
-          "description": "Output only. Revision of the workflow this execution is using."
-        },
-        "callLogLevel": {
-          "description": "The call logging level associated to this execution.",
-          "enum": [
-            "CALL_LOG_LEVEL_UNSPECIFIED",
-            "LOG_ALL_CALLS",
-            "LOG_ERRORS_ONLY"
-          ],
-          "enumDescriptions": [
-            "No call logging level specified.",
-            "Log all call steps within workflows, all call returns, and all exceptions raised.",
-            "Log only exceptions that are raised from call steps within workflows."
-          ],
-          "type": "string"
-        },
         "state": {
-          "type": "string",
-          "description": "Output only. Current state of the execution.",
+          "readOnly": true,
           "enumDescriptions": [
             "Invalid state.",
             "The execution is in progress.",
@@ -136,32 +101,92 @@
             "UNAVAILABLE",
             "QUEUED"
           ],
-          "readOnly": true
-        }
-      },
-      "id": "Execution",
-      "description": "A running instance of a [Workflow](/workflows/docs/reference/rest/v1beta/projects.locations.workflows)."
-    },
-    "StackTraceElement": {
-      "type": "object",
-      "description": "A single stack element (frame) where an error occurred.",
-      "properties": {
-        "position": {
-          "$ref": "Position",
-          "description": "The source position information of the stack trace element."
-        },
-        "routine": {
-          "description": "The routine where the error occurred.",
+          "description": "Output only. Current state of the execution.",
           "type": "string"
         },
-        "step": {
+        "result": {
+          "description": "Output only. Output of the execution represented as a JSON string. The value can only be present if the execution's state is `SUCCEEDED`.",
+          "readOnly": true,
+          "type": "string"
+        },
+        "error": {
+          "description": "Output only. The error which caused the execution to finish prematurely. The value is only present if the execution's state is `FAILED` or `CANCELLED`.",
+          "readOnly": true,
+          "$ref": "Error"
+        },
+        "workflowRevisionId": {
+          "readOnly": true,
           "type": "string",
-          "description": "The step the error occurred at."
+          "description": "Output only. Revision of the workflow this execution is using."
+        },
+        "callLogLevel": {
+          "description": "The call logging level associated to this execution.",
+          "enumDescriptions": [
+            "No call logging level specified.",
+            "Log all call steps within workflows, all call returns, and all exceptions raised.",
+            "Log only exceptions that are raised from call steps within workflows."
+          ],
+          "enum": [
+            "CALL_LOG_LEVEL_UNSPECIFIED",
+            "LOG_ALL_CALLS",
+            "LOG_ERRORS_ONLY"
+          ],
+          "type": "string"
+        },
+        "argument": {
+          "description": "Input parameters of the execution represented as a JSON string. The size limit is 32KB. *Note*: If you are using the REST API directly to run your workflow, you must escape any JSON string value of `argument`. Example: `'{\"argument\":\"{\\\"firstName\\\":\\\"FIRST\\\",\\\"lastName\\\":\\\"LAST\\\"}\"}'`",
+          "type": "string"
+        },
+        "startTime": {
+          "type": "string",
+          "format": "google-datetime",
+          "readOnly": true,
+          "description": "Output only. Marks the beginning of execution."
+        },
+        "endTime": {
+          "description": "Output only. Marks the end of execution, successful or not.",
+          "format": "google-datetime",
+          "readOnly": true,
+          "type": "string"
+        },
+        "name": {
+          "description": "Output only. The resource name of the execution. Format: projects/{project}/locations/{location}/workflows/{workflow}/executions/{execution}",
+          "readOnly": true,
+          "type": "string"
+        }
+      }
+    },
+    "Status": {
+      "id": "Status",
+      "properties": {
+        "currentSteps": {
+          "description": "A list of currently executing or last executed step names for the workflow execution currently running. If the workflow has succeeded or failed, this is the last attempted or executed step. Presently, if the current step is inside a subworkflow, the list only includes that step. In the future, the list will contain items for each step in the call stack, starting with the outermost step in the `main` subworkflow, and ending with the most deeply nested step.",
+          "items": {
+            "$ref": "Step"
+          },
+          "type": "array"
         }
       },
-      "id": "StackTraceElement"
+      "description": "Represents the current status of this execution.",
+      "type": "object"
+    },
+    "StackTrace": {
+      "description": "A collection of stack elements (frames) where an error occurred.",
+      "properties": {
+        "elements": {
+          "items": {
+            "$ref": "StackTraceElement"
+          },
+          "description": "An array of stack elements.",
+          "type": "array"
+        }
+      },
+      "id": "StackTrace",
+      "type": "object"
     },
     "Step": {
+      "type": "object",
+      "description": "Represents a step of the workflow this execution is running.",
       "properties": {
         "step": {
           "description": "Name of a step within the routine.",
@@ -172,146 +197,214 @@
           "description": "Name of a routine within the workflow."
         }
       },
-      "type": "object",
-      "id": "Step",
-      "description": "Represents a step of the workflow this execution is running."
+      "id": "Step"
     },
-    "StackTrace": {
-      "type": "object",
-      "id": "StackTrace",
-      "description": "A collection of stack elements (frames) where an error occurred.",
+    "StackTraceElement": {
       "properties": {
-        "elements": {
-          "type": "array",
-          "description": "An array of stack elements.",
-          "items": {
-            "$ref": "StackTraceElement"
-          }
-        }
-      }
-    },
-    "ListExecutionsResponse": {
-      "type": "object",
-      "description": "Response for the ListExecutions method.",
-      "properties": {
-        "nextPageToken": {
-          "type": "string",
-          "description": "A token, which can be sent as `page_token` to retrieve the next page. If this field is omitted, there are no subsequent pages."
+        "routine": {
+          "description": "The routine where the error occurred.",
+          "type": "string"
         },
-        "executions": {
-          "items": {
-            "$ref": "Execution"
-          },
-          "description": "The executions which match the request.",
-          "type": "array"
+        "step": {
+          "description": "The step the error occurred at.",
+          "type": "string"
+        },
+        "position": {
+          "description": "The source position information of the stack trace element.",
+          "$ref": "Position"
         }
       },
-      "id": "ListExecutionsResponse"
-    },
-    "CancelExecutionRequest": {
-      "description": "Request for the CancelExecution method.",
-      "properties": {},
-      "id": "CancelExecutionRequest",
+      "id": "StackTraceElement",
+      "description": "A single stack element (frame) where an error occurred.",
       "type": "object"
     }
   },
-  "revision": "20261201",
-  "title": "Workflow Executions API",
-  "parameters": {
-    "uploadType": {
-      "description": "Legacy upload protocol for media (e.g. \"media\", \"multipart\").",
-      "type": "string",
-      "location": "query"
-    },
-    "access_token": {
-      "description": "OAuth access token.",
-      "location": "query",
-      "type": "string"
-    },
-    "quotaUser": {
-      "type": "string",
-      "description": "Available to use for quota purposes for server-side applications. Can be any arbitrary string assigned to a user, but should not exceed 40 characters.",
-      "location": "query"
-    },
-    "$.xgafv": {
-      "enum": [
-        "1",
-        "2"
-      ],
-      "enumDescriptions": [
-        "v1 error format",
-        "v2 error format"
-      ],
-      "location": "query",
-      "description": "V1 error format.",
-      "type": "string"
-    },
-    "fields": {
-      "type": "string",
-      "location": "query",
-      "description": "Selector specifying which fields to include in a partial response."
-    },
-    "alt": {
-      "enumDescriptions": [
-        "Responses with Content-Type of application/json",
-        "Media download with context-dependent Content-Type",
-        "Responses with Content-Type of application/x-protobuf"
-      ],
-      "default": "json",
-      "description": "Data format for response.",
-      "enum": [
-        "json",
-        "media",
-        "proto"
-      ],
-      "location": "query",
-      "type": "string"
-    },
-    "key": {
-      "type": "string",
-      "description": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
-      "location": "query"
-    },
-    "prettyPrint": {
-      "default": "true",
-      "description": "Returns response with indentations and line breaks.",
-      "location": "query",
-      "type": "boolean"
-    },
-    "callback": {
-      "location": "query",
-      "type": "string",
-      "description": "JSONP"
-    },
-    "upload_protocol": {
-      "description": "Upload protocol for media (e.g. \"raw\", \"multipart\").",
-      "location": "query",
-      "type": "string"
-    },
-    "oauth_token": {
-      "type": "string",
-      "location": "query",
-      "description": "OAuth 2.0 token for the current user."
+  "canonicalName": "Workflow Executions",
+  "resources": {
+    "projects": {
+      "resources": {
+        "locations": {
+          "resources": {
+            "workflows": {
+              "resources": {
+                "executions": {
+                  "methods": {
+                    "get": {
+                      "description": "Returns an execution of the given name.",
+                      "scopes": [
+                        "https://www.googleapis.com/auth/cloud-platform"
+                      ],
+                      "parameters": {
+                        "view": {
+                          "location": "query",
+                          "enumDescriptions": [
+                            "The default / unset value.",
+                            "Includes only basic metadata about the execution. Following fields are returned: name, start_time, end_time, state and workflow_revision_id.",
+                            "Includes all data."
+                          ],
+                          "enum": [
+                            "EXECUTION_VIEW_UNSPECIFIED",
+                            "BASIC",
+                            "FULL"
+                          ],
+                          "type": "string",
+                          "description": "Optional. A view defining which fields should be filled in the returned execution. The API will default to the FULL view."
+                        },
+                        "name": {
+                          "description": "Required. Name of the execution to be retrieved. Format: projects/{project}/locations/{location}/workflows/{workflow}/executions/{execution}",
+                          "required": true,
+                          "pattern": "^projects/[^/]+/locations/[^/]+/workflows/[^/]+/executions/[^/]+$",
+                          "type": "string",
+                          "location": "path"
+                        }
+                      },
+                      "parameterOrder": [
+                        "name"
+                      ],
+                      "id": "workflowexecutions.projects.locations.workflows.executions.get",
+                      "flatPath": "v1beta/projects/{projectsId}/locations/{locationsId}/workflows/{workflowsId}/executions/{executionsId}",
+                      "path": "v1beta/{+name}",
+                      "response": {
+                        "$ref": "Execution"
+                      },
+                      "httpMethod": "GET"
+                    },
+                    "create": {
+                      "scopes": [
+                        "https://www.googleapis.com/auth/cloud-platform"
+                      ],
+                      "path": "v1beta/{+parent}/executions",
+                      "flatPath": "v1beta/projects/{projectsId}/locations/{locationsId}/workflows/{workflowsId}/executions",
+                      "parameters": {
+                        "parent": {
+                          "location": "path",
+                          "type": "string",
+                          "description": "Required. Name of the workflow for which an execution should be created. Format: projects/{project}/locations/{location}/workflows/{workflow} The latest revision of the workflow will be used.",
+                          "pattern": "^projects/[^/]+/locations/[^/]+/workflows/[^/]+$",
+                          "required": true
+                        }
+                      },
+                      "request": {
+                        "$ref": "Execution"
+                      },
+                      "parameterOrder": [
+                        "parent"
+                      ],
+                      "id": "workflowexecutions.projects.locations.workflows.executions.create",
+                      "httpMethod": "POST",
+                      "description": "Creates a new execution using the latest revision of the given workflow.",
+                      "response": {
+                        "$ref": "Execution"
+                      }
+                    },
+                    "list": {
+                      "id": "workflowexecutions.projects.locations.workflows.executions.list",
+                      "response": {
+                        "$ref": "ListExecutionsResponse"
+                      },
+                      "parameterOrder": [
+                        "parent"
+                      ],
+                      "description": "Returns a list of executions which belong to the workflow with the given name. The method returns executions of all workflow revisions. Returned executions are ordered by their start time (newest first).",
+                      "scopes": [
+                        "https://www.googleapis.com/auth/cloud-platform"
+                      ],
+                      "parameters": {
+                        "pageToken": {
+                          "type": "string",
+                          "location": "query",
+                          "description": "A page token, received from a previous `ListExecutions` call. Provide this to retrieve the subsequent page. When paginating, all other parameters provided to `ListExecutions` must match the call that provided the page token."
+                        },
+                        "pageSize": {
+                          "location": "query",
+                          "type": "integer",
+                          "description": "Maximum number of executions to return per call. Max supported value depends on the selected Execution view: it's 10000 for BASIC and 100 for FULL. The default value used if the field is not specified is 100, regardless of the selected view. Values greater than the max value will be coerced down to it.",
+                          "format": "int32"
+                        },
+                        "view": {
+                          "type": "string",
+                          "enum": [
+                            "EXECUTION_VIEW_UNSPECIFIED",
+                            "BASIC",
+                            "FULL"
+                          ],
+                          "location": "query",
+                          "description": "Optional. A view defining which fields should be filled in the returned executions. The API will default to the BASIC view.",
+                          "enumDescriptions": [
+                            "The default / unset value.",
+                            "Includes only basic metadata about the execution. Following fields are returned: name, start_time, end_time, state and workflow_revision_id.",
+                            "Includes all data."
+                          ]
+                        },
+                        "parent": {
+                          "location": "path",
+                          "pattern": "^projects/[^/]+/locations/[^/]+/workflows/[^/]+$",
+                          "type": "string",
+                          "required": true,
+                          "description": "Required. Name of the workflow for which the executions should be listed. Format: projects/{project}/locations/{location}/workflows/{workflow}"
+                        }
+                      },
+                      "flatPath": "v1beta/projects/{projectsId}/locations/{locationsId}/workflows/{workflowsId}/executions",
+                      "path": "v1beta/{+parent}/executions",
+                      "httpMethod": "GET"
+                    },
+                    "cancel": {
+                      "id": "workflowexecutions.projects.locations.workflows.executions.cancel",
+                      "description": "Cancels an execution of the given name.",
+                      "httpMethod": "POST",
+                      "scopes": [
+                        "https://www.googleapis.com/auth/cloud-platform"
+                      ],
+                      "flatPath": "v1beta/projects/{projectsId}/locations/{locationsId}/workflows/{workflowsId}/executions/{executionsId}:cancel",
+                      "request": {
+                        "$ref": "CancelExecutionRequest"
+                      },
+                      "parameterOrder": [
+                        "name"
+                      ],
+                      "parameters": {
+                        "name": {
+                          "description": "Required. Name of the execution to be cancelled. Format: projects/{project}/locations/{location}/workflows/{workflow}/executions/{execution}",
+                          "type": "string",
+                          "location": "path",
+                          "pattern": "^projects/[^/]+/locations/[^/]+/workflows/[^/]+/executions/[^/]+$",
+                          "required": true
+                        }
+                      },
+                      "path": "v1beta/{+name}:cancel",
+                      "response": {
+                        "$ref": "Execution"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
+  "fullyEncodeReservedExpansion": true,
+  "description": "Execute workflows created with Workflows API.",
+  "name": "workflowexecutions",
   "ownerDomain": "google.com",
-  "version": "v1beta",
-  "baseUrl": "https://workflowexecutions.googleapis.com/",
+  "id": "workflowexecutions:v1beta",
   "endpoints": [
     {
-      "location": "asia-east1",
-      "endpointUrl": "https://workflowexecutions.asia-east1.rep.googleapis.com/",
-      "description": "Regional Endpoint"
-    },
-    {
-      "endpointUrl": "https://workflowexecutions.asia-east2.rep.googleapis.com/",
-      "location": "asia-east2",
-      "description": "Regional Endpoint"
-    },
-    {
-      "location": "asia-northeast1",
       "description": "Regional Endpoint",
-      "endpointUrl": "https://workflowexecutions.asia-northeast1.rep.googleapis.com/"
+      "endpointUrl": "https://workflowexecutions.asia-east1.rep.googleapis.com/",
+      "location": "asia-east1"
+    },
+    {
+      "location": "asia-east2",
+      "endpointUrl": "https://workflowexecutions.asia-east2.rep.googleapis.com/",
+      "description": "Regional Endpoint"
+    },
+    {
+      "endpointUrl": "https://workflowexecutions.asia-northeast1.rep.googleapis.com/",
+      "description": "Regional Endpoint",
+      "location": "asia-northeast1"
     },
     {
       "description": "Regional Endpoint",
@@ -319,63 +412,63 @@
       "endpointUrl": "https://workflowexecutions.asia-northeast3.rep.googleapis.com/"
     },
     {
-      "description": "Regional Endpoint",
       "location": "asia-south1",
+      "description": "Regional Endpoint",
       "endpointUrl": "https://workflowexecutions.asia-south1.rep.googleapis.com/"
     },
     {
-      "endpointUrl": "https://workflowexecutions.asia-south2.rep.googleapis.com/",
       "location": "asia-south2",
+      "description": "Regional Endpoint",
+      "endpointUrl": "https://workflowexecutions.asia-south2.rep.googleapis.com/"
+    },
+    {
+      "description": "Regional Endpoint",
+      "endpointUrl": "https://workflowexecutions.asia-southeast1.rep.googleapis.com/",
+      "location": "asia-southeast1"
+    },
+    {
+      "location": "asia-southeast2",
+      "endpointUrl": "https://workflowexecutions.asia-southeast2.rep.googleapis.com/",
       "description": "Regional Endpoint"
     },
     {
-      "description": "Regional Endpoint",
-      "location": "asia-southeast1",
-      "endpointUrl": "https://workflowexecutions.asia-southeast1.rep.googleapis.com/"
-    },
-    {
-      "description": "Regional Endpoint",
-      "location": "asia-southeast2",
-      "endpointUrl": "https://workflowexecutions.asia-southeast2.rep.googleapis.com/"
-    },
-    {
       "endpointUrl": "https://workflowexecutions.australia-southeast1.rep.googleapis.com/",
-      "description": "Regional Endpoint",
-      "location": "australia-southeast1"
+      "location": "australia-southeast1",
+      "description": "Regional Endpoint"
     },
     {
-      "location": "australia-southeast2",
       "endpointUrl": "https://workflowexecutions.australia-southeast2.rep.googleapis.com/",
+      "location": "australia-southeast2",
       "description": "Regional Endpoint"
     },
     {
       "endpointUrl": "https://workflowexecutions.europe-central2.rep.googleapis.com/",
-      "location": "europe-central2",
-      "description": "Regional Endpoint"
-    },
-    {
-      "endpointUrl": "https://workflowexecutions.europe-north1.rep.googleapis.com/",
-      "location": "europe-north1",
-      "description": "Regional Endpoint"
-    },
-    {
-      "endpointUrl": "https://workflowexecutions.europe-southwest1.rep.googleapis.com/",
-      "location": "europe-southwest1",
-      "description": "Regional Endpoint"
-    },
-    {
-      "endpointUrl": "https://workflowexecutions.europe-west1.rep.googleapis.com/",
-      "location": "europe-west1",
-      "description": "Regional Endpoint"
-    },
-    {
-      "endpointUrl": "https://workflowexecutions.europe-west10.rep.googleapis.com/",
-      "location": "europe-west10",
-      "description": "Regional Endpoint"
-    },
-    {
-      "endpointUrl": "https://workflowexecutions.europe-west12.rep.googleapis.com/",
       "description": "Regional Endpoint",
+      "location": "europe-central2"
+    },
+    {
+      "description": "Regional Endpoint",
+      "location": "europe-north1",
+      "endpointUrl": "https://workflowexecutions.europe-north1.rep.googleapis.com/"
+    },
+    {
+      "location": "europe-southwest1",
+      "endpointUrl": "https://workflowexecutions.europe-southwest1.rep.googleapis.com/",
+      "description": "Regional Endpoint"
+    },
+    {
+      "location": "europe-west1",
+      "endpointUrl": "https://workflowexecutions.europe-west1.rep.googleapis.com/",
+      "description": "Regional Endpoint"
+    },
+    {
+      "description": "Regional Endpoint",
+      "location": "europe-west10",
+      "endpointUrl": "https://workflowexecutions.europe-west10.rep.googleapis.com/"
+    },
+    {
+      "description": "Regional Endpoint",
+      "endpointUrl": "https://workflowexecutions.europe-west12.rep.googleapis.com/",
       "location": "europe-west12"
     },
     {
@@ -390,18 +483,18 @@
     },
     {
       "location": "europe-west4",
-      "description": "Regional Endpoint",
-      "endpointUrl": "https://workflowexecutions.europe-west4.rep.googleapis.com/"
+      "endpointUrl": "https://workflowexecutions.europe-west4.rep.googleapis.com/",
+      "description": "Regional Endpoint"
     },
     {
       "location": "europe-west6",
-      "description": "Regional Endpoint",
-      "endpointUrl": "https://workflowexecutions.europe-west6.rep.googleapis.com/"
+      "endpointUrl": "https://workflowexecutions.europe-west6.rep.googleapis.com/",
+      "description": "Regional Endpoint"
     },
     {
       "endpointUrl": "https://workflowexecutions.europe-west8.rep.googleapis.com/",
-      "location": "europe-west8",
-      "description": "Regional Endpoint"
+      "description": "Regional Endpoint",
+      "location": "europe-west8"
     },
     {
       "endpointUrl": "https://workflowexecutions.europe-west9.rep.googleapis.com/",
@@ -409,43 +502,43 @@
       "description": "Regional Endpoint"
     },
     {
-      "endpointUrl": "https://workflowexecutions.me-central1.rep.googleapis.com/",
       "description": "Regional Endpoint",
+      "endpointUrl": "https://workflowexecutions.me-central1.rep.googleapis.com/",
       "location": "me-central1"
     },
     {
-      "endpointUrl": "https://workflowexecutions.me-central2.rep.googleapis.com/",
-      "location": "me-central2",
-      "description": "Regional Endpoint"
-    },
-    {
-      "endpointUrl": "https://workflowexecutions.me-west1.rep.googleapis.com/",
-      "location": "me-west1",
-      "description": "Regional Endpoint"
-    },
-    {
-      "endpointUrl": "https://workflowexecutions.northamerica-northeast1.rep.googleapis.com/",
-      "location": "northamerica-northeast1",
-      "description": "Regional Endpoint"
-    },
-    {
-      "endpointUrl": "https://workflowexecutions.northamerica-northeast2.rep.googleapis.com/",
-      "location": "northamerica-northeast2",
-      "description": "Regional Endpoint"
-    },
-    {
-      "endpointUrl": "https://workflowexecutions.southamerica-east1.rep.googleapis.com/",
       "description": "Regional Endpoint",
+      "location": "me-central2",
+      "endpointUrl": "https://workflowexecutions.me-central2.rep.googleapis.com/"
+    },
+    {
+      "description": "Regional Endpoint",
+      "endpointUrl": "https://workflowexecutions.me-west1.rep.googleapis.com/",
+      "location": "me-west1"
+    },
+    {
+      "description": "Regional Endpoint",
+      "location": "northamerica-northeast1",
+      "endpointUrl": "https://workflowexecutions.northamerica-northeast1.rep.googleapis.com/"
+    },
+    {
+      "description": "Regional Endpoint",
+      "location": "northamerica-northeast2",
+      "endpointUrl": "https://workflowexecutions.northamerica-northeast2.rep.googleapis.com/"
+    },
+    {
+      "description": "Regional Endpoint",
+      "endpointUrl": "https://workflowexecutions.southamerica-east1.rep.googleapis.com/",
       "location": "southamerica-east1"
     },
     {
       "location": "southamerica-west1",
-      "endpointUrl": "https://workflowexecutions.southamerica-west1.rep.googleapis.com/",
-      "description": "Regional Endpoint"
+      "description": "Regional Endpoint",
+      "endpointUrl": "https://workflowexecutions.southamerica-west1.rep.googleapis.com/"
     },
     {
-      "endpointUrl": "https://workflowexecutions.us-central1.rep.googleapis.com/",
       "description": "Regional Endpoint",
+      "endpointUrl": "https://workflowexecutions.us-central1.rep.googleapis.com/",
       "location": "us-central1"
     },
     {
@@ -454,9 +547,9 @@
       "description": "Regional Endpoint"
     },
     {
-      "endpointUrl": "https://workflowexecutions.us-east4.rep.googleapis.com/",
+      "description": "Regional Endpoint",
       "location": "us-east4",
-      "description": "Regional Endpoint"
+      "endpointUrl": "https://workflowexecutions.us-east4.rep.googleapis.com/"
     },
     {
       "endpointUrl": "https://workflowexecutions.us-east5.rep.googleapis.com/",
@@ -464,34 +557,34 @@
       "description": "Regional Endpoint"
     },
     {
-      "location": "us-south1",
       "description": "Regional Endpoint",
-      "endpointUrl": "https://workflowexecutions.us-south1.rep.googleapis.com/"
+      "endpointUrl": "https://workflowexecutions.us-south1.rep.googleapis.com/",
+      "location": "us-south1"
     },
     {
-      "location": "us-west1",
+      "endpointUrl": "https://workflowexecutions.us-west1.rep.googleapis.com/",
       "description": "Regional Endpoint",
-      "endpointUrl": "https://workflowexecutions.us-west1.rep.googleapis.com/"
+      "location": "us-west1"
     },
     {
-      "description": "Regional Endpoint",
+      "endpointUrl": "https://workflowexecutions.us-west2.rep.googleapis.com/",
       "location": "us-west2",
-      "endpointUrl": "https://workflowexecutions.us-west2.rep.googleapis.com/"
-    },
-    {
-      "endpointUrl": "https://workflowexecutions.us-west3.rep.googleapis.com/",
-      "location": "us-west3",
       "description": "Regional Endpoint"
     },
     {
+      "location": "us-west3",
       "description": "Regional Endpoint",
-      "location": "us-west4",
-      "endpointUrl": "https://workflowexecutions.us-west4.rep.googleapis.com/"
+      "endpointUrl": "https://workflowexecutions.us-west3.rep.googleapis.com/"
     },
     {
-      "endpointUrl": "https://workflowexecutions.us-west8.rep.googleapis.com/",
       "description": "Regional Endpoint",
-      "location": "us-west8"
+      "endpointUrl": "https://workflowexecutions.us-west4.rep.googleapis.com/",
+      "location": "us-west4"
+    },
+    {
+      "description": "Regional Endpoint",
+      "location": "us-west8",
+      "endpointUrl": "https://workflowexecutions.us-west8.rep.googleapis.com/"
     },
     {
       "description": "Regional Endpoint",
@@ -499,22 +592,10 @@
       "endpointUrl": "https://workflowexecutions.africa-south1.rep.googleapis.com/"
     }
   ],
-  "canonicalName": "Workflow Executions",
-  "rootUrl": "https://workflowexecutions.googleapis.com/",
-  "fullyEncodeReservedExpansion": true,
-  "version_module": true,
-  "basePath": "",
-  "documentationLink": "https://cloud.google.com/workflows",
-  "name": "workflowexecutions",
-  "servicePath": "",
-  "protocol": "rest",
-  "icons": {
-    "x16": "http://www.google.com/images/icons/product/search-16.gif",
-    "x32": "http://www.google.com/images/icons/product/search-32.gif"
-  },
-  "ownerName": "Google",
-  "discoveryVersion": "v1",
-  "batchPath": "batch",
+  "title": "Workflow Executions API",
+  "kind": "discovery#restDescription",
+  "mtlsRootUrl": "https://workflowexecutions.mtls.googleapis.com/",
+  "revision": "20261201",
   "auth": {
     "oauth2": {
       "scopes": {
@@ -524,171 +605,90 @@
       }
     }
   },
-  "kind": "discovery#restDescription",
-  "mtlsRootUrl": "https://workflowexecutions.mtls.googleapis.com/",
-  "resources": {
-    "projects": {
-      "resources": {
-        "locations": {
-          "resources": {
-            "workflows": {
-              "resources": {
-                "executions": {
-                  "methods": {
-                    "list": {
-                      "httpMethod": "GET",
-                      "response": {
-                        "$ref": "ListExecutionsResponse"
-                      },
-                      "parameterOrder": [
-                        "parent"
-                      ],
-                      "parameters": {
-                        "parent": {
-                          "description": "Required. Name of the workflow for which the executions should be listed. Format: projects/{project}/locations/{location}/workflows/{workflow}",
-                          "pattern": "^projects/[^/]+/locations/[^/]+/workflows/[^/]+$",
-                          "location": "path",
-                          "required": true,
-                          "type": "string"
-                        },
-                        "pageToken": {
-                          "type": "string",
-                          "location": "query",
-                          "description": "A page token, received from a previous `ListExecutions` call. Provide this to retrieve the subsequent page. When paginating, all other parameters provided to `ListExecutions` must match the call that provided the page token."
-                        },
-                        "pageSize": {
-                          "location": "query",
-                          "type": "integer",
-                          "format": "int32",
-                          "description": "Maximum number of executions to return per call. Max supported value depends on the selected Execution view: it's 10000 for BASIC and 100 for FULL. The default value used if the field is not specified is 100, regardless of the selected view. Values greater than the max value will be coerced down to it."
-                        },
-                        "view": {
-                          "enum": [
-                            "EXECUTION_VIEW_UNSPECIFIED",
-                            "BASIC",
-                            "FULL"
-                          ],
-                          "description": "Optional. A view defining which fields should be filled in the returned executions. The API will default to the BASIC view.",
-                          "enumDescriptions": [
-                            "The default / unset value.",
-                            "Includes only basic metadata about the execution. Following fields are returned: name, start_time, end_time, state and workflow_revision_id.",
-                            "Includes all data."
-                          ],
-                          "type": "string",
-                          "location": "query"
-                        }
-                      },
-                      "scopes": [
-                        "https://www.googleapis.com/auth/cloud-platform"
-                      ],
-                      "id": "workflowexecutions.projects.locations.workflows.executions.list",
-                      "flatPath": "v1beta/projects/{projectsId}/locations/{locationsId}/workflows/{workflowsId}/executions",
-                      "description": "Returns a list of executions which belong to the workflow with the given name. The method returns executions of all workflow revisions. Returned executions are ordered by their start time (newest first).",
-                      "path": "v1beta/{+parent}/executions"
-                    },
-                    "create": {
-                      "flatPath": "v1beta/projects/{projectsId}/locations/{locationsId}/workflows/{workflowsId}/executions",
-                      "id": "workflowexecutions.projects.locations.workflows.executions.create",
-                      "scopes": [
-                        "https://www.googleapis.com/auth/cloud-platform"
-                      ],
-                      "description": "Creates a new execution using the latest revision of the given workflow.",
-                      "request": {
-                        "$ref": "Execution"
-                      },
-                      "parameterOrder": [
-                        "parent"
-                      ],
-                      "parameters": {
-                        "parent": {
-                          "pattern": "^projects/[^/]+/locations/[^/]+/workflows/[^/]+$",
-                          "description": "Required. Name of the workflow for which an execution should be created. Format: projects/{project}/locations/{location}/workflows/{workflow} The latest revision of the workflow will be used.",
-                          "type": "string",
-                          "location": "path",
-                          "required": true
-                        }
-                      },
-                      "response": {
-                        "$ref": "Execution"
-                      },
-                      "httpMethod": "POST",
-                      "path": "v1beta/{+parent}/executions"
-                    },
-                    "cancel": {
-                      "id": "workflowexecutions.projects.locations.workflows.executions.cancel",
-                      "response": {
-                        "$ref": "Execution"
-                      },
-                      "scopes": [
-                        "https://www.googleapis.com/auth/cloud-platform"
-                      ],
-                      "request": {
-                        "$ref": "CancelExecutionRequest"
-                      },
-                      "parameterOrder": [
-                        "name"
-                      ],
-                      "flatPath": "v1beta/projects/{projectsId}/locations/{locationsId}/workflows/{workflowsId}/executions/{executionsId}:cancel",
-                      "path": "v1beta/{+name}:cancel",
-                      "parameters": {
-                        "name": {
-                          "pattern": "^projects/[^/]+/locations/[^/]+/workflows/[^/]+/executions/[^/]+$",
-                          "type": "string",
-                          "location": "path",
-                          "required": true,
-                          "description": "Required. Name of the execution to be cancelled. Format: projects/{project}/locations/{location}/workflows/{workflow}/executions/{execution}"
-                        }
-                      },
-                      "description": "Cancels an execution of the given name.",
-                      "httpMethod": "POST"
-                    },
-                    "get": {
-                      "scopes": [
-                        "https://www.googleapis.com/auth/cloud-platform"
-                      ],
-                      "path": "v1beta/{+name}",
-                      "flatPath": "v1beta/projects/{projectsId}/locations/{locationsId}/workflows/{workflowsId}/executions/{executionsId}",
-                      "id": "workflowexecutions.projects.locations.workflows.executions.get",
-                      "parameters": {
-                        "name": {
-                          "type": "string",
-                          "location": "path",
-                          "required": true,
-                          "pattern": "^projects/[^/]+/locations/[^/]+/workflows/[^/]+/executions/[^/]+$",
-                          "description": "Required. Name of the execution to be retrieved. Format: projects/{project}/locations/{location}/workflows/{workflow}/executions/{execution}"
-                        },
-                        "view": {
-                          "enumDescriptions": [
-                            "The default / unset value.",
-                            "Includes only basic metadata about the execution. Following fields are returned: name, start_time, end_time, state and workflow_revision_id.",
-                            "Includes all data."
-                          ],
-                          "type": "string",
-                          "location": "query",
-                          "enum": [
-                            "EXECUTION_VIEW_UNSPECIFIED",
-                            "BASIC",
-                            "FULL"
-                          ],
-                          "description": "Optional. A view defining which fields should be filled in the returned execution. The API will default to the FULL view."
-                        }
-                      },
-                      "description": "Returns an execution of the given name.",
-                      "parameterOrder": [
-                        "name"
-                      ],
-                      "response": {
-                        "$ref": "Execution"
-                      },
-                      "httpMethod": "GET"
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
+  "baseUrl": "https://workflowexecutions.googleapis.com/",
+  "documentationLink": "https://cloud.google.com/workflows",
+  "version": "v1beta",
+  "ownerName": "Google",
+  "servicePath": "",
+  "rootUrl": "https://workflowexecutions.googleapis.com/",
+  "parameters": {
+    "key": {
+      "type": "string",
+      "location": "query",
+      "description": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token."
+    },
+    "quotaUser": {
+      "description": "Available to use for quota purposes for server-side applications. Can be any arbitrary string assigned to a user, but should not exceed 40 characters.",
+      "location": "query",
+      "type": "string"
+    },
+    "alt": {
+      "enum": [
+        "json",
+        "media",
+        "proto"
+      ],
+      "type": "string",
+      "default": "json",
+      "enumDescriptions": [
+        "Responses with Content-Type of application/json",
+        "Media download with context-dependent Content-Type",
+        "Responses with Content-Type of application/x-protobuf"
+      ],
+      "location": "query",
+      "description": "Data format for response."
+    },
+    "uploadType": {
+      "description": "Legacy upload protocol for media (e.g. \"media\", \"multipart\").",
+      "location": "query",
+      "type": "string"
+    },
+    "$.xgafv": {
+      "location": "query",
+      "description": "V1 error format.",
+      "enum": [
+        "1",
+        "2"
+      ],
+      "type": "string",
+      "enumDescriptions": [
+        "v1 error format",
+        "v2 error format"
+      ]
+    },
+    "fields": {
+      "type": "string",
+      "location": "query",
+      "description": "Selector specifying which fields to include in a partial response."
+    },
+    "access_token": {
+      "location": "query",
+      "type": "string",
+      "description": "OAuth access token."
+    },
+    "upload_protocol": {
+      "location": "query",
+      "type": "string",
+      "description": "Upload protocol for media (e.g. \"raw\", \"multipart\")."
+    },
+    "callback": {
+      "location": "query",
+      "description": "JSONP",
+      "type": "string"
+    },
+    "oauth_token": {
+      "type": "string",
+      "description": "OAuth 2.0 token for the current user.",
+      "location": "query"
+    },
+    "prettyPrint": {
+      "location": "query",
+      "type": "boolean",
+      "description": "Returns response with indentations and line breaks.",
+      "default": "true"
     }
-  }
+  },
+  "discoveryVersion": "v1",
+  "version_module": true,
+  "batchPath": "batch"
 }
