@@ -1,256 +1,179 @@
 {
-  "mtlsRootUrl": "https://contactcenteraiplatform.mtls.googleapis.com/",
-  "baseUrl": "https://contactcenteraiplatform.googleapis.com/",
-  "icons": {
-    "x16": "http://www.google.com/images/icons/product/search-16.gif",
-    "x32": "http://www.google.com/images/icons/product/search-32.gif"
-  },
   "schemas": {
-    "ListOperationsResponse": {
-      "type": "object",
+    "SolverConfig": {
+      "description": "Specifies additional parameters for the solver generating shifts.",
       "properties": {
-        "operations": {
-          "type": "array",
-          "items": {
-            "$ref": "Operation"
-          },
-          "description": "A list of operations that matches the specified filter in the request."
+        "maximumProcessingDuration": {
+          "format": "google-duration",
+          "description": "Optional. Maximum time the solver should spend on the problem. If not set, defaults to 1 minute. The choice of a time limit should depend on the size of the problem. To give an example, when solving a 7-day instance with 2 `ShiftTemplates`, each with ~20 possible start times and holding 2 events with ~30 possible start times, and two days off per week, recommended values are: <10s for fast solutions (and likely suboptimal), (10s, 300s) for good quality solutions, and >300s for an exhaustive search. Larger instances may require longer time limits. This value is not a hard limit and it does not account for the communication overhead. The expected latency to solve the problem may slightly exceed this value.",
+          "type": "string"
         },
-        "nextPageToken": {
+        "scheduleType": {
           "type": "string",
-          "description": "The standard List next-page token."
-        },
-        "unreachable": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          },
-          "description": "Unordered list. Unreachable resources. Populated when the request sets `ListOperationsRequest.return_partial_success` and reads across collections. For example, when attempting to list all resources across all supported locations."
+          "enum": [
+            "SCHEDULE_TYPE_UNSPECIFIED",
+            "SINGLE_SHIFT",
+            "WEEKLY_WITH_FIXED_EVENTS",
+            "WEEKLY_WITH_VARIABLE_EVENTS"
+          ],
+          "enumDescriptions": [
+            "Unspecified schedule type. Should not be used.",
+            "Each `EmployeeSchedule` will include exactly one shift.",
+            "`EmployeeSchedule`s will include several shifts to generate a week-long schedule. The start and end time of events in a particular `EmployeeSchedule` will be identical. All the shifts have the same start and end time.",
+            "`EmployeeSchedule`s will include several shifts to generate a week-long schedule. The start and end time of events in a particular `EmployeeSchedule` can vary. All the shifts have the same start and end time. This option may result in longer solve times."
+          ],
+          "description": "Required. Specifies the type of schedule to generate."
         }
       },
-      "description": "The response message for Operations.ListOperations.",
-      "id": "ListOperationsResponse"
-    },
-    "GenerateShiftsRequest": {
       "type": "object",
-      "id": "GenerateShiftsRequest",
-      "properties": {
-        "solverConfig": {
-          "$ref": "SolverConfig",
-          "description": "Required. Parameters for the solver."
-        },
-        "planningHorizon": {
-          "description": "Required. The solver will generate the maximum number of shifts per shift template.",
-          "$ref": "PlanningHorizon"
-        },
-        "shiftTemplates": {
-          "items": {
-            "$ref": "ShiftTemplate"
-          },
-          "type": "array",
-          "description": "Required. Set of shift templates specifying rules for generating shifts. A shift template can be used for generating multiple shifts."
-        },
-        "workforceDemands": {
-          "description": "Required. All the workforce demands that the generated shifts need to cover. The planning horizon is defined between the earliest start time and the latest end time across all the entries. This field cannot be empty.",
-          "$ref": "WorkforceDemandList"
-        },
-        "employeeInfo": {
-          "type": "array",
-          "items": {
-            "$ref": "EmployeeInfo"
-          },
-          "description": "Optional. Employee information that should be considered when generating shifts."
-        }
-      },
-      "description": "Request with constraints for generating shifts. The shifts generated must adhere to these constraints."
+      "id": "SolverConfig"
     },
-    "WorkforceDemandList": {
-      "description": "List of workforce demands.",
-      "type": "object",
-      "id": "WorkforceDemandList",
+    "PhoneNumber": {
+      "description": "Message describing a phone number allocated to a ContactCenter tenant.",
       "properties": {
-        "values": {
-          "type": "array",
-          "items": {
-            "$ref": "WorkforceDemand"
-          },
-          "description": "Optional. Values in the list."
-        }
-      }
-    },
-    "ShiftTemplate": {
-      "properties": {
-        "maximumEmployeeCount": {
-          "format": "int32",
-          "type": "integer",
-          "description": "Required. Maximum number of employees that can be assigned to all shifts generated by this template on working days."
-        },
-        "id": {
-          "type": "string",
-          "description": "Required. Unique ID of this template."
-        },
-        "minimumEmployeeCount": {
-          "format": "int32",
-          "description": "Optional. Minimum number of employees that can be assigned to all shifts generated by this template on working days.",
-          "type": "integer"
-        },
-        "eventTemplates": {
-          "items": {
-            "$ref": "EventTemplate"
-          },
-          "description": "Optional. Rules for generating events for each shift. Exactly one event will be included in each shift for each `EventTemplate` specified.",
-          "type": "array"
-        },
-        "daysOffDates": {
-          "$ref": "DateList",
-          "description": "Optional. Fixed dates when shifts from this template should not be generated."
-        },
-        "latestStartTime": {
-          "$ref": "TimeOfDay",
-          "description": "Required. Latest time in the day that a shift can start. This value is specified with hours and minutes; seconds and nanos are ignored. If this value is less than the `earliest_start_time`, it may imply an overnight shift."
-        },
-        "durationMinutes": {
-          "type": "integer",
-          "description": "Required. Fixed duration of a shift generated by this template.",
-          "format": "int32"
-        },
-        "daysOffCountPerWeek": {
-          "format": "int32",
-          "type": "integer",
-          "description": "Optional. Fixed number of days off per week. An employee has a given day off if they are not assigned to a shift that starts on that day. A week is 7 days and begins on Sunday."
-        },
-        "assignableEmployeeIds": {
-          "items": {
-            "type": "string"
-          },
-          "type": "array",
-          "description": "Optional. A list of specific employee IDs that can be assigned to shifts generated by this template. If this field is present, there will be `EmployeeSchedule`s in the response for which the `EmployeeSchedule.employee_id` field is set to one of the IDs in this list. The number of employee schedules with an assigned employee ID will be between `minimum_employee_count` and `maximum_employee_count`. If this field is empty, between `minimum_employee_count` and `maximum_employee_count` employees can be assigned to shifts generated by this template and the employee schedules won't have an assigned employee ID. Currently, only one assignable employee ID is supported."
-        },
-        "earliestStartTime": {
-          "$ref": "TimeOfDay",
-          "description": "Required. Earliest time in the day that a shift can start. This value is specified with hours and minutes; seconds and nanos are ignored."
-        },
-        "minimumIntereventGapMinutes": {
-          "type": "integer",
-          "format": "int32",
-          "description": "Optional. Minimum minutes between the end of one event and the start of the next."
-        },
-        "startTimeIncrementMinutes": {
-          "format": "int32",
-          "type": "integer",
-          "description": "Optional. The time increment (in minutes) used to generate the set of possible start times between `earliest_start_time` and `latest_start_time`. For example, if the earliest start time is 8:00, the latest start time is 8:30, and the start time increment is 10 minutes, then all possible start times for this shift template are: 8:00, 8:10, 8:20, and 8:30."
-        }
-      },
-      "description": "Template specifying rules for generating shifts. A shift is a unit of work that specifies a start time, end time, and may contain events (e.g. lunch, breaks etc.). Shifts will be assigned to specific dates in the response.",
-      "id": "ShiftTemplate",
-      "type": "object"
-    },
-    "Component": {
-      "properties": {
-        "serviceAttachmentNames": {
-          "items": {
-            "type": "string"
-          },
-          "type": "array",
-          "description": "Associated service attachments. The service attachment names that will be used for sending private traffic to the CCAIP tenant project. Example service attachment name: \"projects/${TENANT_PROJECT_ID}/regions/${REGION}/serviceAttachments/ingress-default\"."
-        },
-        "name": {
-          "type": "string",
-          "description": "Name of the component."
-        }
-      },
-      "id": "Component",
-      "type": "object",
-      "description": "Defines a logical CCAIP component that e.g. “EMAIL”, \"CRM\". For more information see go/ccaip-private-path-v2. Each logical component is associated with a list of service attachments."
-    },
-    "GoogleCloudCommonOperationMetadata": {
-      "id": "GoogleCloudCommonOperationMetadata",
-      "properties": {
-        "cancelRequested": {
-          "description": "Output only. Identifies whether the user has requested cancellation of the operation. Operations that have been cancelled successfully have google.longrunning.Operation.error value with a google.rpc.Status.code of `1`, corresponding to `Code.CANCELLED`.",
-          "readOnly": true,
-          "type": "boolean"
-        },
-        "apiVersion": {
-          "description": "Output only. API version used to start the operation.",
+        "createTime": {
+          "description": "Output only. Timestamp when the phone number was added to the tenant.",
+          "format": "google-datetime",
           "readOnly": true,
           "type": "string"
         },
-        "statusDetail": {
-          "description": "Output only. Human-readable status of the operation, if any.",
-          "readOnly": true,
-          "type": "string"
-        },
-        "verb": {
+        "updateTime": {
           "type": "string",
-          "description": "Output only. Name of the verb executed by the operation.",
-          "readOnly": true
-        },
-        "endTime": {
-          "description": "Output only. The time the operation finished running.",
           "readOnly": true,
-          "type": "string",
+          "description": "Output only. Timestamp when the phone number record was last modified.",
           "format": "google-datetime"
         },
-        "target": {
-          "readOnly": true,
-          "description": "Output only. Server-defined resource path for the target of the operation.",
-          "type": "string"
+        "countryCode": {
+          "type": "string",
+          "description": "Output only. ISO 3166-1 alpha-2 country code (e.g., \"US\", \"GB\", \"IT\").",
+          "readOnly": true
         },
-        "createTime": {
+        "carrier": {
           "readOnly": true,
-          "format": "google-datetime",
-          "description": "Output only. The time the operation was created.",
-          "type": "string"
+          "description": "Output only. Underlying carrier hosting the number.",
+          "enumDescriptions": [
+            "Unspecified carrier.",
+            "Twilio carrier.",
+            "Vonage (Nexmo) carrier.",
+            "Telnyx carrier.",
+            "Google Telephony Platform (GTP) carrier."
+          ],
+          "type": "string",
+          "enum": [
+            "CARRIER_UNSPECIFIED",
+            "CARRIER_TWILIO",
+            "CARRIER_VONAGE",
+            "CARRIER_TELNYX",
+            "CARRIER_GTP"
+          ]
+        },
+        "phoneNumber": {
+          "readOnly": true,
+          "type": "string",
+          "description": "Output only. E.164 formatted phone number (e.g., \"+16502530000\")."
+        },
+        "assignmentState": {
+          "type": "string",
+          "enum": [
+            "ASSIGNMENT_STATE_UNSPECIFIED",
+            "ASSIGNMENT_STATE_UNASSIGNED",
+            "ASSIGNMENT_STATE_ASSIGNED",
+            "ASSIGNMENT_STATE_COOLING_OFF",
+            "ASSIGNMENT_STATE_PORTING_IN",
+            "ASSIGNMENT_STATE_RELEASED"
+          ],
+          "description": "Output only. Current assignment and lifecycle state.",
+          "enumDescriptions": [
+            "Unspecified assignment state.",
+            "Unassigned / in inventory pool.",
+            "Actively assigned to the tenant.",
+            "Soft-deleted / in cooling-off period (still billed).",
+            "Port-in in progress.",
+            "Permanently released from active use."
+          ],
+          "readOnly": true
+        },
+        "smsState": {
+          "readOnly": true,
+          "type": "string",
+          "enum": [
+            "SMS_STATE_UNSPECIFIED",
+            "SMS_STATE_DISABLED",
+            "SMS_STATE_ENABLED",
+            "SMS_STATE_PENDING_REGISTRATION"
+          ],
+          "description": "Output only. SMS capability state.",
+          "enumDescriptions": [
+            "Unspecified SMS state.",
+            "SMS is disabled.",
+            "SMS is enabled and active.",
+            "SMS is pending campaign registration."
+          ]
+        },
+        "voiceEnabled": {
+          "readOnly": true,
+          "type": "boolean",
+          "description": "Output only. Whether voice capabilities are enabled for this phone number."
+        },
+        "complianceState": {
+          "readOnly": true,
+          "description": "Output only. Regulatory compliance state.",
+          "type": "string",
+          "enum": [
+            "COMPLIANCE_STATE_UNSPECIFIED",
+            "COMPLIANCE_STATE_VERIFIED",
+            "COMPLIANCE_STATE_LEGACY_VERIFIED",
+            "COMPLIANCE_STATE_PENDING",
+            "COMPLIANCE_STATE_REJECTED"
+          ],
+          "enumDescriptions": [
+            "Unspecified compliance state.",
+            "Regulatory bundle verified and approved.",
+            "Pre-existing phone number exempt from document backfill.",
+            "Regulatory bundle pending review.",
+            "Regulatory bundle rejected."
+          ]
+        },
+        "regulatoryBundleId": {
+          "description": "Output only. Reference ID for the country-specific regulatory bundle, or \"LEGACY_VERIFIED\".",
+          "type": "string",
+          "readOnly": true
+        },
+        "numberType": {
+          "type": "string",
+          "enum": [
+            "NUMBER_TYPE_UNSPECIFIED",
+            "NUMBER_TYPE_LOCAL",
+            "NUMBER_TYPE_TOLL_FREE",
+            "NUMBER_TYPE_MOBILE",
+            "NUMBER_TYPE_NATIONAL"
+          ],
+          "enumDescriptions": [
+            "Unspecified number type.",
+            "Local / geographic number.",
+            "Toll-free number.",
+            "Mobile number.",
+            "National non-geographic number."
+          ],
+          "description": "Output only. Tariff and routing classification.",
+          "readOnly": true
         }
       },
+      "id": "PhoneNumber",
+      "type": "object"
+    },
+    "Normal": {
+      "id": "Normal",
       "type": "object",
-      "description": "Represents the metadata of the long-running operation."
+      "properties": {},
+      "description": "Instances in this Channel will receive updates after all instances in `Early` were updated + 2 days."
     },
     "SAMLParams": {
+      "id": "SAMLParams",
+      "type": "object",
       "properties": {
-        "userEmail": {
-          "deprecated": true,
-          "type": "string",
-          "description": "Email address of the first admin users."
-        },
-        "emailMapping": {
-          "description": "IdP field that maps to the user’s email address",
-          "type": "string"
-        },
-        "certificate": {
-          "type": "string",
-          "description": "SAML certificate"
-        },
         "authenticationContexts": {
           "items": {
-            "enumDescriptions": [
-              "The Unspecified class indicates that the authentication was performed by unspecified means.",
-              "The Internet Protocol class is applicable when a principal is authenticated through the use of a provided IP address.",
-              "The Internet Protocol Password class is applicable when a principal is authenticated through the use of a provided IP address, in addition to a username/password.",
-              "This class is applicable when the principal has authenticated using a password to a local authentication authority, in order to acquire a Kerberos ticket. That Kerberos ticket is then used for subsequent network authentication.",
-              "Reflects no mobile customer registration procedures and an authentication of the mobile device without requiring explicit end-user interaction. This context class authenticates only the device and never the user; it is useful when services other than the mobile operator want to add a secure device authentication to their authentication process.",
-              "Reflects no mobile customer registration procedures and a two-factor based authentication, such as secure device and user PIN. This context class is useful when a service other than the mobile operator wants to link their customer ID to a mobile supplied two-factor authentication service by capturing mobile phone data at enrollment.",
-              "Reflects mobile contract customer registration procedures and a single factor authentication. For example, a digital signing device with tamper resistant memory for key storage, such as the mobile MSISDN, but no required PIN or biometric for real-time user authentication.",
-              "Reflects mobile contract customer registration procedures and a two-factor based authentication. For example, a digital signing device with tamper resistant memory for key storage, such as a GSM SIM, that requires explicit proof of user identity and intent, such as a PIN or biometric.",
-              "The Password class is applicable when a principal authenticates to an authentication authority through the presentation of a password over an unprotected HTTP session.",
-              "The PasswordProtectedTransport class is applicable when a principal authenticates to an authentication authority through the presentation of a password over a protected session.",
-              "The PreviousSession class is applicable when a principal had authenticated to an authentication authority at some point in the past using any authentication context supported by that authentication authority",
-              "The X509 context class indicates that the principal authenticated by means of a digital signature where the key was validated as part of an X.509 Public Key Infrastructure.",
-              "The PGP context class indicates that the principal authenticated by means of a digital signature where the key was validated as part of a PGP Public Key Infrastructure.",
-              "The SPKI context class indicates that the principal authenticated by means of a digital signature where the key was validated via an SPKI Infrastructure.",
-              "This context class indicates that the principal authenticated by means of a digital signature according to the processing rules specified in the XML Digital Signature specification [XMLSig].",
-              "The Smartcard class is identified when a principal authenticates to an authentication authority using a smartcard.",
-              "The SmartcardPKI class is applicable when a principal authenticates to an authentication authority through a two-factor authentication mechanism using a smartcard with enclosed private key and a PIN.",
-              "The Software-PKI class is applicable when a principal uses an X.509 certificate stored in software to authenticate to the authentication authority.",
-              "This class is used to indicate that the principal authenticated via the provision of a fixed-line telephone number, transported via a telephony protocol such as ADSL.",
-              "Indicates that the principal is \"roaming\" (perhaps using a phone card) and authenticates via the means of the line number, a user suffix, and a password element.",
-              "This class is used to indicate that the principal authenticated via the provision of a fixed-line telephone number and a user suffix, transported via a telephony protocol such as ADSL.",
-              "Indicates that the principal authenticated via the means of the line number, a user suffix, and a password element.",
-              "The Secure Remote Password class is applicable when the authentication was performed by means of Secure Remote Password as specified in [RFC 2945].",
-              "This class indicates that the principal authenticated by means of a client certificate, secured with the SSL/TLS transport.",
-              "The TimeSyncToken class is applicable when a principal authenticates through a time synchronization token."
-            ],
             "type": "string",
             "enum": [
               "AUTHENTICATION_CONTEXT_UNSPECIFIED",
@@ -278,122 +201,114 @@
               "SECURE_REMOTE_PASSWORD",
               "SSL_TLS_CERTIFICATE_BASED",
               "TIME_SYNC_TOKEN"
+            ],
+            "enumDescriptions": [
+              "The Unspecified class indicates that the authentication was performed by unspecified means.",
+              "The Internet Protocol class is applicable when a principal is authenticated through the use of a provided IP address.",
+              "The Internet Protocol Password class is applicable when a principal is authenticated through the use of a provided IP address, in addition to a username/password.",
+              "This class is applicable when the principal has authenticated using a password to a local authentication authority, in order to acquire a Kerberos ticket. That Kerberos ticket is then used for subsequent network authentication.",
+              "Reflects no mobile customer registration procedures and an authentication of the mobile device without requiring explicit end-user interaction. This context class authenticates only the device and never the user; it is useful when services other than the mobile operator want to add a secure device authentication to their authentication process.",
+              "Reflects no mobile customer registration procedures and a two-factor based authentication, such as secure device and user PIN. This context class is useful when a service other than the mobile operator wants to link their customer ID to a mobile supplied two-factor authentication service by capturing mobile phone data at enrollment.",
+              "Reflects mobile contract customer registration procedures and a single factor authentication. For example, a digital signing device with tamper resistant memory for key storage, such as the mobile MSISDN, but no required PIN or biometric for real-time user authentication.",
+              "Reflects mobile contract customer registration procedures and a two-factor based authentication. For example, a digital signing device with tamper resistant memory for key storage, such as a GSM SIM, that requires explicit proof of user identity and intent, such as a PIN or biometric.",
+              "The Password class is applicable when a principal authenticates to an authentication authority through the presentation of a password over an unprotected HTTP session.",
+              "The PasswordProtectedTransport class is applicable when a principal authenticates to an authentication authority through the presentation of a password over a protected session.",
+              "The PreviousSession class is applicable when a principal had authenticated to an authentication authority at some point in the past using any authentication context supported by that authentication authority",
+              "The X509 context class indicates that the principal authenticated by means of a digital signature where the key was validated as part of an X.509 Public Key Infrastructure.",
+              "The PGP context class indicates that the principal authenticated by means of a digital signature where the key was validated as part of a PGP Public Key Infrastructure.",
+              "The SPKI context class indicates that the principal authenticated by means of a digital signature where the key was validated via an SPKI Infrastructure.",
+              "This context class indicates that the principal authenticated by means of a digital signature according to the processing rules specified in the XML Digital Signature specification [XMLSig].",
+              "The Smartcard class is identified when a principal authenticates to an authentication authority using a smartcard.",
+              "The SmartcardPKI class is applicable when a principal authenticates to an authentication authority through a two-factor authentication mechanism using a smartcard with enclosed private key and a PIN.",
+              "The Software-PKI class is applicable when a principal uses an X.509 certificate stored in software to authenticate to the authentication authority.",
+              "This class is used to indicate that the principal authenticated via the provision of a fixed-line telephone number, transported via a telephony protocol such as ADSL.",
+              "Indicates that the principal is \"roaming\" (perhaps using a phone card) and authenticates via the means of the line number, a user suffix, and a password element.",
+              "This class is used to indicate that the principal authenticated via the provision of a fixed-line telephone number and a user suffix, transported via a telephony protocol such as ADSL.",
+              "Indicates that the principal authenticated via the means of the line number, a user suffix, and a password element.",
+              "The Secure Remote Password class is applicable when the authentication was performed by means of Secure Remote Password as specified in [RFC 2945].",
+              "This class indicates that the principal authenticated by means of a client certificate, secured with the SSL/TLS transport.",
+              "The TimeSyncToken class is applicable when a principal authenticates through a time synchronization token."
             ]
           },
           "description": "Additional contexts used for authentication.",
           "type": "array"
         },
-        "ssoUri": {
-          "description": "Single sign-on URL",
-          "type": "string"
-        },
         "entityId": {
           "description": "Entity id URL",
           "type": "string"
+        },
+        "emailMapping": {
+          "description": "IdP field that maps to the user’s email address",
+          "type": "string"
+        },
+        "certificate": {
+          "description": "SAML certificate",
+          "type": "string"
+        },
+        "ssoUri": {
+          "type": "string",
+          "description": "Single sign-on URL"
+        },
+        "userEmail": {
+          "type": "string",
+          "description": "Email address of the first admin users.",
+          "deprecated": true
         }
       },
-      "id": "SAMLParams",
-      "description": "Message storing SAML params to enable Google as IDP.",
-      "type": "object"
+      "description": "Message storing SAML params to enable Google as IDP."
     },
-    "WeeklySchedule": {
-      "id": "WeeklySchedule",
+    "Component": {
       "type": "object",
+      "id": "Component",
+      "description": "Defines a logical CCAIP component that e.g. “EMAIL”, \"CRM\". For more information see go/ccaip-private-path-v2. Each logical component is associated with a list of service attachments.",
       "properties": {
-        "days": {
+        "serviceAttachmentNames": {
+          "description": "Associated service attachments. The service attachment names that will be used for sending private traffic to the CCAIP tenant project. Example service attachment name: \"projects/${TENANT_PROJECT_ID}/regions/${REGION}/serviceAttachments/ingress-default\".",
           "items": {
-            "type": "string",
-            "enum": [
-              "DAY_OF_WEEK_UNSPECIFIED",
-              "MONDAY",
-              "TUESDAY",
-              "WEDNESDAY",
-              "THURSDAY",
-              "FRIDAY",
-              "SATURDAY",
-              "SUNDAY"
-            ],
-            "enumDescriptions": [
-              "The day of the week is unspecified.",
-              "Monday",
-              "Tuesday",
-              "Wednesday",
-              "Thursday",
-              "Friday",
-              "Saturday",
-              "Sunday"
-            ]
+            "type": "string"
           },
-          "description": "Required. Days of the week this schedule applies to.",
           "type": "array"
         },
-        "endTime": {
-          "$ref": "TimeOfDay",
-          "description": "Optional. Daily end time of the schedule. If `end_time` is before `start_time`, the schedule will be considered as ending on the next day."
-        },
-        "startTime": {
-          "description": "Required. Daily start time of the schedule.",
-          "$ref": "TimeOfDay"
-        },
-        "duration": {
-          "format": "google-duration",
-          "description": "Optional. Duration of the schedule.",
-          "type": "string"
+        "name": {
+          "type": "string",
+          "description": "Name of the component."
         }
-      },
-      "description": "Message representing a weekly schedule."
+      }
     },
-    "EventTemplate": {
+    "Date": {
+      "type": "object",
       "properties": {
-        "minimumMinutesAfterShiftStart": {
+        "month": {
           "format": "int32",
-          "type": "integer",
-          "description": "Optional. Minimum number of minutes after the beginning of a shift that this event can start."
-        },
-        "maximumMinutesAfterShiftStart": {
-          "type": "integer",
-          "format": "int32",
-          "description": "Optional. Maximum number of minutes after the beginning of a shift that this event can start."
-        },
-        "id": {
-          "description": "Required. Unique ID of this template.",
-          "type": "string"
-        },
-        "startTimeIncrementMinutes": {
-          "format": "int32",
-          "description": "Required. The time increment (in minutes) used to generate the set of possible event start times between `minimum_minutes_after_shift_start` and `maximum_minutes_after_shift_start`. For example, if the minimum minutes after shift start are 30, maximum minutes after shift start are 45, and the start time increment is 5 minutes, the event can take place 30, 35, 40, or 45 minutes after the start of the shift.",
+          "description": "Month of a year. Must be from 1 to 12, or 0 to specify a year without a month and day.",
           "type": "integer"
         },
-        "durationMinutes": {
+        "year": {
+          "description": "Year of the date. Must be from 1 to 9999, or 0 to specify a date without a year.",
           "format": "int32",
-          "type": "integer",
-          "description": "Required. Fixed duration in minutes of this event."
-        }
-      },
-      "type": "object",
-      "id": "EventTemplate",
-      "description": "Template specifying rules for generating a single event that occurs during a shift. An event may represent a meeting, break, lunch, etc."
-    },
-    "ListLocationsResponse": {
-      "id": "ListLocationsResponse",
-      "type": "object",
-      "properties": {
-        "locations": {
-          "type": "array",
-          "items": {
-            "$ref": "Location"
-          },
-          "description": "A list of locations that matches the specified filter in the request."
+          "type": "integer"
         },
-        "nextPageToken": {
-          "description": "The standard List next-page token.",
-          "type": "string"
+        "day": {
+          "type": "integer",
+          "description": "Day of a month. Must be from 1 to 31 and valid for the year and month, or 0 to specify a year by itself or a year and month where the day isn't significant.",
+          "format": "int32"
         }
       },
-      "description": "The response message for Locations.ListLocations."
+      "id": "Date",
+      "description": "Represents a whole or partial calendar date, such as a birthday. The time of day and time zone are either specified elsewhere or are insignificant. The date is relative to the Gregorian Calendar. This can represent one of the following: * A full date, with non-zero year, month, and day values. * A month and day, with a zero year (for example, an anniversary). * A year on its own, with a zero month and a zero day. * A year and month, with a zero day (for example, a credit card expiration date). Related types: * google.type.TimeOfDay * google.type.DateTime * google.protobuf.Timestamp"
     },
     "URIs": {
+      "type": "object",
+      "description": "Message storing the URIs of the ContactCenter.",
       "properties": {
+        "rootUri": {
+          "description": "Root Uri of the ContactCenter.",
+          "type": "string"
+        },
+        "mediaUri": {
+          "description": "Media Uri of the ContactCenter.",
+          "type": "string"
+        },
         "chatBotUri": {
           "description": "Chat Bot Uri of the ContactCenter",
           "type": "string"
@@ -401,438 +316,146 @@
         "virtualAgentStreamingServiceUri": {
           "description": "Virtual Agent Streaming Service Uri of the ContactCenter.",
           "type": "string"
-        },
-        "rootUri": {
-          "type": "string",
-          "description": "Root Uri of the ContactCenter."
-        },
-        "mediaUri": {
-          "description": "Media Uri of the ContactCenter.",
-          "type": "string"
         }
       },
-      "type": "object",
-      "description": "Message storing the URIs of the ContactCenter.",
       "id": "URIs"
     },
-    "FeatureConfig": {
+    "InstanceConfig": {
+      "id": "InstanceConfig",
+      "description": "Message storing the instance configuration.",
       "type": "object",
       "properties": {
-        "agentDesktopEnabled": {
-          "type": "boolean",
-          "description": "Optional. If true - enables the agent desktop feature. Default is false."
-        }
-      },
-      "id": "FeatureConfig"
-    },
-    "TimeOfDay": {
-      "id": "TimeOfDay",
-      "type": "object",
-      "properties": {
-        "nanos": {
-          "description": "Fractions of seconds, in nanoseconds. Must be greater than or equal to 0 and less than or equal to 999,999,999.",
-          "type": "integer",
-          "format": "int32"
-        },
-        "seconds": {
-          "type": "integer",
-          "format": "int32",
-          "description": "Seconds of a minute. Must be greater than or equal to 0 and typically must be less than or equal to 59. An API may allow the value 60 if it allows leap-seconds."
-        },
-        "hours": {
-          "format": "int32",
-          "description": "Hours of a day in 24 hour format. Must be greater than or equal to 0 and typically must be less than or equal to 23. An API may choose to allow the value \"24:00:00\" for scenarios like business closing time.",
-          "type": "integer"
-        },
-        "minutes": {
-          "format": "int32",
-          "type": "integer",
-          "description": "Minutes of an hour. Must be greater than or equal to 0 and less than or equal to 59."
-        }
-      },
-      "description": "Represents a time of day. The date and time zone are either not significant or are specified elsewhere. An API may choose to allow leap seconds. Related types are google.type.Date and `google.protobuf.Timestamp`."
-    },
-    "Status": {
-      "id": "Status",
-      "type": "object",
-      "description": "The `Status` type defines a logical error model that is suitable for different programming environments, including REST APIs and RPC APIs. It is used by [gRPC](https://github.com/grpc). Each `Status` message contains three pieces of data: error code, error message, and error details. You can find out more about this error model and how to work with it in the [API Design Guide](https://cloud.google.com/apis/design/errors).",
-      "properties": {
-        "details": {
-          "items": {
-            "type": "object",
-            "additionalProperties": {
-              "description": "Properties of the object. Contains field @type with type URL.",
-              "type": "any"
-            }
-          },
-          "type": "array",
-          "description": "A list of messages that carry the error details. There is a common set of message types for APIs to use."
-        },
-        "code": {
-          "description": "The status code, which should be an enum value of google.rpc.Code.",
-          "type": "integer",
-          "format": "int32"
-        },
-        "message": {
-          "description": "A developer-facing error message, which should be in English. Any user-facing error message should be localized and sent in the google.rpc.Status.details field, or localized by the client.",
-          "type": "string"
-        }
-      }
-    },
-    "PlanningHorizon": {
-      "id": "PlanningHorizon",
-      "type": "object",
-      "properties": {
-        "endTime": {
-          "description": "Required. End of the time interval for the given demand (exclusive). These values are read down to the minute; seconds and all smaller units are ignored.",
-          "$ref": "DateTime"
-        },
-        "startTime": {
-          "$ref": "DateTime",
-          "description": "Required. Start of the time interval for the given demand (inclusive). These values are read down to the minute; seconds and all smaller units are ignored."
-        }
-      },
-      "description": "Specifies the time interval during which the solver should generate shifts. The start time must be before the end time."
-    },
-    "ContactCenterQuota": {
-      "type": "object",
-      "id": "ContactCenterQuota",
-      "properties": {
-        "contactCenterCountLimit": {
-          "deprecated": true,
-          "format": "int32",
-          "description": "Deprecated: Use the Quota fields instead. Reflects the count limit of contact centers on a billing account.",
-          "type": "integer"
-        },
-        "contactCenterCountSum": {
-          "type": "integer",
-          "deprecated": true,
-          "format": "int32",
-          "description": "Deprecated: Use the Quota fields instead. Reflects the count sum of contact centers on a billing account."
-        },
-        "quotas": {
-          "description": "Quota details per contact center instance type.",
-          "items": {
-            "$ref": "Quota"
-          },
-          "type": "array"
-        }
-      },
-      "description": "Represents a quota for contact centers."
-    },
-    "ListPhoneNumbersResponse": {
-      "id": "ListPhoneNumbersResponse",
-      "description": "Response message for ListPhoneNumbers.",
-      "properties": {
-        "phoneNumbers": {
-          "items": {
-            "$ref": "PhoneNumber"
-          },
-          "description": "The list of phone numbers allocated to the ContactCenter.",
-          "type": "array"
-        },
-        "nextPageToken": {
-          "description": "Token identifying the next page of results.",
-          "type": "string"
-        }
-      },
-      "type": "object"
-    },
-    "PscSetting": {
-      "id": "PscSetting",
-      "description": "Private service connect settings.",
-      "properties": {
-        "producerProjectIds": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          },
-          "readOnly": true,
-          "description": "Output only. The CCAIP tenant project ids."
-        },
-        "allowedConsumerProjectIds": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          },
-          "description": "The list of project ids that are allowed to send traffic to the service attachment. This field should be filled only for the ingress components."
-        }
-      },
-      "type": "object"
-    },
-    "Normal": {
-      "description": "Instances in this Channel will receive updates after all instances in `Early` were updated + 2 days.",
-      "type": "object",
-      "id": "Normal",
-      "properties": {}
-    },
-    "CancelOperationRequest": {
-      "type": "object",
-      "description": "The request message for Operations.CancelOperation.",
-      "id": "CancelOperationRequest",
-      "properties": {}
-    },
-    "SolverConfig": {
-      "id": "SolverConfig",
-      "properties": {
-        "scheduleType": {
+        "instanceSize": {
           "type": "string",
           "enum": [
-            "SCHEDULE_TYPE_UNSPECIFIED",
-            "SINGLE_SHIFT",
-            "WEEKLY_WITH_FIXED_EVENTS",
-            "WEEKLY_WITH_VARIABLE_EVENTS"
+            "INSTANCE_SIZE_UNSPECIFIED",
+            "STANDARD_SMALL",
+            "STANDARD_MEDIUM",
+            "STANDARD_LARGE",
+            "STANDARD_XLARGE",
+            "STANDARD_2XLARGE",
+            "STANDARD_3XLARGE",
+            "MULTIREGION_SMALL",
+            "MULTIREGION_MEDIUM",
+            "MULTIREGION_LARGE",
+            "MULTIREGION_XLARGE",
+            "MULTIREGION_2XLARGE",
+            "MULTIREGION_3XLARGE",
+            "DEV_SMALL",
+            "SANDBOX_SMALL",
+            "TRIAL_SMALL",
+            "TIME_LIMITED_TRIAL_SMALL"
           ],
+          "description": "The instance size of this the instance configuration.",
           "enumDescriptions": [
-            "Unspecified schedule type. Should not be used.",
-            "Each `EmployeeSchedule` will include exactly one shift.",
-            "`EmployeeSchedule`s will include several shifts to generate a week-long schedule. The start and end time of events in a particular `EmployeeSchedule` will be identical. All the shifts have the same start and end time.",
-            "`EmployeeSchedule`s will include several shifts to generate a week-long schedule. The start and end time of events in a particular `EmployeeSchedule` can vary. All the shifts have the same start and end time. This option may result in longer solve times."
-          ],
-          "description": "Required. Specifies the type of schedule to generate."
-        },
-        "maximumProcessingDuration": {
-          "type": "string",
-          "format": "google-duration",
-          "description": "Optional. Maximum time the solver should spend on the problem. If not set, defaults to 1 minute. The choice of a time limit should depend on the size of the problem. To give an example, when solving a 7-day instance with 2 `ShiftTemplates`, each with ~20 possible start times and holding 2 events with ~30 possible start times, and two days off per week, recommended values are: <10s for fast solutions (and likely suboptimal), (10s, 300s) for good quality solutions, and >300s for an exhaustive search. Larger instances may require longer time limits. This value is not a hard limit and it does not account for the communication overhead. The expected latency to solve the problem may slightly exceed this value."
-        }
-      },
-      "description": "Specifies additional parameters for the solver generating shifts.",
-      "type": "object"
-    },
-    "DateList": {
-      "id": "DateList",
-      "description": "List of dates.",
-      "type": "object",
-      "properties": {
-        "values": {
-          "items": {
-            "$ref": "Date"
-          },
-          "description": "Optional. Values in the list.",
-          "type": "array"
+            "The default value. This value is used if the state is omitted.",
+            "Instance Size STANDARD_SMALL.",
+            "Instance Size STANDARD_MEDIUM.",
+            "Instance Size STANDARD_LARGE.",
+            "Instance Size STANDARD_XLARGE.",
+            "Instance Size STANDARD_2XLARGE.",
+            "Instance Size STANDARD_3XLARGE.",
+            "Instance Size MULTIREGION_SMALL",
+            "Instance Size MULTIREGION_MEDIUM",
+            "Instance Size MULTIREGION_LARGE",
+            "Instance Size MULTIREGION_XLARGE",
+            "Instance Size MULTIREGION_2XLARGE.",
+            "Instance Size MULTIREGION_3XLARGE.",
+            "Instance Size DEV_SMALL",
+            "Instance Size SANDBOX_SMALL",
+            "Instance Size TRIAL_SMALL",
+            "Instance Size TIME_LIMITED_TRIAL_SMALL"
+          ]
         }
       }
     },
-    "WorkforceDemand": {
-      "id": "WorkforceDemand",
+    "ListContactCentersResponse": {
+      "description": "Message for response to listing ContactCenters",
       "type": "object",
       "properties": {
-        "employeeCount": {
-          "type": "integer",
-          "format": "int32",
-          "description": "Optional. Number of employees needed to cover the demand for this interval."
-        },
-        "startTime": {
-          "description": "Required. Start of the time interval for the given demand (inclusive). These values are read down to the minute; seconds and all smaller units are ignored.",
-          "$ref": "DateTime"
-        },
-        "endTime": {
-          "$ref": "DateTime",
-          "description": "Required. End of the time interval for the given demand (exclusive). These values are read down to the minute; seconds and all smaller units are ignored."
-        }
-      },
-      "description": "Specifies the number of employees required to cover the demand in the given time interval. The length of the interval must be strictly positive."
-    },
-    "OperationMetadata": {
-      "properties": {
-        "contactCenter": {
-          "$ref": "ContactCenter",
-          "description": "Contact center information for this request"
-        },
-        "verb": {
-          "readOnly": true,
+        "nextPageToken": {
           "type": "string",
-          "description": "Output only. Name of the verb executed by the operation."
+          "description": "A token identifying a page of results the server should return."
         },
-        "endTime": {
-          "description": "Output only. The time the operation finished running.",
-          "type": "string",
-          "readOnly": true,
-          "format": "google-datetime"
-        },
-        "requestedCancellation": {
-          "type": "boolean",
-          "readOnly": true,
-          "description": "Output only. Identifies whether the user has requested cancellation of the operation. Operations that have been cancelled successfully have Operation.error value with a google.rpc.Status.code of 1, corresponding to `Code.CANCELLED`."
-        },
-        "apiVersion": {
-          "type": "string",
-          "readOnly": true,
-          "description": "Output only. API version used to start the operation."
-        },
-        "target": {
-          "description": "Output only. Server-defined resource path for the target of the operation.",
-          "readOnly": true,
-          "type": "string"
-        },
-        "createTime": {
-          "format": "google-datetime",
-          "readOnly": true,
-          "description": "Output only. The time the operation was created.",
-          "type": "string"
-        },
-        "statusMessage": {
-          "readOnly": true,
-          "description": "Output only. Human-readable status of the operation, if any.",
-          "type": "string"
-        }
-      },
-      "description": "Represents the metadata of the long-running operation.",
-      "id": "OperationMetadata",
-      "type": "object"
-    },
-    "DateTime": {
-      "properties": {
-        "hours": {
-          "format": "int32",
-          "description": "Optional. Hours of day in 24 hour format. Should be from 0 to 23, defaults to 0 (midnight). An API may choose to allow the value \"24:00:00\" for scenarios like business closing time.",
-          "type": "integer"
-        },
-        "minutes": {
-          "format": "int32",
-          "description": "Optional. Minutes of hour of day. Must be from 0 to 59, defaults to 0.",
-          "type": "integer"
-        },
-        "utcOffset": {
-          "description": "UTC offset. Must be whole seconds, between -18 hours and +18 hours. For example, a UTC offset of -4:00 would be represented as { seconds: -14400 }.",
-          "format": "google-duration",
-          "type": "string"
-        },
-        "seconds": {
-          "type": "integer",
-          "description": "Optional. Seconds of minutes of the time. Must normally be from 0 to 59, defaults to 0. An API may allow the value 60 if it allows leap-seconds.",
-          "format": "int32"
-        },
-        "nanos": {
-          "description": "Optional. Fractions of seconds in nanoseconds. Must be from 0 to 999,999,999, defaults to 0.",
-          "format": "int32",
-          "type": "integer"
-        },
-        "year": {
-          "type": "integer",
-          "format": "int32",
-          "description": "Optional. Year of date. Must be from 1 to 9999, or 0 if specifying a datetime without a year."
-        },
-        "timeZone": {
-          "$ref": "TimeZone",
-          "description": "Time zone."
-        },
-        "day": {
-          "format": "int32",
-          "description": "Optional. Day of month. Must be from 1 to 31 and valid for the year and month, or 0 if specifying a datetime without a day.",
-          "type": "integer"
-        },
-        "month": {
-          "format": "int32",
-          "description": "Optional. Month of year. Must be from 1 to 12, or 0 if specifying a datetime without a month.",
-          "type": "integer"
-        }
-      },
-      "type": "object",
-      "description": "Represents civil time (or occasionally physical time). This type can represent a civil time in one of a few possible ways: * When utc_offset is set and time_zone is unset: a civil time on a calendar day with a particular offset from UTC. * When time_zone is set and utc_offset is unset: a civil time on a calendar day in a particular time zone. * When neither time_zone nor utc_offset is set: a civil time on a calendar day in local time. The date is relative to the Proleptic Gregorian Calendar. If year, month, or day are 0, the DateTime is considered not to have a specific year, month, or day respectively. This type may also be used to represent a physical time if all the date and time fields are set and either case of the `time_offset` oneof is set. Consider using `Timestamp` message for physical time instead. If your use case also would like to store the user's timezone, that can be done in another field. This type is more flexible than some applications may want. Make sure to document and validate your application's limitations.",
-      "id": "DateTime"
-    },
-    "EmployeeInfo": {
-      "id": "EmployeeInfo",
-      "description": "Information about a particular employee for planning purposes.",
-      "properties": {
-        "id": {
-          "description": "Required. Unique ID of this employee.",
-          "type": "string"
-        },
-        "unwantedEventIntervals": {
-          "description": "Optional. A list of unwanted event intervals for this employee. The start time of the interval must be in the planning horizon.",
+        "contactCenters": {
+          "description": "The list of ContactCenter",
           "type": "array",
           "items": {
-            "$ref": "UnwantedEventInterval"
+            "$ref": "ContactCenter"
           }
+        },
+        "unreachable": {
+          "items": {
+            "type": "string"
+          },
+          "description": "Locations that could not be reached.",
+          "type": "array"
         }
       },
-      "type": "object"
-    },
-    "Empty": {
-      "properties": {},
-      "description": "A generic empty message that you can re-use to avoid defining duplicated empty messages in your APIs. A typical example is to use it as the request or the response type of an API method. For instance: service Foo { rpc Bar(google.protobuf.Empty) returns (google.protobuf.Empty); }",
-      "type": "object",
-      "id": "Empty"
+      "id": "ListContactCentersResponse"
     },
     "ContactCenter": {
+      "description": "Message describing ContactCenter object",
       "id": "ContactCenter",
+      "type": "object",
       "properties": {
-        "kmsKey": {
-          "description": "Immutable. The KMS key name to encrypt the user input (`ContactCenter`).",
-          "type": "string"
+        "name": {
+          "type": "string",
+          "description": "name of resource"
         },
         "customerDomainPrefix": {
-          "description": "Required. Immutable. At least 2 and max 16 char long, must conform to [RFC 1035](https://www.ietf.org/rfc/rfc1035.txt).",
-          "type": "string"
-        },
-        "displayName": {
           "type": "string",
-          "description": "Required. A user friendly name for the ContactCenter."
+          "description": "Required. Immutable. At least 2 and max 16 char long, must conform to [RFC 1035](https://www.ietf.org/rfc/rfc1035.txt)."
         },
-        "featureConfig": {
-          "$ref": "FeatureConfig",
-          "description": "Optional. Feature configuration to populate the feature flags."
-        },
-        "createTime": {
-          "type": "string",
+        "privateComponents": {
+          "type": "array",
           "readOnly": true,
-          "format": "google-datetime",
-          "description": "Output only. [Output only] Create time stamp"
+          "items": {
+            "type": "string"
+          },
+          "description": "Output only. TODO(b/283407860) Deprecate this field."
+        },
+        "releaseVersion": {
+          "readOnly": true,
+          "description": "Output only. UJET release version, unique for each new release.",
+          "type": "string"
         },
         "advancedReportingEnabled": {
           "type": "boolean",
           "description": "Optional. Whether the advanced reporting feature is enabled."
         },
-        "deleteTime": {
-          "type": "string",
-          "format": "google-datetime",
-          "readOnly": true,
-          "description": "Output only. Timestamp in UTC of when this resource was soft-deleted."
+        "adminUser": {
+          "$ref": "AdminUser",
+          "description": "Optional. Info about the first admin user, such as given name and family name."
         },
-        "early": {
-          "$ref": "Early",
-          "description": "Optional. Early release channel."
+        "normal": {
+          "$ref": "Normal",
+          "description": "Optional. Normal release channel."
         },
         "instanceConfig": {
-          "description": "The configuration of this instance, it is currently immutable once created.",
-          "$ref": "InstanceConfig"
+          "$ref": "InstanceConfig",
+          "description": "The configuration of this instance, it is currently immutable once created."
         },
-        "privateComponents": {
-          "description": "Output only. TODO(b/283407860) Deprecate this field.",
-          "readOnly": true,
-          "items": {
-            "type": "string"
-          },
-          "type": "array"
-        },
-        "purgeTime": {
-          "description": "Output only. Timestamp in UTC of when this resource is going to be hard-deleted.",
+        "displayName": {
           "type": "string",
-          "format": "google-datetime",
-          "readOnly": true
+          "description": "Required. A user friendly name for the ContactCenter."
         },
         "ccaipManagedUsers": {
           "description": "Optional. Whether to enable users to be created in the CCAIP-instance concurrently to having users in Cloud identity",
           "type": "boolean"
         },
-        "name": {
-          "type": "string",
-          "description": "name of resource"
+        "labels": {
+          "type": "object",
+          "description": "Labels as key value pairs",
+          "additionalProperties": {
+            "type": "string"
+          }
         },
         "samlParams": {
           "$ref": "SAMLParams",
           "description": "Optional. Params that sets up Google as IdP."
         },
-        "uris": {
-          "description": "Output only. URIs to access the deployed ContactCenters.",
-          "$ref": "URIs",
-          "readOnly": true
-        },
         "state": {
-          "readOnly": true,
           "type": "string",
           "enum": [
             "STATE_UNSPECIFIED",
@@ -848,7 +471,6 @@
             "STATE_REPAIRING",
             "STATE_EXPIRING"
           ],
-          "description": "Output only. The state of this contact center.",
           "enumDescriptions": [
             "The default value. This value is used if the state is omitted.",
             "State DEPLOYING",
@@ -862,251 +484,144 @@
             "State DEGRADED. This State must ONLY be used by Multiregional Instances after a failover was executed successfully. Customers are not able to update instances in this state.",
             "State REPAIRING. This State must ONLY be used by Multiregional Instances after a fallback was triggered. Customers are not able to update instancs in this state.",
             "Flagged by an automation as soon to be expired."
-          ]
-        },
-        "privateAccess": {
-          "description": "Optional. VPC-SC related networking configuration.",
-          "$ref": "PrivateAccess"
-        },
-        "expireTime": {
-          "format": "google-datetime",
-          "description": "Output only. Timestamp in UTC of when this resource is considered expired.",
-          "type": "string",
+          ],
+          "description": "Output only. The state of this contact center.",
           "readOnly": true
         },
-        "releaseVersion": {
-          "readOnly": true,
-          "description": "Output only. UJET release version, unique for each new release.",
-          "type": "string"
+        "featureConfig": {
+          "description": "Optional. Feature configuration to populate the feature flags.",
+          "$ref": "FeatureConfig"
         },
-        "updateTime": {
-          "readOnly": true,
+        "purgeTime": {
+          "type": "string",
           "format": "google-datetime",
-          "description": "Output only. [Output only] Update time stamp",
-          "type": "string"
+          "description": "Output only. Timestamp in UTC of when this resource is going to be hard-deleted.",
+          "readOnly": true
+        },
+        "uris": {
+          "$ref": "URIs",
+          "description": "Output only. URIs to access the deployed ContactCenters.",
+          "readOnly": true
         },
         "userEmail": {
           "description": "Optional. Email address of the first admin user.",
           "type": "string"
         },
-        "adminUser": {
-          "$ref": "AdminUser",
-          "description": "Optional. Info about the first admin user, such as given name and family name."
-        },
         "critical": {
           "$ref": "Critical",
           "description": "Optional. Critical release channel."
         },
-        "labels": {
-          "type": "object",
-          "additionalProperties": {
-            "type": "string"
-          },
-          "description": "Labels as key value pairs"
+        "early": {
+          "$ref": "Early",
+          "description": "Optional. Early release channel."
         },
-        "normal": {
-          "description": "Optional. Normal release channel.",
-          "$ref": "Normal"
-        }
-      },
-      "description": "Message describing ContactCenter object",
-      "type": "object"
-    },
-    "PrivateAccess": {
-      "id": "PrivateAccess",
-      "description": "Defines ingress and egress private traffic settings for CCAIP instances.",
-      "properties": {
-        "egressSettings": {
-          "description": "List of egress components that should not be accessed via the Internet. For more information see go/ccaip-private-path-v2.",
-          "type": "array",
-          "items": {
-            "$ref": "Component"
-          }
-        },
-        "ingressSettings": {
-          "type": "array",
-          "description": "List of ingress components that should not be accessed via the Internet. For more information see go/ccaip-private-path-v2.",
-          "items": {
-            "$ref": "Component"
-          }
-        },
-        "pscSetting": {
-          "$ref": "PscSetting",
-          "description": "Private service connect settings."
-        }
-      },
-      "type": "object"
-    },
-    "PhoneNumber": {
-      "properties": {
-        "assignmentState": {
-          "enumDescriptions": [
-            "Unspecified assignment state.",
-            "Unassigned / in inventory pool.",
-            "Actively assigned to the tenant.",
-            "Soft-deleted / in cooling-off period (still billed).",
-            "Port-in in progress.",
-            "Permanently released from active use."
-          ],
-          "description": "Output only. Current assignment and lifecycle state.",
+        "deleteTime": {
           "type": "string",
-          "enum": [
-            "ASSIGNMENT_STATE_UNSPECIFIED",
-            "ASSIGNMENT_STATE_UNASSIGNED",
-            "ASSIGNMENT_STATE_ASSIGNED",
-            "ASSIGNMENT_STATE_COOLING_OFF",
-            "ASSIGNMENT_STATE_PORTING_IN",
-            "ASSIGNMENT_STATE_RELEASED"
-          ],
+          "description": "Output only. Timestamp in UTC of when this resource was soft-deleted.",
+          "format": "google-datetime",
           "readOnly": true
+        },
+        "privateAccess": {
+          "$ref": "PrivateAccess",
+          "description": "Optional. VPC-SC related networking configuration."
+        },
+        "kmsKey": {
+          "description": "Immutable. The KMS key name to encrypt the user input (`ContactCenter`).",
+          "type": "string"
         },
         "createTime": {
-          "description": "Output only. Timestamp when the phone number was added to the tenant.",
+          "readOnly": true,
+          "description": "Output only. [Output only] Create time stamp",
           "format": "google-datetime",
-          "type": "string",
-          "readOnly": true
-        },
-        "voiceEnabled": {
-          "type": "boolean",
-          "readOnly": true,
-          "description": "Output only. Whether voice capabilities are enabled for this phone number."
-        },
-        "regulatoryBundleId": {
-          "readOnly": true,
-          "description": "Output only. Reference ID for the country-specific regulatory bundle, or \"LEGACY_VERIFIED\".",
           "type": "string"
         },
         "updateTime": {
-          "description": "Output only. Timestamp when the phone number record was last modified.",
           "format": "google-datetime",
-          "readOnly": true,
-          "type": "string"
-        },
-        "phoneNumber": {
           "type": "string",
           "readOnly": true,
-          "description": "Output only. E.164 formatted phone number (e.g., \"+16502530000\")."
+          "description": "Output only. [Output only] Update time stamp"
         },
-        "countryCode": {
-          "description": "Output only. ISO 3166-1 alpha-2 country code (e.g., \"US\", \"GB\", \"IT\").",
+        "expireTime": {
+          "description": "Output only. Timestamp in UTC of when this resource is considered expired.",
           "type": "string",
+          "format": "google-datetime",
           "readOnly": true
-        },
-        "numberType": {
-          "enumDescriptions": [
-            "Unspecified number type.",
-            "Local / geographic number.",
-            "Toll-free number.",
-            "Mobile number.",
-            "National non-geographic number."
-          ],
-          "readOnly": true,
-          "description": "Output only. Tariff and routing classification.",
-          "type": "string",
-          "enum": [
-            "NUMBER_TYPE_UNSPECIFIED",
-            "NUMBER_TYPE_LOCAL",
-            "NUMBER_TYPE_TOLL_FREE",
-            "NUMBER_TYPE_MOBILE",
-            "NUMBER_TYPE_NATIONAL"
-          ]
-        },
-        "carrier": {
-          "enumDescriptions": [
-            "Unspecified carrier.",
-            "Twilio carrier.",
-            "Vonage (Nexmo) carrier.",
-            "Telnyx carrier.",
-            "Google Telephony Platform (GTP) carrier."
-          ],
-          "description": "Output only. Underlying carrier hosting the number.",
-          "type": "string",
-          "enum": [
-            "CARRIER_UNSPECIFIED",
-            "CARRIER_TWILIO",
-            "CARRIER_VONAGE",
-            "CARRIER_TELNYX",
-            "CARRIER_GTP"
-          ],
-          "readOnly": true
-        },
-        "complianceState": {
-          "type": "string",
-          "enum": [
-            "COMPLIANCE_STATE_UNSPECIFIED",
-            "COMPLIANCE_STATE_VERIFIED",
-            "COMPLIANCE_STATE_LEGACY_VERIFIED",
-            "COMPLIANCE_STATE_PENDING",
-            "COMPLIANCE_STATE_REJECTED"
-          ],
-          "readOnly": true,
-          "description": "Output only. Regulatory compliance state.",
-          "enumDescriptions": [
-            "Unspecified compliance state.",
-            "Regulatory bundle verified and approved.",
-            "Pre-existing phone number exempt from document backfill.",
-            "Regulatory bundle pending review.",
-            "Regulatory bundle rejected."
-          ]
-        },
-        "smsState": {
-          "description": "Output only. SMS capability state.",
-          "type": "string",
-          "enum": [
-            "SMS_STATE_UNSPECIFIED",
-            "SMS_STATE_DISABLED",
-            "SMS_STATE_ENABLED",
-            "SMS_STATE_PENDING_REGISTRATION"
-          ],
-          "readOnly": true,
-          "enumDescriptions": [
-            "Unspecified SMS state.",
-            "SMS is disabled.",
-            "SMS is enabled and active.",
-            "SMS is pending campaign registration."
-          ]
+        }
+      }
+    },
+    "FeatureConfig": {
+      "type": "object",
+      "properties": {
+        "agentDesktopEnabled": {
+          "type": "boolean",
+          "description": "Optional. If true - enables the agent desktop feature. Default is false."
         }
       },
-      "description": "Message describing a phone number allocated to a ContactCenter tenant.",
-      "type": "object",
-      "id": "PhoneNumber"
+      "id": "FeatureConfig"
     },
-    "Quota": {
-      "description": "Quota details.",
+    "GenerateShiftsRequest": {
       "type": "object",
-      "id": "Quota",
       "properties": {
-        "contactCenterCountSum": {
-          "description": "Reflects the count sum of contact centers on a billing account.",
-          "format": "int32",
-          "type": "integer"
+        "solverConfig": {
+          "$ref": "SolverConfig",
+          "description": "Required. Parameters for the solver."
         },
-        "contactCenterCountLimit": {
+        "workforceDemands": {
+          "$ref": "WorkforceDemandList",
+          "description": "Required. All the workforce demands that the generated shifts need to cover. The planning horizon is defined between the earliest start time and the latest end time across all the entries. This field cannot be empty."
+        },
+        "shiftTemplates": {
+          "description": "Required. Set of shift templates specifying rules for generating shifts. A shift template can be used for generating multiple shifts.",
+          "items": {
+            "$ref": "ShiftTemplate"
+          },
+          "type": "array"
+        },
+        "employeeInfo": {
+          "description": "Optional. Employee information that should be considered when generating shifts.",
+          "items": {
+            "$ref": "EmployeeInfo"
+          },
+          "type": "array"
+        },
+        "planningHorizon": {
+          "$ref": "PlanningHorizon",
+          "description": "Required. The solver will generate the maximum number of shifts per shift template."
+        }
+      },
+      "id": "GenerateShiftsRequest",
+      "description": "Request with constraints for generating shifts. The shifts generated must adhere to these constraints."
+    },
+    "UnwantedEventInterval": {
+      "description": "Specifies a time interval during which the overlap with events (generated from event templates) should be minimal.",
+      "properties": {
+        "startTime": {
+          "description": "Required. Start time of the event.",
+          "$ref": "DateTime"
+        },
+        "durationMinutes": {
           "format": "int32",
           "type": "integer",
+          "description": "Required. Duration of the event."
+        }
+      },
+      "type": "object",
+      "id": "UnwantedEventInterval"
+    },
+    "Quota": {
+      "type": "object",
+      "properties": {
+        "contactCenterCountLimit": {
+          "type": "integer",
+          "format": "int32",
           "description": "Reflects the count limit of contact centers on a billing account."
         },
+        "contactCenterCountSum": {
+          "type": "integer",
+          "description": "Reflects the count sum of contact centers on a billing account.",
+          "format": "int32"
+        },
         "contactCenterInstanceSize": {
-          "enumDescriptions": [
-            "The default value. This value is used if the state is omitted.",
-            "Instance Size STANDARD_SMALL.",
-            "Instance Size STANDARD_MEDIUM.",
-            "Instance Size STANDARD_LARGE.",
-            "Instance Size STANDARD_XLARGE.",
-            "Instance Size STANDARD_2XLARGE.",
-            "Instance Size STANDARD_3XLARGE.",
-            "Instance Size MULTIREGION_SMALL",
-            "Instance Size MULTIREGION_MEDIUM",
-            "Instance Size MULTIREGION_LARGE",
-            "Instance Size MULTIREGION_XLARGE",
-            "Instance Size MULTIREGION_2XLARGE.",
-            "Instance Size MULTIREGION_3XLARGE.",
-            "Instance Size DEV_SMALL",
-            "Instance Size SANDBOX_SMALL",
-            "Instance Size TRIAL_SMALL",
-            "Instance Size TIME_LIMITED_TRIAL_SMALL"
-          ],
-          "description": "Contact center instance type.",
           "type": "string",
           "enum": [
             "INSTANCE_SIZE_UNSPECIFIED",
@@ -1126,34 +641,46 @@
             "SANDBOX_SMALL",
             "TRIAL_SMALL",
             "TIME_LIMITED_TRIAL_SMALL"
-          ]
-        }
-      }
-    },
-    "UnwantedEventInterval": {
-      "id": "UnwantedEventInterval",
-      "type": "object",
-      "properties": {
-        "startTime": {
-          "$ref": "DateTime",
-          "description": "Required. Start time of the event."
-        },
-        "durationMinutes": {
-          "format": "int32",
-          "description": "Required. Duration of the event.",
-          "type": "integer"
+          ],
+          "enumDescriptions": [
+            "The default value. This value is used if the state is omitted.",
+            "Instance Size STANDARD_SMALL.",
+            "Instance Size STANDARD_MEDIUM.",
+            "Instance Size STANDARD_LARGE.",
+            "Instance Size STANDARD_XLARGE.",
+            "Instance Size STANDARD_2XLARGE.",
+            "Instance Size STANDARD_3XLARGE.",
+            "Instance Size MULTIREGION_SMALL",
+            "Instance Size MULTIREGION_MEDIUM",
+            "Instance Size MULTIREGION_LARGE",
+            "Instance Size MULTIREGION_XLARGE",
+            "Instance Size MULTIREGION_2XLARGE.",
+            "Instance Size MULTIREGION_3XLARGE.",
+            "Instance Size DEV_SMALL",
+            "Instance Size SANDBOX_SMALL",
+            "Instance Size TRIAL_SMALL",
+            "Instance Size TIME_LIMITED_TRIAL_SMALL"
+          ],
+          "description": "Contact center instance type."
         }
       },
-      "description": "Specifies a time interval during which the overlap with events (generated from event templates) should be minimal."
+      "description": "Quota details.",
+      "id": "Quota"
+    },
+    "Early": {
+      "type": "object",
+      "id": "Early",
+      "properties": {},
+      "description": "LINT.IfChange First Channel to receive the updates. Meant to dev/test instances"
     },
     "AdminUser": {
       "type": "object",
-      "description": "Message storing info about the first admin user. Next ID: 3",
       "id": "AdminUser",
+      "description": "Message storing info about the first admin user. Next ID: 3",
       "properties": {
         "familyName": {
-          "description": "Optional. Last/family name of the first admin user.",
-          "type": "string"
+          "type": "string",
+          "description": "Optional. Last/family name of the first admin user."
         },
         "givenName": {
           "description": "Optional. First/given name of the first admin user.",
@@ -1161,33 +688,87 @@
         }
       }
     },
-    "Early": {
-      "properties": {},
-      "id": "Early",
-      "description": "LINT.IfChange First Channel to receive the updates. Meant to dev/test instances",
-      "type": "object"
-    },
-    "Date": {
+    "DateTime": {
+      "type": "object",
+      "description": "Represents civil time (or occasionally physical time). This type can represent a civil time in one of a few possible ways: * When utc_offset is set and time_zone is unset: a civil time on a calendar day with a particular offset from UTC. * When time_zone is set and utc_offset is unset: a civil time on a calendar day in a particular time zone. * When neither time_zone nor utc_offset is set: a civil time on a calendar day in local time. The date is relative to the Proleptic Gregorian Calendar. If year, month, or day are 0, the DateTime is considered not to have a specific year, month, or day respectively. This type may also be used to represent a physical time if all the date and time fields are set and either case of the `time_offset` oneof is set. Consider using `Timestamp` message for physical time instead. If your use case also would like to store the user's timezone, that can be done in another field. This type is more flexible than some applications may want. Make sure to document and validate your application's limitations.",
       "properties": {
-        "month": {
+        "hours": {
           "format": "int32",
           "type": "integer",
-          "description": "Month of a year. Must be from 1 to 12, or 0 to specify a year without a month and day."
+          "description": "Optional. Hours of day in 24 hour format. Should be from 0 to 23, defaults to 0 (midnight). An API may choose to allow the value \"24:00:00\" for scenarios like business closing time."
+        },
+        "month": {
+          "type": "integer",
+          "description": "Optional. Month of year. Must be from 1 to 12, or 0 if specifying a datetime without a month.",
+          "format": "int32"
+        },
+        "utcOffset": {
+          "description": "UTC offset. Must be whole seconds, between -18 hours and +18 hours. For example, a UTC offset of -4:00 would be represented as { seconds: -14400 }.",
+          "format": "google-duration",
+          "type": "string"
         },
         "year": {
           "format": "int32",
           "type": "integer",
-          "description": "Year of the date. Must be from 1 to 9999, or 0 to specify a date without a year."
+          "description": "Optional. Year of date. Must be from 1 to 9999, or 0 if specifying a datetime without a year."
+        },
+        "minutes": {
+          "type": "integer",
+          "format": "int32",
+          "description": "Optional. Minutes of hour of day. Must be from 0 to 59, defaults to 0."
         },
         "day": {
+          "type": "integer",
+          "format": "int32",
+          "description": "Optional. Day of month. Must be from 1 to 31 and valid for the year and month, or 0 if specifying a datetime without a day."
+        },
+        "timeZone": {
+          "$ref": "TimeZone",
+          "description": "Time zone."
+        },
+        "seconds": {
+          "type": "integer",
+          "format": "int32",
+          "description": "Optional. Seconds of minutes of the time. Must normally be from 0 to 59, defaults to 0. An API may allow the value 60 if it allows leap-seconds."
+        },
+        "nanos": {
           "format": "int32",
           "type": "integer",
-          "description": "Day of a month. Must be from 1 to 31 and valid for the year and month, or 0 to specify a year by itself or a year and month where the day isn't significant."
+          "description": "Optional. Fractions of seconds in nanoseconds. Must be from 0 to 999,999,999, defaults to 0."
         }
       },
-      "id": "Date",
-      "description": "Represents a whole or partial calendar date, such as a birthday. The time of day and time zone are either specified elsewhere or are insignificant. The date is relative to the Gregorian Calendar. This can represent one of the following: * A full date, with non-zero year, month, and day values. * A month and day, with a zero year (for example, an anniversary). * A year on its own, with a zero month and a zero day. * A year and month, with a zero day (for example, a credit card expiration date). Related types: * google.type.TimeOfDay * google.type.DateTime * google.protobuf.Timestamp",
-      "type": "object"
+      "id": "DateTime"
+    },
+    "EventTemplate": {
+      "type": "object",
+      "description": "Template specifying rules for generating a single event that occurs during a shift. An event may represent a meeting, break, lunch, etc.",
+      "properties": {
+        "durationMinutes": {
+          "type": "integer",
+          "description": "Required. Fixed duration in minutes of this event.",
+          "format": "int32"
+        },
+        "startTimeIncrementMinutes": {
+          "type": "integer",
+          "format": "int32",
+          "description": "Required. The time increment (in minutes) used to generate the set of possible event start times between `minimum_minutes_after_shift_start` and `maximum_minutes_after_shift_start`. For example, if the minimum minutes after shift start are 30, maximum minutes after shift start are 45, and the start time increment is 5 minutes, the event can take place 30, 35, 40, or 45 minutes after the start of the shift."
+        },
+        "minimumMinutesAfterShiftStart": {
+          "format": "int32",
+          "type": "integer",
+          "description": "Optional. Minimum number of minutes after the beginning of a shift that this event can start."
+        },
+        "id": {
+          "description": "Required. Unique ID of this template.",
+          "type": "string"
+        },
+        "maximumMinutesAfterShiftStart": {
+          "type": "integer",
+          "format": "int32",
+          "description": "Optional. Maximum number of minutes after the beginning of a shift that this event can start."
+        }
+      },
+      "id": "EventTemplate"
     },
     "Location": {
       "properties": {
@@ -1195,731 +776,1091 @@
           "description": "Resource name for the location, which may vary between implementations. For example: `\"projects/example-project/locations/us-east1\"`",
           "type": "string"
         },
-        "displayName": {
-          "type": "string",
-          "description": "The friendly name for this location, typically a nearby city name. For example, \"Tokyo\"."
-        },
-        "locationId": {
-          "description": "The canonical id for this location. For example: `\"us-east1\"`.",
-          "type": "string"
-        },
-        "metadata": {
-          "additionalProperties": {
-            "type": "any",
-            "description": "Properties of the object. Contains field @type with type URL."
-          },
-          "description": "Service-specific metadata. For example the available capacity at the given location.",
-          "type": "object"
-        },
         "labels": {
           "additionalProperties": {
             "type": "string"
           },
+          "description": "Cross-service attributes for the location. For example {\"cloud.googleapis.com/region\": \"us-east1\"}",
+          "type": "object"
+        },
+        "displayName": {
+          "description": "The friendly name for this location, typically a nearby city name. For example, \"Tokyo\".",
+          "type": "string"
+        },
+        "locationId": {
+          "type": "string",
+          "description": "The canonical id for this location. For example: `\"us-east1\"`."
+        },
+        "metadata": {
           "type": "object",
-          "description": "Cross-service attributes for the location. For example {\"cloud.googleapis.com/region\": \"us-east1\"}"
+          "additionalProperties": {
+            "description": "Properties of the object. Contains field @type with type URL.",
+            "type": "any"
+          },
+          "description": "Service-specific metadata. For example the available capacity at the given location."
         }
       },
+      "type": "object",
       "id": "Location",
-      "description": "A resource that represents a Google Cloud location.",
+      "description": "A resource that represents a Google Cloud location."
+    },
+    "ContactCenterQuota": {
+      "id": "ContactCenterQuota",
+      "properties": {
+        "quotas": {
+          "items": {
+            "$ref": "Quota"
+          },
+          "type": "array",
+          "description": "Quota details per contact center instance type."
+        },
+        "contactCenterCountSum": {
+          "description": "Deprecated: Use the Quota fields instead. Reflects the count sum of contact centers on a billing account.",
+          "type": "integer",
+          "format": "int32",
+          "deprecated": true
+        },
+        "contactCenterCountLimit": {
+          "description": "Deprecated: Use the Quota fields instead. Reflects the count limit of contact centers on a billing account.",
+          "deprecated": true,
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      "description": "Represents a quota for contact centers.",
       "type": "object"
     },
-    "ListContactCentersResponse": {
-      "id": "ListContactCentersResponse",
-      "type": "object",
+    "WeeklySchedule": {
+      "description": "Message representing a weekly schedule.",
       "properties": {
-        "unreachable": {
+        "days": {
+          "items": {
+            "enumDescriptions": [
+              "The day of the week is unspecified.",
+              "Monday",
+              "Tuesday",
+              "Wednesday",
+              "Thursday",
+              "Friday",
+              "Saturday",
+              "Sunday"
+            ],
+            "type": "string",
+            "enum": [
+              "DAY_OF_WEEK_UNSPECIFIED",
+              "MONDAY",
+              "TUESDAY",
+              "WEDNESDAY",
+              "THURSDAY",
+              "FRIDAY",
+              "SATURDAY",
+              "SUNDAY"
+            ]
+          },
+          "description": "Required. Days of the week this schedule applies to.",
+          "type": "array"
+        },
+        "startTime": {
+          "description": "Required. Daily start time of the schedule.",
+          "$ref": "TimeOfDay"
+        },
+        "endTime": {
+          "description": "Optional. Daily end time of the schedule. If `end_time` is before `start_time`, the schedule will be considered as ending on the next day.",
+          "$ref": "TimeOfDay"
+        },
+        "duration": {
+          "format": "google-duration",
+          "description": "Optional. Duration of the schedule.",
+          "type": "string"
+        }
+      },
+      "type": "object",
+      "id": "WeeklySchedule"
+    },
+    "ListPhoneNumbersResponse": {
+      "id": "ListPhoneNumbersResponse",
+      "properties": {
+        "nextPageToken": {
+          "type": "string",
+          "description": "Token identifying the next page of results."
+        },
+        "phoneNumbers": {
           "type": "array",
-          "description": "Locations that could not be reached.",
+          "description": "The list of phone numbers allocated to the ContactCenter.",
+          "items": {
+            "$ref": "PhoneNumber"
+          }
+        }
+      },
+      "description": "Response message for ListPhoneNumbers.",
+      "type": "object"
+    },
+    "OperationMetadata": {
+      "properties": {
+        "endTime": {
+          "readOnly": true,
+          "type": "string",
+          "format": "google-datetime",
+          "description": "Output only. The time the operation finished running."
+        },
+        "createTime": {
+          "type": "string",
+          "description": "Output only. The time the operation was created.",
+          "format": "google-datetime",
+          "readOnly": true
+        },
+        "requestedCancellation": {
+          "type": "boolean",
+          "description": "Output only. Identifies whether the user has requested cancellation of the operation. Operations that have been cancelled successfully have Operation.error value with a google.rpc.Status.code of 1, corresponding to `Code.CANCELLED`.",
+          "readOnly": true
+        },
+        "statusMessage": {
+          "readOnly": true,
+          "type": "string",
+          "description": "Output only. Human-readable status of the operation, if any."
+        },
+        "apiVersion": {
+          "readOnly": true,
+          "description": "Output only. API version used to start the operation.",
+          "type": "string"
+        },
+        "verb": {
+          "type": "string",
+          "description": "Output only. Name of the verb executed by the operation.",
+          "readOnly": true
+        },
+        "contactCenter": {
+          "$ref": "ContactCenter",
+          "description": "Contact center information for this request"
+        },
+        "target": {
+          "description": "Output only. Server-defined resource path for the target of the operation.",
+          "type": "string",
+          "readOnly": true
+        }
+      },
+      "description": "Represents the metadata of the long-running operation.",
+      "type": "object",
+      "id": "OperationMetadata"
+    },
+    "ShiftTemplate": {
+      "properties": {
+        "startTimeIncrementMinutes": {
+          "format": "int32",
+          "type": "integer",
+          "description": "Optional. The time increment (in minutes) used to generate the set of possible start times between `earliest_start_time` and `latest_start_time`. For example, if the earliest start time is 8:00, the latest start time is 8:30, and the start time increment is 10 minutes, then all possible start times for this shift template are: 8:00, 8:10, 8:20, and 8:30."
+        },
+        "durationMinutes": {
+          "description": "Required. Fixed duration of a shift generated by this template.",
+          "format": "int32",
+          "type": "integer"
+        },
+        "maximumEmployeeCount": {
+          "type": "integer",
+          "format": "int32",
+          "description": "Required. Maximum number of employees that can be assigned to all shifts generated by this template on working days."
+        },
+        "id": {
+          "type": "string",
+          "description": "Required. Unique ID of this template."
+        },
+        "daysOffCountPerWeek": {
+          "description": "Optional. Fixed number of days off per week. An employee has a given day off if they are not assigned to a shift that starts on that day. A week is 7 days and begins on Sunday.",
+          "type": "integer",
+          "format": "int32"
+        },
+        "minimumIntereventGapMinutes": {
+          "description": "Optional. Minimum minutes between the end of one event and the start of the next.",
+          "format": "int32",
+          "type": "integer"
+        },
+        "assignableEmployeeIds": {
+          "type": "array",
+          "description": "Optional. A list of specific employee IDs that can be assigned to shifts generated by this template. If this field is present, there will be `EmployeeSchedule`s in the response for which the `EmployeeSchedule.employee_id` field is set to one of the IDs in this list. The number of employee schedules with an assigned employee ID will be between `minimum_employee_count` and `maximum_employee_count`. If this field is empty, between `minimum_employee_count` and `maximum_employee_count` employees can be assigned to shifts generated by this template and the employee schedules won't have an assigned employee ID. Currently, only one assignable employee ID is supported.",
           "items": {
             "type": "string"
           }
         },
-        "contactCenters": {
+        "daysOffDates": {
+          "$ref": "DateList",
+          "description": "Optional. Fixed dates when shifts from this template should not be generated."
+        },
+        "earliestStartTime": {
+          "$ref": "TimeOfDay",
+          "description": "Required. Earliest time in the day that a shift can start. This value is specified with hours and minutes; seconds and nanos are ignored."
+        },
+        "eventTemplates": {
+          "description": "Optional. Rules for generating events for each shift. Exactly one event will be included in each shift for each `EventTemplate` specified.",
           "type": "array",
           "items": {
-            "$ref": "ContactCenter"
-          },
-          "description": "The list of ContactCenter"
+            "$ref": "EventTemplate"
+          }
         },
+        "latestStartTime": {
+          "$ref": "TimeOfDay",
+          "description": "Required. Latest time in the day that a shift can start. This value is specified with hours and minutes; seconds and nanos are ignored. If this value is less than the `earliest_start_time`, it may imply an overnight shift."
+        },
+        "minimumEmployeeCount": {
+          "type": "integer",
+          "description": "Optional. Minimum number of employees that can be assigned to all shifts generated by this template on working days.",
+          "format": "int32"
+        }
+      },
+      "description": "Template specifying rules for generating shifts. A shift is a unit of work that specifies a start time, end time, and may contain events (e.g. lunch, breaks etc.). Shifts will be assigned to specific dates in the response.",
+      "type": "object",
+      "id": "ShiftTemplate"
+    },
+    "PscSetting": {
+      "id": "PscSetting",
+      "type": "object",
+      "description": "Private service connect settings.",
+      "properties": {
+        "producerProjectIds": {
+          "type": "array",
+          "readOnly": true,
+          "description": "Output only. The CCAIP tenant project ids.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "allowedConsumerProjectIds": {
+          "description": "The list of project ids that are allowed to send traffic to the service attachment. This field should be filled only for the ingress components.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      }
+    },
+    "PrivateAccess": {
+      "properties": {
+        "ingressSettings": {
+          "type": "array",
+          "items": {
+            "$ref": "Component"
+          },
+          "description": "List of ingress components that should not be accessed via the Internet. For more information see go/ccaip-private-path-v2."
+        },
+        "egressSettings": {
+          "type": "array",
+          "items": {
+            "$ref": "Component"
+          },
+          "description": "List of egress components that should not be accessed via the Internet. For more information see go/ccaip-private-path-v2."
+        },
+        "pscSetting": {
+          "$ref": "PscSetting",
+          "description": "Private service connect settings."
+        }
+      },
+      "type": "object",
+      "description": "Defines ingress and egress private traffic settings for CCAIP instances.",
+      "id": "PrivateAccess"
+    },
+    "TimeOfDay": {
+      "type": "object",
+      "properties": {
+        "minutes": {
+          "format": "int32",
+          "type": "integer",
+          "description": "Minutes of an hour. Must be greater than or equal to 0 and less than or equal to 59."
+        },
+        "hours": {
+          "format": "int32",
+          "description": "Hours of a day in 24 hour format. Must be greater than or equal to 0 and typically must be less than or equal to 23. An API may choose to allow the value \"24:00:00\" for scenarios like business closing time.",
+          "type": "integer"
+        },
+        "seconds": {
+          "format": "int32",
+          "description": "Seconds of a minute. Must be greater than or equal to 0 and typically must be less than or equal to 59. An API may allow the value 60 if it allows leap-seconds.",
+          "type": "integer"
+        },
+        "nanos": {
+          "format": "int32",
+          "type": "integer",
+          "description": "Fractions of seconds, in nanoseconds. Must be greater than or equal to 0 and less than or equal to 999,999,999."
+        }
+      },
+      "id": "TimeOfDay",
+      "description": "Represents a time of day. The date and time zone are either not significant or are specified elsewhere. An API may choose to allow leap seconds. Related types are google.type.Date and `google.protobuf.Timestamp`."
+    },
+    "EmployeeInfo": {
+      "type": "object",
+      "properties": {
+        "unwantedEventIntervals": {
+          "type": "array",
+          "items": {
+            "$ref": "UnwantedEventInterval"
+          },
+          "description": "Optional. A list of unwanted event intervals for this employee. The start time of the interval must be in the planning horizon."
+        },
+        "id": {
+          "description": "Required. Unique ID of this employee.",
+          "type": "string"
+        }
+      },
+      "description": "Information about a particular employee for planning purposes.",
+      "id": "EmployeeInfo"
+    },
+    "ListLocationsResponse": {
+      "type": "object",
+      "properties": {
         "nextPageToken": {
           "type": "string",
-          "description": "A token identifying a page of results the server should return."
+          "description": "The standard List next-page token."
+        },
+        "locations": {
+          "type": "array",
+          "description": "A list of locations that matches the specified filter in the request.",
+          "items": {
+            "$ref": "Location"
+          }
         }
       },
-      "description": "Message for response to listing ContactCenters"
+      "description": "The response message for Locations.ListLocations.",
+      "id": "ListLocationsResponse"
     },
-    "InstanceConfig": {
-      "id": "InstanceConfig",
+    "Status": {
+      "description": "The `Status` type defines a logical error model that is suitable for different programming environments, including REST APIs and RPC APIs. It is used by [gRPC](https://github.com/grpc). Each `Status` message contains three pieces of data: error code, error message, and error details. You can find out more about this error model and how to work with it in the [API Design Guide](https://cloud.google.com/apis/design/errors).",
+      "type": "object",
+      "id": "Status",
       "properties": {
-        "instanceSize": {
-          "description": "The instance size of this the instance configuration.",
-          "type": "string",
-          "enum": [
-            "INSTANCE_SIZE_UNSPECIFIED",
-            "STANDARD_SMALL",
-            "STANDARD_MEDIUM",
-            "STANDARD_LARGE",
-            "STANDARD_XLARGE",
-            "STANDARD_2XLARGE",
-            "STANDARD_3XLARGE",
-            "MULTIREGION_SMALL",
-            "MULTIREGION_MEDIUM",
-            "MULTIREGION_LARGE",
-            "MULTIREGION_XLARGE",
-            "MULTIREGION_2XLARGE",
-            "MULTIREGION_3XLARGE",
-            "DEV_SMALL",
-            "SANDBOX_SMALL",
-            "TRIAL_SMALL",
-            "TIME_LIMITED_TRIAL_SMALL"
-          ],
-          "enumDescriptions": [
-            "The default value. This value is used if the state is omitted.",
-            "Instance Size STANDARD_SMALL.",
-            "Instance Size STANDARD_MEDIUM.",
-            "Instance Size STANDARD_LARGE.",
-            "Instance Size STANDARD_XLARGE.",
-            "Instance Size STANDARD_2XLARGE.",
-            "Instance Size STANDARD_3XLARGE.",
-            "Instance Size MULTIREGION_SMALL",
-            "Instance Size MULTIREGION_MEDIUM",
-            "Instance Size MULTIREGION_LARGE",
-            "Instance Size MULTIREGION_XLARGE",
-            "Instance Size MULTIREGION_2XLARGE.",
-            "Instance Size MULTIREGION_3XLARGE.",
-            "Instance Size DEV_SMALL",
-            "Instance Size SANDBOX_SMALL",
-            "Instance Size TRIAL_SMALL",
-            "Instance Size TIME_LIMITED_TRIAL_SMALL"
-          ]
+        "code": {
+          "format": "int32",
+          "type": "integer",
+          "description": "The status code, which should be an enum value of google.rpc.Code."
+        },
+        "message": {
+          "description": "A developer-facing error message, which should be in English. Any user-facing error message should be localized and sent in the google.rpc.Status.details field, or localized by the client.",
+          "type": "string"
+        },
+        "details": {
+          "description": "A list of messages that carry the error details. There is a common set of message types for APIs to use.",
+          "items": {
+            "type": "object",
+            "additionalProperties": {
+              "description": "Properties of the object. Contains field @type with type URL.",
+              "type": "any"
+            }
+          },
+          "type": "array"
         }
-      },
-      "description": "Message storing the instance configuration.",
-      "type": "object"
+      }
     },
     "Critical": {
       "id": "Critical",
-      "type": "object",
       "properties": {
         "peakHours": {
           "type": "array",
+          "description": "Required. Hours during which the instance should not be updated.",
           "items": {
             "$ref": "WeeklySchedule"
-          },
-          "description": "Required. Hours during which the instance should not be updated."
+          }
         }
       },
-      "description": "Instances in this Channel will receive updates after all instances in `Normal` were updated. They also will only be updated outside of their peak hours."
+      "description": "Instances in this Channel will receive updates after all instances in `Normal` were updated. They also will only be updated outside of their peak hours.",
+      "type": "object"
+    },
+    "DateList": {
+      "properties": {
+        "values": {
+          "items": {
+            "$ref": "Date"
+          },
+          "type": "array",
+          "description": "Optional. Values in the list."
+        }
+      },
+      "description": "List of dates.",
+      "type": "object",
+      "id": "DateList"
     },
     "TimeZone": {
       "properties": {
+        "id": {
+          "description": "IANA Time Zone Database time zone. For example \"America/New_York\".",
+          "type": "string"
+        },
         "version": {
           "description": "Optional. IANA Time Zone Database version number. For example \"2019a\".",
           "type": "string"
-        },
-        "id": {
-          "type": "string",
-          "description": "IANA Time Zone Database time zone. For example \"America/New_York\"."
         }
       },
-      "description": "Represents a time zone from the [IANA Time Zone Database](https://www.iana.org/time-zones).",
       "id": "TimeZone",
+      "type": "object",
+      "description": "Represents a time zone from the [IANA Time Zone Database](https://www.iana.org/time-zones)."
+    },
+    "Empty": {
+      "id": "Empty",
+      "properties": {},
+      "description": "A generic empty message that you can re-use to avoid defining duplicated empty messages in your APIs. A typical example is to use it as the request or the response type of an API method. For instance: service Foo { rpc Bar(google.protobuf.Empty) returns (google.protobuf.Empty); }",
       "type": "object"
     },
-    "Operation": {
+    "ListOperationsResponse": {
       "properties": {
-        "response": {
-          "description": "The normal, successful response of the operation. If the original method returns no data on success, such as `Delete`, the response is `google.protobuf.Empty`. If the original method is standard `Get`/`Create`/`Update`, the response should be the resource. For other methods, the response should have the type `XxxResponse`, where `Xxx` is the original method name. For example, if the original method name is `TakeSnapshot()`, the inferred response type is `TakeSnapshotResponse`.",
-          "type": "object",
-          "additionalProperties": {
-            "type": "any",
-            "description": "Properties of the object. Contains field @type with type URL."
-          }
+        "operations": {
+          "items": {
+            "$ref": "Operation"
+          },
+          "description": "A list of operations that matches the specified filter in the request.",
+          "type": "array"
+        },
+        "nextPageToken": {
+          "type": "string",
+          "description": "The standard List next-page token."
+        },
+        "unreachable": {
+          "items": {
+            "type": "string"
+          },
+          "description": "Unordered list. Unreachable resources. Populated when the request sets `ListOperationsRequest.return_partial_success` and reads across collections. For example, when attempting to list all resources across all supported locations.",
+          "type": "array"
+        }
+      },
+      "id": "ListOperationsResponse",
+      "description": "The response message for Operations.ListOperations.",
+      "type": "object"
+    },
+    "PlanningHorizon": {
+      "type": "object",
+      "id": "PlanningHorizon",
+      "description": "Specifies the time interval during which the solver should generate shifts. The start time must be before the end time.",
+      "properties": {
+        "endTime": {
+          "description": "Required. End of the time interval for the given demand (exclusive). These values are read down to the minute; seconds and all smaller units are ignored.",
+          "$ref": "DateTime"
+        },
+        "startTime": {
+          "description": "Required. Start of the time interval for the given demand (inclusive). These values are read down to the minute; seconds and all smaller units are ignored.",
+          "$ref": "DateTime"
+        }
+      }
+    },
+    "WorkforceDemandList": {
+      "description": "List of workforce demands.",
+      "type": "object",
+      "properties": {
+        "values": {
+          "description": "Optional. Values in the list.",
+          "items": {
+            "$ref": "WorkforceDemand"
+          },
+          "type": "array"
+        }
+      },
+      "id": "WorkforceDemandList"
+    },
+    "WorkforceDemand": {
+      "id": "WorkforceDemand",
+      "type": "object",
+      "description": "Specifies the number of employees required to cover the demand in the given time interval. The length of the interval must be strictly positive.",
+      "properties": {
+        "startTime": {
+          "description": "Required. Start of the time interval for the given demand (inclusive). These values are read down to the minute; seconds and all smaller units are ignored.",
+          "$ref": "DateTime"
+        },
+        "endTime": {
+          "$ref": "DateTime",
+          "description": "Required. End of the time interval for the given demand (exclusive). These values are read down to the minute; seconds and all smaller units are ignored."
+        },
+        "employeeCount": {
+          "format": "int32",
+          "type": "integer",
+          "description": "Optional. Number of employees needed to cover the demand for this interval."
+        }
+      }
+    },
+    "Operation": {
+      "description": "This resource represents a long-running operation that is the result of a network API call.",
+      "properties": {
+        "error": {
+          "$ref": "Status",
+          "description": "The error result of the operation in case of failure or cancellation."
         },
         "done": {
           "type": "boolean",
           "description": "If the value is `false`, it means the operation is still in progress. If `true`, the operation is completed, and either `error` or `response` is available."
         },
-        "error": {
-          "$ref": "Status",
-          "description": "The error result of the operation in case of failure or cancellation."
+        "response": {
+          "additionalProperties": {
+            "description": "Properties of the object. Contains field @type with type URL.",
+            "type": "any"
+          },
+          "type": "object",
+          "description": "The normal, successful response of the operation. If the original method returns no data on success, such as `Delete`, the response is `google.protobuf.Empty`. If the original method is standard `Get`/`Create`/`Update`, the response should be the resource. For other methods, the response should have the type `XxxResponse`, where `Xxx` is the original method name. For example, if the original method name is `TakeSnapshot()`, the inferred response type is `TakeSnapshotResponse`."
         },
         "name": {
           "description": "The server-assigned name, which is only unique within the same service that originally returns it. If you use the default HTTP mapping, the `name` should be a resource name ending with `operations/{unique_id}`.",
           "type": "string"
         },
         "metadata": {
+          "description": "Service-specific metadata associated with the operation. It typically contains progress information and common metadata such as create time. Some services might not provide such metadata. Any method that returns a long-running operation should document the metadata type, if any.",
           "additionalProperties": {
             "description": "Properties of the object. Contains field @type with type URL.",
             "type": "any"
           },
-          "type": "object",
-          "description": "Service-specific metadata associated with the operation. It typically contains progress information and common metadata such as create time. Some services might not provide such metadata. Any method that returns a long-running operation should document the metadata type, if any."
+          "type": "object"
         }
       },
-      "description": "This resource represents a long-running operation that is the result of a network API call.",
       "id": "Operation",
+      "type": "object"
+    },
+    "CancelOperationRequest": {
+      "description": "The request message for Operations.CancelOperation.",
+      "properties": {},
+      "type": "object",
+      "id": "CancelOperationRequest"
+    },
+    "GoogleCloudCommonOperationMetadata": {
+      "description": "Represents the metadata of the long-running operation.",
+      "id": "GoogleCloudCommonOperationMetadata",
+      "properties": {
+        "cancelRequested": {
+          "type": "boolean",
+          "readOnly": true,
+          "description": "Output only. Identifies whether the user has requested cancellation of the operation. Operations that have been cancelled successfully have google.longrunning.Operation.error value with a google.rpc.Status.code of `1`, corresponding to `Code.CANCELLED`."
+        },
+        "verb": {
+          "readOnly": true,
+          "type": "string",
+          "description": "Output only. Name of the verb executed by the operation."
+        },
+        "statusDetail": {
+          "type": "string",
+          "description": "Output only. Human-readable status of the operation, if any.",
+          "readOnly": true
+        },
+        "createTime": {
+          "type": "string",
+          "format": "google-datetime",
+          "description": "Output only. The time the operation was created.",
+          "readOnly": true
+        },
+        "target": {
+          "readOnly": true,
+          "description": "Output only. Server-defined resource path for the target of the operation.",
+          "type": "string"
+        },
+        "endTime": {
+          "readOnly": true,
+          "type": "string",
+          "format": "google-datetime",
+          "description": "Output only. The time the operation finished running."
+        },
+        "apiVersion": {
+          "type": "string",
+          "description": "Output only. API version used to start the operation.",
+          "readOnly": true
+        }
+      },
       "type": "object"
     }
   },
-  "batchPath": "batch",
-  "revision": "20261213",
-  "fullyEncodeReservedExpansion": true,
   "protocol": "rest",
-  "version_module": true,
-  "version": "v1alpha1",
-  "kind": "discovery#restDescription",
-  "canonicalName": "CCAI Platform",
   "basePath": "",
-  "name": "contactcenteraiplatform",
-  "documentationLink": "https://cloud.google.com/solutions/contact-center-ai-platform",
+  "version": "v1alpha1",
+  "icons": {
+    "x16": "http://www.google.com/images/icons/product/search-16.gif",
+    "x32": "http://www.google.com/images/icons/product/search-32.gif"
+  },
+  "baseUrl": "https://contactcenteraiplatform.googleapis.com/",
+  "id": "contactcenteraiplatform:v1alpha1",
+  "version_module": true,
+  "revision": "20261213",
   "resources": {
     "projects": {
       "resources": {
         "locations": {
+          "methods": {
+            "list": {
+              "description": "Lists information about the supported locations for this service. This method lists locations based on the resource scope provided in the ListLocationsRequest.name field: * **Global locations**: If `name` is empty, the method lists the public locations available to all projects. * **Project-specific locations**: If `name` follows the format `projects/{project}`, the method lists locations visible to that specific project. This includes public, private, or other project-specific locations enabled for the project. For gRPC and client library implementations, the resource name is passed as the `name` field. For direct service calls, the resource name is incorporated into the request path based on the specific service implementation and version.",
+              "httpMethod": "GET",
+              "parameterOrder": [
+                "name"
+              ],
+              "flatPath": "v1alpha1/projects/{projectsId}/locations",
+              "path": "v1alpha1/{+name}/locations",
+              "parameters": {
+                "name": {
+                  "location": "path",
+                  "pattern": "^projects/[^/]+$",
+                  "required": true,
+                  "description": "The resource that owns the locations collection, if applicable.",
+                  "type": "string"
+                },
+                "extraLocationTypes": {
+                  "description": "Optional. Do not use this field unless explicitly documented otherwise. This is primarily for internal usage.",
+                  "repeated": true,
+                  "location": "query",
+                  "type": "string"
+                },
+                "filter": {
+                  "type": "string",
+                  "description": "A filter to narrow down results to a preferred subset. The filtering language accepts strings like `\"displayName=tokyo\"`, and is documented in more detail in [AIP-160](https://google.aip.dev/160).",
+                  "location": "query"
+                },
+                "pageToken": {
+                  "description": "A page token received from the `next_page_token` field in the response. Send that page token to receive the subsequent page.",
+                  "location": "query",
+                  "type": "string"
+                },
+                "pageSize": {
+                  "location": "query",
+                  "type": "integer",
+                  "format": "int32",
+                  "description": "The maximum number of results to return. If not set, the service selects a default."
+                }
+              },
+              "id": "contactcenteraiplatform.projects.locations.list",
+              "response": {
+                "$ref": "ListLocationsResponse"
+              },
+              "scopes": [
+                "https://www.googleapis.com/auth/cloud-platform"
+              ]
+            },
+            "get": {
+              "id": "contactcenteraiplatform.projects.locations.get",
+              "flatPath": "v1alpha1/projects/{projectsId}/locations/{locationsId}",
+              "response": {
+                "$ref": "Location"
+              },
+              "parameters": {
+                "name": {
+                  "pattern": "^projects/[^/]+/locations/[^/]+$",
+                  "location": "path",
+                  "required": true,
+                  "type": "string",
+                  "description": "Resource name for the location."
+                }
+              },
+              "scopes": [
+                "https://www.googleapis.com/auth/cloud-platform"
+              ],
+              "description": "Gets information about a location.",
+              "path": "v1alpha1/{+name}",
+              "parameterOrder": [
+                "name"
+              ],
+              "httpMethod": "GET"
+            },
+            "queryContactCenterQuota": {
+              "path": "v1alpha1/{+parent}:queryContactCenterQuota",
+              "id": "contactcenteraiplatform.projects.locations.queryContactCenterQuota",
+              "parameters": {
+                "parent": {
+                  "type": "string",
+                  "required": true,
+                  "description": "Required. Parent project resource id.",
+                  "pattern": "^projects/[^/]+/locations/[^/]+$",
+                  "location": "path"
+                }
+              },
+              "scopes": [
+                "https://www.googleapis.com/auth/cloud-platform"
+              ],
+              "parameterOrder": [
+                "parent"
+              ],
+              "response": {
+                "$ref": "ContactCenterQuota"
+              },
+              "flatPath": "v1alpha1/projects/{projectsId}/locations/{locationsId}:queryContactCenterQuota",
+              "description": "Queries the contact center quota, an aggregation over all the projects, that belongs to the billing account, which the input project belongs to.",
+              "httpMethod": "GET"
+            },
+            "generateShifts": {
+              "scopes": [
+                "https://www.googleapis.com/auth/cloud-platform"
+              ],
+              "httpMethod": "POST",
+              "request": {
+                "$ref": "GenerateShiftsRequest"
+              },
+              "response": {
+                "$ref": "Operation"
+              },
+              "id": "contactcenteraiplatform.projects.locations.generateShifts",
+              "path": "v1alpha1/{+parent}:generateShifts",
+              "description": "Generates shifts constrained by various parameters.",
+              "parameterOrder": [
+                "parent"
+              ],
+              "parameters": {
+                "parent": {
+                  "pattern": "^projects/[^/]+/locations/[^/]+$",
+                  "location": "path",
+                  "type": "string",
+                  "required": true,
+                  "description": "Required. Name of the parent resource associated with the request. Format: projects/{project}/locations/{location}"
+                }
+              },
+              "flatPath": "v1alpha1/projects/{projectsId}/locations/{locationsId}:generateShifts"
+            }
+          },
           "resources": {
             "contactCenters": {
+              "resources": {
+                "phoneNumbers": {
+                  "methods": {
+                    "list": {
+                      "httpMethod": "GET",
+                      "flatPath": "v1alpha1/projects/{projectsId}/locations/{locationsId}/contactCenters/{contactCentersId}/phoneNumbers",
+                      "description": "Lists phone numbers allocated to a single ContactCenter.",
+                      "path": "v1alpha1/{+parent}/phoneNumbers",
+                      "response": {
+                        "$ref": "ListPhoneNumbersResponse"
+                      },
+                      "parameters": {
+                        "parent": {
+                          "required": true,
+                          "description": "Required. The parent ContactCenter resource name. Format: projects/{project}/locations/{location}/contactCenters/{contact_center}",
+                          "type": "string",
+                          "location": "path",
+                          "pattern": "^projects/[^/]+/locations/[^/]+/contactCenters/[^/]+$"
+                        },
+                        "pageToken": {
+                          "description": "Optional. Page token from a previous ListPhoneNumbers call.",
+                          "type": "string",
+                          "location": "query"
+                        },
+                        "pageSize": {
+                          "description": "Optional. Requested page size. The maximum value is 1000; values above 1000 will be coerced to 1000. If unspecified, the default page size is 500.",
+                          "format": "int32",
+                          "location": "query",
+                          "type": "integer"
+                        }
+                      },
+                      "id": "contactcenteraiplatform.projects.locations.contactCenters.phoneNumbers.list",
+                      "parameterOrder": [
+                        "parent"
+                      ],
+                      "scopes": [
+                        "https://www.googleapis.com/auth/cloud-platform"
+                      ]
+                    }
+                  }
+                }
+              },
               "methods": {
-                "delete": {
-                  "id": "contactcenteraiplatform.projects.locations.contactCenters.delete",
+                "get": {
+                  "flatPath": "v1alpha1/projects/{projectsId}/locations/{locationsId}/contactCenters/{contactCentersId}",
+                  "path": "v1alpha1/{+name}",
+                  "parameters": {
+                    "name": {
+                      "type": "string",
+                      "required": true,
+                      "pattern": "^projects/[^/]+/locations/[^/]+/contactCenters/[^/]+$",
+                      "location": "path",
+                      "description": "Required. Name of the resource"
+                    }
+                  },
                   "parameterOrder": [
                     "name"
                   ],
                   "response": {
-                    "$ref": "Operation"
+                    "$ref": "ContactCenter"
                   },
-                  "description": "Deletes a single ContactCenter.",
-                  "path": "v1alpha1/{+name}",
                   "scopes": [
                     "https://www.googleapis.com/auth/cloud-platform"
                   ],
+                  "httpMethod": "GET",
+                  "id": "contactcenteraiplatform.projects.locations.contactCenters.get",
+                  "description": "Gets details of a single ContactCenter."
+                },
+                "delete": {
                   "flatPath": "v1alpha1/projects/{projectsId}/locations/{locationsId}/contactCenters/{contactCentersId}",
+                  "parameterOrder": [
+                    "name"
+                  ],
+                  "scopes": [
+                    "https://www.googleapis.com/auth/cloud-platform"
+                  ],
+                  "path": "v1alpha1/{+name}",
+                  "response": {
+                    "$ref": "Operation"
+                  },
                   "parameters": {
-                    "requestId": {
-                      "type": "string",
-                      "location": "query",
-                      "description": "Optional. An optional request ID to identify requests. Specify a unique request ID so that if you must retry your request, the server will know to ignore the request if it has already been completed. The server will guarantee that for at least 60 minutes after the first request. For example, consider a situation where you make an initial request and the request times out. If you make the request again with the same request ID, the server can check if original operation with the same request ID was received, and if so, will ignore the second request. This prevents clients from accidentally creating duplicate commitments. The request ID must be a valid UUID with the exception that zero UUID is not supported (00000000-0000-0000-0000-000000000000)."
-                    },
                     "name": {
                       "description": "Required. Name of the resource",
-                      "required": true,
-                      "type": "string",
                       "pattern": "^projects/[^/]+/locations/[^/]+/contactCenters/[^/]+$",
-                      "location": "path"
-                    }
-                  },
-                  "httpMethod": "DELETE"
-                },
-                "patch": {
-                  "id": "contactcenteraiplatform.projects.locations.contactCenters.patch",
-                  "path": "v1alpha1/{+name}",
-                  "parameterOrder": [
-                    "name"
-                  ],
-                  "description": "Updates the parameters of a single ContactCenter.",
-                  "flatPath": "v1alpha1/projects/{projectsId}/locations/{locationsId}/contactCenters/{contactCentersId}",
-                  "scopes": [
-                    "https://www.googleapis.com/auth/cloud-platform"
-                  ],
-                  "httpMethod": "PATCH",
-                  "response": {
-                    "$ref": "Operation"
-                  },
-                  "parameters": {
-                    "updateMask": {
-                      "location": "query",
-                      "description": "Required. Field mask is used to specify the fields to be overwritten in the ContactCenter resource by the update. The fields specified in the update_mask are relative to the resource, not the full request. A field will be overwritten if it is in the mask. If the user does not provide a mask then all fields will be overwritten.",
-                      "format": "google-fieldmask",
+                      "required": true,
+                      "location": "path",
                       "type": "string"
                     },
                     "requestId": {
-                      "description": "Optional. An optional request ID to identify requests. Specify a unique request ID so that if you must retry your request, the server will know to ignore the request if it has already been completed. The server will guarantee that for at least 60 minutes since the first request. For example, consider a situation where you make an initial request and the request times out. If you make the request again with the same request ID, the server can check if original operation with the same request ID was received, and if so, will ignore the second request. This prevents clients from accidentally creating duplicate commitments. The request ID must be a valid UUID with the exception that zero UUID is not supported (00000000-0000-0000-0000-000000000000).",
-                      "type": "string",
-                      "location": "query"
-                    },
-                    "name": {
-                      "required": true,
-                      "description": "name of resource",
-                      "type": "string",
-                      "location": "path",
-                      "pattern": "^projects/[^/]+/locations/[^/]+/contactCenters/[^/]+$"
+                      "description": "Optional. An optional request ID to identify requests. Specify a unique request ID so that if you must retry your request, the server will know to ignore the request if it has already been completed. The server will guarantee that for at least 60 minutes after the first request. For example, consider a situation where you make an initial request and the request times out. If you make the request again with the same request ID, the server can check if original operation with the same request ID was received, and if so, will ignore the second request. This prevents clients from accidentally creating duplicate commitments. The request ID must be a valid UUID with the exception that zero UUID is not supported (00000000-0000-0000-0000-000000000000).",
+                      "location": "query",
+                      "type": "string"
                     }
                   },
-                  "request": {
-                    "$ref": "ContactCenter"
-                  }
+                  "id": "contactcenteraiplatform.projects.locations.contactCenters.delete",
+                  "httpMethod": "DELETE",
+                  "description": "Deletes a single ContactCenter."
                 },
                 "list": {
-                  "parameterOrder": [
-                    "parent"
+                  "scopes": [
+                    "https://www.googleapis.com/auth/cloud-platform"
                   ],
                   "parameters": {
-                    "filter": {
-                      "location": "query",
+                    "parent": {
+                      "required": true,
+                      "description": "Required. Parent value for ListContactCentersRequest",
+                      "pattern": "^projects/[^/]+/locations/[^/]+$",
                       "type": "string",
-                      "description": "Filtering results"
+                      "location": "path"
                     },
                     "pageSize": {
+                      "type": "integer",
+                      "location": "query",
                       "description": "Requested page size. Server may return fewer items than requested. If unspecified, server will pick an appropriate default.",
-                      "format": "int32",
-                      "location": "query",
-                      "type": "integer"
-                    },
-                    "orderBy": {
-                      "location": "query",
-                      "description": "Hint for how to order the results",
-                      "type": "string"
-                    },
-                    "parent": {
-                      "pattern": "^projects/[^/]+/locations/[^/]+$",
-                      "required": true,
-                      "type": "string",
-                      "description": "Required. Parent value for ListContactCentersRequest",
-                      "location": "path"
+                      "format": "int32"
                     },
                     "pageToken": {
                       "location": "query",
                       "description": "A token identifying a page of results the server should return.",
                       "type": "string"
-                    }
-                  },
-                  "description": "Lists ContactCenters in a given project and location.",
-                  "httpMethod": "GET",
-                  "id": "contactcenteraiplatform.projects.locations.contactCenters.list",
-                  "path": "v1alpha1/{+parent}/contactCenters",
-                  "response": {
-                    "$ref": "ListContactCentersResponse"
-                  },
-                  "scopes": [
-                    "https://www.googleapis.com/auth/cloud-platform"
-                  ],
-                  "flatPath": "v1alpha1/projects/{projectsId}/locations/{locationsId}/contactCenters"
-                },
-                "get": {
-                  "parameterOrder": [
-                    "name"
-                  ],
-                  "parameters": {
-                    "name": {
-                      "required": true,
-                      "location": "path",
-                      "pattern": "^projects/[^/]+/locations/[^/]+/contactCenters/[^/]+$",
-                      "description": "Required. Name of the resource",
+                    },
+                    "orderBy": {
+                      "description": "Hint for how to order the results",
+                      "location": "query",
+                      "type": "string"
+                    },
+                    "filter": {
+                      "location": "query",
+                      "description": "Filtering results",
                       "type": "string"
                     }
                   },
-                  "httpMethod": "GET",
-                  "description": "Gets details of a single ContactCenter.",
                   "response": {
-                    "$ref": "ContactCenter"
+                    "$ref": "ListContactCentersResponse"
                   },
-                  "scopes": [
-                    "https://www.googleapis.com/auth/cloud-platform"
-                  ],
-                  "flatPath": "v1alpha1/projects/{projectsId}/locations/{locationsId}/contactCenters/{contactCentersId}",
-                  "id": "contactcenteraiplatform.projects.locations.contactCenters.get",
-                  "path": "v1alpha1/{+name}"
-                },
-                "create": {
-                  "scopes": [
-                    "https://www.googleapis.com/auth/cloud-platform"
-                  ],
-                  "description": "Creates a new ContactCenter in a given project and location.",
-                  "response": {
-                    "$ref": "Operation"
-                  },
+                  "flatPath": "v1alpha1/projects/{projectsId}/locations/{locationsId}/contactCenters",
                   "parameterOrder": [
                     "parent"
                   ],
+                  "httpMethod": "GET",
+                  "path": "v1alpha1/{+parent}/contactCenters",
+                  "description": "Lists ContactCenters in a given project and location.",
+                  "id": "contactcenteraiplatform.projects.locations.contactCenters.list"
+                },
+                "patch": {
+                  "id": "contactcenteraiplatform.projects.locations.contactCenters.patch",
+                  "httpMethod": "PATCH",
+                  "scopes": [
+                    "https://www.googleapis.com/auth/cloud-platform"
+                  ],
+                  "request": {
+                    "$ref": "ContactCenter"
+                  },
+                  "parameterOrder": [
+                    "name"
+                  ],
+                  "description": "Updates the parameters of a single ContactCenter.",
+                  "response": {
+                    "$ref": "Operation"
+                  },
+                  "path": "v1alpha1/{+name}",
+                  "flatPath": "v1alpha1/projects/{projectsId}/locations/{locationsId}/contactCenters/{contactCentersId}",
+                  "parameters": {
+                    "requestId": {
+                      "location": "query",
+                      "description": "Optional. An optional request ID to identify requests. Specify a unique request ID so that if you must retry your request, the server will know to ignore the request if it has already been completed. The server will guarantee that for at least 60 minutes since the first request. For example, consider a situation where you make an initial request and the request times out. If you make the request again with the same request ID, the server can check if original operation with the same request ID was received, and if so, will ignore the second request. This prevents clients from accidentally creating duplicate commitments. The request ID must be a valid UUID with the exception that zero UUID is not supported (00000000-0000-0000-0000-000000000000).",
+                      "type": "string"
+                    },
+                    "name": {
+                      "pattern": "^projects/[^/]+/locations/[^/]+/contactCenters/[^/]+$",
+                      "type": "string",
+                      "location": "path",
+                      "description": "name of resource",
+                      "required": true
+                    },
+                    "updateMask": {
+                      "format": "google-fieldmask",
+                      "description": "Required. Field mask is used to specify the fields to be overwritten in the ContactCenter resource by the update. The fields specified in the update_mask are relative to the resource, not the full request. A field will be overwritten if it is in the mask. If the user does not provide a mask then all fields will be overwritten.",
+                      "location": "query",
+                      "type": "string"
+                    }
+                  }
+                },
+                "create": {
+                  "response": {
+                    "$ref": "Operation"
+                  },
+                  "path": "v1alpha1/{+parent}/contactCenters",
                   "flatPath": "v1alpha1/projects/{projectsId}/locations/{locationsId}/contactCenters",
                   "parameters": {
+                    "parent": {
+                      "location": "path",
+                      "pattern": "^projects/[^/]+/locations/[^/]+$",
+                      "required": true,
+                      "description": "Required. Value for parent.",
+                      "type": "string"
+                    },
                     "contactCenterId": {
                       "description": "Required. Id of the requesting object If auto-generating Id server-side, remove this field and contact_center_id from the method_signature of Create RPC",
                       "type": "string",
                       "location": "query"
                     },
-                    "parent": {
-                      "pattern": "^projects/[^/]+/locations/[^/]+$",
-                      "required": true,
-                      "type": "string",
-                      "description": "Required. Value for parent.",
-                      "location": "path"
-                    },
                     "requestId": {
-                      "type": "string",
                       "description": "Optional. An optional request ID to identify requests. Specify a unique request ID so that if you must retry your request, the server will know to ignore the request if it has already been completed. The server will guarantee that for at least 60 minutes since the first request. For example, consider a situation where you make an initial request and the request times out. If you make the request again with the same request ID, the server can check if original operation with the same request ID was received, and if so, will ignore the second request. This prevents clients from accidentally creating duplicate commitments. The request ID must be a valid UUID with the exception that zero UUID is not supported (00000000-0000-0000-0000-000000000000).",
+                      "type": "string",
                       "location": "query"
                     }
                   },
-                  "httpMethod": "POST",
                   "request": {
                     "$ref": "ContactCenter"
                   },
-                  "id": "contactcenteraiplatform.projects.locations.contactCenters.create",
-                  "path": "v1alpha1/{+parent}/contactCenters"
-                }
-              },
-              "resources": {
-                "phoneNumbers": {
-                  "methods": {
-                    "list": {
-                      "response": {
-                        "$ref": "ListPhoneNumbersResponse"
-                      },
-                      "flatPath": "v1alpha1/projects/{projectsId}/locations/{locationsId}/contactCenters/{contactCentersId}/phoneNumbers",
-                      "httpMethod": "GET",
-                      "parameters": {
-                        "pageToken": {
-                          "location": "query",
-                          "description": "Optional. Page token from a previous ListPhoneNumbers call.",
-                          "type": "string"
-                        },
-                        "parent": {
-                          "pattern": "^projects/[^/]+/locations/[^/]+/contactCenters/[^/]+$",
-                          "location": "path",
-                          "description": "Required. The parent ContactCenter resource name. Format: projects/{project}/locations/{location}/contactCenters/{contact_center}",
-                          "required": true,
-                          "type": "string"
-                        },
-                        "pageSize": {
-                          "format": "int32",
-                          "location": "query",
-                          "type": "integer",
-                          "description": "Optional. Requested page size. The maximum value is 1000; values above 1000 will be coerced to 1000. If unspecified, the default page size is 500."
-                        }
-                      },
-                      "id": "contactcenteraiplatform.projects.locations.contactCenters.phoneNumbers.list",
-                      "scopes": [
-                        "https://www.googleapis.com/auth/cloud-platform"
-                      ],
-                      "description": "Lists phone numbers allocated to a single ContactCenter.",
-                      "parameterOrder": [
-                        "parent"
-                      ],
-                      "path": "v1alpha1/{+parent}/phoneNumbers"
-                    }
-                  }
+                  "httpMethod": "POST",
+                  "scopes": [
+                    "https://www.googleapis.com/auth/cloud-platform"
+                  ],
+                  "description": "Creates a new ContactCenter in a given project and location.",
+                  "parameterOrder": [
+                    "parent"
+                  ],
+                  "id": "contactcenteraiplatform.projects.locations.contactCenters.create"
                 }
               }
             },
             "operations": {
               "methods": {
-                "delete": {
-                  "flatPath": "v1alpha1/projects/{projectsId}/locations/{locationsId}/operations/{operationsId}",
-                  "id": "contactcenteraiplatform.projects.locations.operations.delete",
+                "get": {
+                  "path": "v1alpha1/{+name}",
+                  "scopes": [
+                    "https://www.googleapis.com/auth/cloud-platform"
+                  ],
                   "parameterOrder": [
                     "name"
                   ],
-                  "path": "v1alpha1/{+name}",
+                  "description": "Gets the latest state of a long-running operation. Clients can use this method to poll the operation result at intervals as recommended by the API service.",
+                  "httpMethod": "GET",
                   "response": {
-                    "$ref": "Empty"
+                    "$ref": "Operation"
                   },
                   "parameters": {
                     "name": {
-                      "location": "path",
-                      "description": "The name of the operation resource to be deleted.",
-                      "pattern": "^projects/[^/]+/locations/[^/]+/operations/[^/]+$",
+                      "required": true,
                       "type": "string",
-                      "required": true
+                      "description": "The name of the operation resource.",
+                      "location": "path",
+                      "pattern": "^projects/[^/]+/locations/[^/]+/operations/[^/]+$"
                     }
                   },
-                  "scopes": [
-                    "https://www.googleapis.com/auth/cloud-platform"
-                  ],
-                  "httpMethod": "DELETE",
-                  "description": "Deletes a long-running operation. This method indicates that the client is no longer interested in the operation result. It does not cancel the operation. If the server doesn't support this method, it returns `google.rpc.Code.UNIMPLEMENTED`."
+                  "flatPath": "v1alpha1/projects/{projectsId}/locations/{locationsId}/operations/{operationsId}",
+                  "id": "contactcenteraiplatform.projects.locations.operations.get"
                 },
                 "list": {
-                  "httpMethod": "GET",
-                  "scopes": [
-                    "https://www.googleapis.com/auth/cloud-platform"
+                  "parameterOrder": [
+                    "name"
                   ],
                   "parameters": {
-                    "name": {
-                      "type": "string",
-                      "pattern": "^projects/[^/]+/locations/[^/]+$",
-                      "required": true,
-                      "description": "The name of the operation's parent resource.",
-                      "location": "path"
-                    },
                     "returnPartialSuccess": {
                       "location": "query",
                       "description": "When set to `true`, operations that are reachable are returned as normal, and those that are unreachable are returned in the ListOperationsResponse.unreachable field. This can only be `true` when reading across collections. For example, when `parent` is set to `\"projects/example/locations/-\"`. This field is not supported by default and will result in an `UNIMPLEMENTED` error if set unless explicitly documented otherwise in service or product specific documentation.",
                       "type": "boolean"
+                    },
+                    "pageSize": {
+                      "format": "int32",
+                      "description": "The standard list page size.",
+                      "location": "query",
+                      "type": "integer"
+                    },
+                    "pageToken": {
+                      "description": "The standard list page token.",
+                      "location": "query",
+                      "type": "string"
                     },
                     "filter": {
                       "location": "query",
                       "description": "The standard list filter.",
                       "type": "string"
                     },
-                    "pageToken": {
-                      "location": "query",
-                      "description": "The standard list page token.",
-                      "type": "string"
-                    },
-                    "pageSize": {
-                      "format": "int32",
-                      "description": "The standard list page size.",
-                      "type": "integer",
-                      "location": "query"
+                    "name": {
+                      "description": "The name of the operation's parent resource.",
+                      "pattern": "^projects/[^/]+/locations/[^/]+$",
+                      "location": "path",
+                      "type": "string",
+                      "required": true
                     }
                   },
-                  "path": "v1alpha1/{+name}/operations",
-                  "id": "contactcenteraiplatform.projects.locations.operations.list",
-                  "parameterOrder": [
-                    "name"
-                  ],
                   "flatPath": "v1alpha1/projects/{projectsId}/locations/{locationsId}/operations",
                   "response": {
                     "$ref": "ListOperationsResponse"
                   },
-                  "description": "Lists operations that match the specified filter in the request. If the server doesn't support this method, it returns `UNIMPLEMENTED`."
-                },
-                "cancel": {
+                  "description": "Lists operations that match the specified filter in the request. If the server doesn't support this method, it returns `UNIMPLEMENTED`.",
+                  "path": "v1alpha1/{+name}/operations",
                   "scopes": [
                     "https://www.googleapis.com/auth/cloud-platform"
                   ],
-                  "flatPath": "v1alpha1/projects/{projectsId}/locations/{locationsId}/operations/{operationsId}:cancel",
-                  "path": "v1alpha1/{+name}:cancel",
-                  "id": "contactcenteraiplatform.projects.locations.operations.cancel",
+                  "httpMethod": "GET",
+                  "id": "contactcenteraiplatform.projects.locations.operations.list"
+                },
+                "delete": {
+                  "path": "v1alpha1/{+name}",
+                  "parameters": {
+                    "name": {
+                      "description": "The name of the operation resource to be deleted.",
+                      "location": "path",
+                      "pattern": "^projects/[^/]+/locations/[^/]+/operations/[^/]+$",
+                      "required": true,
+                      "type": "string"
+                    }
+                  },
+                  "description": "Deletes a long-running operation. This method indicates that the client is no longer interested in the operation result. It does not cancel the operation. If the server doesn't support this method, it returns `google.rpc.Code.UNIMPLEMENTED`.",
                   "response": {
                     "$ref": "Empty"
                   },
-                  "description": "Starts asynchronous cancellation on a long-running operation. The server makes a best effort to cancel the operation, but success is not guaranteed. If the server doesn't support this method, it returns `google.rpc.Code.UNIMPLEMENTED`. Clients can use Operations.GetOperation or other methods to check whether the cancellation succeeded or whether the operation completed despite cancellation. On successful cancellation, the operation is not deleted; instead, it becomes an operation with an Operation.error value with a google.rpc.Status.code of `1`, corresponding to `Code.CANCELLED`.",
                   "parameterOrder": [
                     "name"
                   ],
-                  "request": {
-                    "$ref": "CancelOperationRequest"
-                  },
-                  "httpMethod": "POST",
-                  "parameters": {
-                    "name": {
-                      "type": "string",
-                      "required": true,
-                      "pattern": "^projects/[^/]+/locations/[^/]+/operations/[^/]+$",
-                      "location": "path",
-                      "description": "The name of the operation resource to be cancelled."
-                    }
-                  }
-                },
-                "get": {
-                  "httpMethod": "GET",
-                  "parameters": {
-                    "name": {
-                      "description": "The name of the operation resource.",
-                      "location": "path",
-                      "type": "string",
-                      "required": true,
-                      "pattern": "^projects/[^/]+/locations/[^/]+/operations/[^/]+$"
-                    }
-                  },
-                  "flatPath": "v1alpha1/projects/{projectsId}/locations/{locationsId}/operations/{operationsId}",
-                  "parameterOrder": [
-                    "name"
-                  ],
-                  "path": "v1alpha1/{+name}",
-                  "response": {
-                    "$ref": "Operation"
-                  },
+                  "id": "contactcenteraiplatform.projects.locations.operations.delete",
                   "scopes": [
                     "https://www.googleapis.com/auth/cloud-platform"
                   ],
-                  "description": "Gets the latest state of a long-running operation. Clients can use this method to poll the operation result at intervals as recommended by the API service.",
-                  "id": "contactcenteraiplatform.projects.locations.operations.get"
+                  "httpMethod": "DELETE",
+                  "flatPath": "v1alpha1/projects/{projectsId}/locations/{locationsId}/operations/{operationsId}"
+                },
+                "cancel": {
+                  "flatPath": "v1alpha1/projects/{projectsId}/locations/{locationsId}/operations/{operationsId}:cancel",
+                  "httpMethod": "POST",
+                  "response": {
+                    "$ref": "Empty"
+                  },
+                  "request": {
+                    "$ref": "CancelOperationRequest"
+                  },
+                  "id": "contactcenteraiplatform.projects.locations.operations.cancel",
+                  "path": "v1alpha1/{+name}:cancel",
+                  "parameters": {
+                    "name": {
+                      "pattern": "^projects/[^/]+/locations/[^/]+/operations/[^/]+$",
+                      "type": "string",
+                      "location": "path",
+                      "description": "The name of the operation resource to be cancelled.",
+                      "required": true
+                    }
+                  },
+                  "parameterOrder": [
+                    "name"
+                  ],
+                  "scopes": [
+                    "https://www.googleapis.com/auth/cloud-platform"
+                  ],
+                  "description": "Starts asynchronous cancellation on a long-running operation. The server makes a best effort to cancel the operation, but success is not guaranteed. If the server doesn't support this method, it returns `google.rpc.Code.UNIMPLEMENTED`. Clients can use Operations.GetOperation or other methods to check whether the cancellation succeeded or whether the operation completed despite cancellation. On successful cancellation, the operation is not deleted; instead, it becomes an operation with an Operation.error value with a google.rpc.Status.code of `1`, corresponding to `Code.CANCELLED`."
                 }
               }
-            }
-          },
-          "methods": {
-            "get": {
-              "description": "Gets information about a location.",
-              "parameterOrder": [
-                "name"
-              ],
-              "scopes": [
-                "https://www.googleapis.com/auth/cloud-platform"
-              ],
-              "path": "v1alpha1/{+name}",
-              "httpMethod": "GET",
-              "parameters": {
-                "name": {
-                  "pattern": "^projects/[^/]+/locations/[^/]+$",
-                  "location": "path",
-                  "type": "string",
-                  "description": "Resource name for the location.",
-                  "required": true
-                }
-              },
-              "flatPath": "v1alpha1/projects/{projectsId}/locations/{locationsId}",
-              "response": {
-                "$ref": "Location"
-              },
-              "id": "contactcenteraiplatform.projects.locations.get"
-            },
-            "generateShifts": {
-              "response": {
-                "$ref": "Operation"
-              },
-              "parameterOrder": [
-                "parent"
-              ],
-              "path": "v1alpha1/{+parent}:generateShifts",
-              "flatPath": "v1alpha1/projects/{projectsId}/locations/{locationsId}:generateShifts",
-              "id": "contactcenteraiplatform.projects.locations.generateShifts",
-              "scopes": [
-                "https://www.googleapis.com/auth/cloud-platform"
-              ],
-              "parameters": {
-                "parent": {
-                  "location": "path",
-                  "type": "string",
-                  "required": true,
-                  "description": "Required. Name of the parent resource associated with the request. Format: projects/{project}/locations/{location}",
-                  "pattern": "^projects/[^/]+/locations/[^/]+$"
-                }
-              },
-              "httpMethod": "POST",
-              "description": "Generates shifts constrained by various parameters.",
-              "request": {
-                "$ref": "GenerateShiftsRequest"
-              }
-            },
-            "queryContactCenterQuota": {
-              "id": "contactcenteraiplatform.projects.locations.queryContactCenterQuota",
-              "parameterOrder": [
-                "parent"
-              ],
-              "path": "v1alpha1/{+parent}:queryContactCenterQuota",
-              "httpMethod": "GET",
-              "parameters": {
-                "parent": {
-                  "type": "string",
-                  "required": true,
-                  "location": "path",
-                  "description": "Required. Parent project resource id.",
-                  "pattern": "^projects/[^/]+/locations/[^/]+$"
-                }
-              },
-              "flatPath": "v1alpha1/projects/{projectsId}/locations/{locationsId}:queryContactCenterQuota",
-              "description": "Queries the contact center quota, an aggregation over all the projects, that belongs to the billing account, which the input project belongs to.",
-              "scopes": [
-                "https://www.googleapis.com/auth/cloud-platform"
-              ],
-              "response": {
-                "$ref": "ContactCenterQuota"
-              }
-            },
-            "list": {
-              "httpMethod": "GET",
-              "parameters": {
-                "pageSize": {
-                  "format": "int32",
-                  "location": "query",
-                  "description": "The maximum number of results to return. If not set, the service selects a default.",
-                  "type": "integer"
-                },
-                "filter": {
-                  "type": "string",
-                  "location": "query",
-                  "description": "A filter to narrow down results to a preferred subset. The filtering language accepts strings like `\"displayName=tokyo\"`, and is documented in more detail in [AIP-160](https://google.aip.dev/160)."
-                },
-                "extraLocationTypes": {
-                  "type": "string",
-                  "description": "Optional. Do not use this field unless explicitly documented otherwise. This is primarily for internal usage.",
-                  "location": "query",
-                  "repeated": true
-                },
-                "pageToken": {
-                  "type": "string",
-                  "description": "A page token received from the `next_page_token` field in the response. Send that page token to receive the subsequent page.",
-                  "location": "query"
-                },
-                "name": {
-                  "pattern": "^projects/[^/]+$",
-                  "description": "The resource that owns the locations collection, if applicable.",
-                  "location": "path",
-                  "required": true,
-                  "type": "string"
-                }
-              },
-              "response": {
-                "$ref": "ListLocationsResponse"
-              },
-              "scopes": [
-                "https://www.googleapis.com/auth/cloud-platform"
-              ],
-              "parameterOrder": [
-                "name"
-              ],
-              "path": "v1alpha1/{+name}/locations",
-              "flatPath": "v1alpha1/projects/{projectsId}/locations",
-              "description": "Lists information about the supported locations for this service. This method lists locations based on the resource scope provided in the ListLocationsRequest.name field: * **Global locations**: If `name` is empty, the method lists the public locations available to all projects. * **Project-specific locations**: If `name` follows the format `projects/{project}`, the method lists locations visible to that specific project. This includes public, private, or other project-specific locations enabled for the project. For gRPC and client library implementations, the resource name is passed as the `name` field. For direct service calls, the resource name is incorporated into the request path based on the specific service implementation and version.",
-              "id": "contactcenteraiplatform.projects.locations.list"
             }
           }
         }
       }
     }
   },
-  "title": "Contact Center AI Platform API",
-  "description": "",
-  "auth": {
-    "oauth2": {
-      "scopes": {
-        "https://www.googleapis.com/auth/cloud-platform": {
-          "description": "See, edit, configure, and delete your Google Cloud data and see the email address for your Google Account."
-        }
-      }
-    }
-  },
+  "batchPath": "batch",
+  "documentationLink": "https://cloud.google.com/solutions/contact-center-ai-platform",
   "ownerName": "Google",
-  "discoveryVersion": "v1",
-  "id": "contactcenteraiplatform:v1alpha1",
-  "rootUrl": "https://contactcenteraiplatform.googleapis.com/",
-  "ownerDomain": "google.com",
+  "name": "contactcenteraiplatform",
   "parameters": {
-    "callback": {
-      "type": "string",
-      "description": "JSONP",
-      "location": "query"
-    },
-    "key": {
-      "location": "query",
-      "type": "string",
-      "description": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token."
-    },
-    "alt": {
-      "default": "json",
-      "type": "string",
-      "enum": [
-        "json",
-        "media",
-        "proto"
-      ],
-      "enumDescriptions": [
-        "Responses with Content-Type of application/json",
-        "Media download with context-dependent Content-Type",
-        "Responses with Content-Type of application/x-protobuf"
-      ],
-      "description": "Data format for response.",
-      "location": "query"
-    },
-    "uploadType": {
-      "location": "query",
-      "type": "string",
-      "description": "Legacy upload protocol for media (e.g. \"media\", \"multipart\")."
-    },
-    "oauth_token": {
-      "description": "OAuth 2.0 token for the current user.",
-      "location": "query",
-      "type": "string"
-    },
-    "access_token": {
-      "description": "OAuth access token.",
-      "type": "string",
-      "location": "query"
-    },
     "$.xgafv": {
       "type": "string",
       "enum": [
@@ -1930,30 +1871,89 @@
         "v1 error format",
         "v2 error format"
       ],
-      "location": "query",
-      "description": "V1 error format."
-    },
-    "quotaUser": {
-      "type": "string",
-      "description": "Available to use for quota purposes for server-side applications. Can be any arbitrary string assigned to a user, but should not exceed 40 characters.",
+      "description": "V1 error format.",
       "location": "query"
     },
-    "fields": {
+    "oauth_token": {
+      "description": "OAuth 2.0 token for the current user.",
+      "location": "query",
+      "type": "string"
+    },
+    "callback": {
+      "description": "JSONP",
+      "type": "string",
+      "location": "query"
+    },
+    "quotaUser": {
       "location": "query",
       "type": "string",
-      "description": "Selector specifying which fields to include in a partial response."
+      "description": "Available to use for quota purposes for server-side applications. Can be any arbitrary string assigned to a user, but should not exceed 40 characters."
     },
     "prettyPrint": {
       "default": "true",
-      "type": "boolean",
       "location": "query",
-      "description": "Returns response with indentations and line breaks."
+      "description": "Returns response with indentations and line breaks.",
+      "type": "boolean"
+    },
+    "key": {
+      "location": "query",
+      "type": "string",
+      "description": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token."
+    },
+    "access_token": {
+      "type": "string",
+      "location": "query",
+      "description": "OAuth access token."
     },
     "upload_protocol": {
+      "location": "query",
       "type": "string",
-      "description": "Upload protocol for media (e.g. \"raw\", \"multipart\").",
-      "location": "query"
+      "description": "Upload protocol for media (e.g. \"raw\", \"multipart\")."
+    },
+    "alt": {
+      "type": "string",
+      "enum": [
+        "json",
+        "media",
+        "proto"
+      ],
+      "description": "Data format for response.",
+      "default": "json",
+      "location": "query",
+      "enumDescriptions": [
+        "Responses with Content-Type of application/json",
+        "Media download with context-dependent Content-Type",
+        "Responses with Content-Type of application/x-protobuf"
+      ]
+    },
+    "uploadType": {
+      "location": "query",
+      "type": "string",
+      "description": "Legacy upload protocol for media (e.g. \"media\", \"multipart\")."
+    },
+    "fields": {
+      "description": "Selector specifying which fields to include in a partial response.",
+      "location": "query",
+      "type": "string"
     }
   },
+  "ownerDomain": "google.com",
+  "title": "Contact Center AI Platform API",
+  "canonicalName": "CCAI Platform",
+  "discoveryVersion": "v1",
+  "fullyEncodeReservedExpansion": true,
+  "rootUrl": "https://contactcenteraiplatform.googleapis.com/",
+  "kind": "discovery#restDescription",
+  "auth": {
+    "oauth2": {
+      "scopes": {
+        "https://www.googleapis.com/auth/cloud-platform": {
+          "description": "See, edit, configure, and delete your Google Cloud data and see the email address for your Google Account."
+        }
+      }
+    }
+  },
+  "mtlsRootUrl": "https://contactcenteraiplatform.mtls.googleapis.com/",
+  "description": "",
   "servicePath": ""
 }
