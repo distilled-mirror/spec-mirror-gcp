@@ -1,36 +1,30 @@
 {
-  "ownerDomain": "google.com",
-  "rootUrl": "https://playintegrity.googleapis.com/",
-  "ownerName": "Google",
-  "description": "The Play Integrity API helps you check that you're interacting with your genuine app on a genuine Android device powered by Google Play services. The Play Integrity API has replaced SafetyNet Attestation and Android Device Verification.",
-  "auth": {
-    "oauth2": {
-      "scopes": {
-        "https://www.googleapis.com/auth/playintegrity": {
-          "description": "Private Service: https://www.googleapis.com/auth/playintegrity"
-        }
-      }
-    }
-  },
-  "basePath": "",
-  "kind": "discovery#restDescription",
-  "protocol": "rest",
-  "title": "Google Play Integrity API",
-  "id": "playintegrity:v1",
-  "baseUrl": "https://playintegrity.googleapis.com/",
-  "version_module": true,
   "schemas": {
+    "DeviceAttributes": {
+      "description": "Contains information about the device for which the integrity token was generated, e.g. Android SDK version.",
+      "id": "DeviceAttributes",
+      "properties": {
+        "sdkVersion": {
+          "type": "integer",
+          "format": "int32",
+          "description": "Android SDK version of the device, as defined in the public Android documentation: https://developer.android.com/reference/android/os/Build.VERSION_CODES. It won't be set if a necessary requirement was missed. For example DeviceIntegrity did not meet the minimum bar."
+        }
+      },
+      "type": "object"
+    },
     "PcDeviceIntegrity": {
+      "description": "Contains the device attestation information.",
+      "id": "PcDeviceIntegrity",
       "type": "object",
       "properties": {
         "deviceRecognitionVerdict": {
           "type": "array",
           "items": {
+            "type": "string",
             "enum": [
               "DEVICE_RECOGNITION_VERDICT_UNSPECIFIED",
               "MEETS_PC_INTEGRITY"
             ],
-            "type": "string",
             "enumDescriptions": [
               "Unspecified device integrity.",
               "App is running on Windows Device with Google Desktop Services."
@@ -38,87 +32,137 @@
           },
           "description": "Details about the integrity of the device the app is running on."
         }
-      },
-      "id": "PcDeviceIntegrity",
-      "description": "Contains the device attestation information."
+      }
     },
-    "TestingDetails": {
+    "WriteDates": {
+      "type": "object",
       "properties": {
-        "isTestingResponse": {
-          "type": "boolean",
-          "description": "Required. Indicates that the information contained in this payload is a testing response that is statically overridden for a tester."
+        "yyyymmThird": {
+          "type": "integer",
+          "format": "int32",
+          "description": "Optional. Write time in YYYYMM format (in UTC, e.g. 202402) for the third bit. Note that this value won't be set if the third bit is false."
+        },
+        "yyyymmSecond": {
+          "description": "Optional. Write time in YYYYMM format (in UTC, e.g. 202402) for the second bit. Note that this value won't be set if the second bit is false.",
+          "type": "integer",
+          "format": "int32"
+        },
+        "yyyymmFirst": {
+          "format": "int32",
+          "type": "integer",
+          "description": "Optional. Write time in YYYYMM format (in UTC, e.g. 202402) for the first bit. Note that this value won't be set if the first bit is false."
         }
       },
-      "type": "object",
-      "id": "TestingDetails",
-      "description": "Contains additional information generated for testing responses."
+      "id": "WriteDates",
+      "description": "Contains the recall bits write dates."
     },
-    "PcRequestDetails": {
-      "id": "PcRequestDetails",
+    "DeviceRecall": {
+      "id": "DeviceRecall",
+      "description": "Contains the recall bits per device set by the developer.",
+      "properties": {
+        "writeDates": {
+          "description": "Required. Contains the recall bits write dates.",
+          "$ref": "WriteDates"
+        },
+        "values": {
+          "description": "Required. Contains the recall bits values.",
+          "$ref": "Values"
+        }
+      },
+      "type": "object"
+    },
+    "DeviceIntegrity": {
+      "description": "Contains the device attestation information.",
       "type": "object",
       "properties": {
-        "requestPackageName": {
-          "type": "string",
-          "description": "Required. Application package name this attestation was requested for. Note: This field makes no guarantees or promises on the caller integrity."
+        "deviceRecall": {
+          "description": "Details about the device recall bits set by the developer.",
+          "$ref": "DeviceRecall"
         },
-        "requestHash": {
-          "description": "Request hash that was provided in the request.",
+        "recentDeviceActivity": {
+          "description": "Details about the device activity of the device the app is running on.",
+          "$ref": "RecentDeviceActivity"
+        },
+        "deviceRecognitionVerdict": {
+          "type": "array",
+          "description": "Details about the integrity of the device the app is running on.",
+          "items": {
+            "enumDescriptions": [
+              "Play does not have sufficient information to evaluate device integrity",
+              "App is running on a device that passes basic system integrity checks, but may not meet Android platform compatibility requirements and may not be approved to run Google Play services.",
+              "App is running on GMS Android device with Google Play services.",
+              "App is running on GMS Android device with Google Play services and has a strong guarantee of system integrity such as a hardware-backed keystore.",
+              "App is running on an Android emulator with Google Play services which meets core Android compatibility requirements."
+            ],
+            "enum": [
+              "UNKNOWN",
+              "MEETS_BASIC_INTEGRITY",
+              "MEETS_DEVICE_INTEGRITY",
+              "MEETS_STRONG_INTEGRITY",
+              "MEETS_VIRTUAL_INTEGRITY"
+            ],
+            "type": "string"
+          }
+        },
+        "legacyDeviceRecognitionVerdict": {
+          "description": "Contains legacy details about the integrity of the device the app is running on. Only for devices with Android version T or higher and only for apps opted in to the new verdicts. Only available during the transition period to the new verdicts system and will be removed afterwards.",
+          "items": {
+            "type": "string",
+            "enum": [
+              "UNKNOWN",
+              "MEETS_BASIC_INTEGRITY",
+              "MEETS_DEVICE_INTEGRITY",
+              "MEETS_STRONG_INTEGRITY",
+              "MEETS_VIRTUAL_INTEGRITY"
+            ],
+            "enumDescriptions": [
+              "Play does not have sufficient information to evaluate device integrity",
+              "App is running on a device that passes basic system integrity checks, but may not meet Android platform compatibility requirements and may not be approved to run Google Play services.",
+              "App is running on GMS Android device with Google Play services.",
+              "App is running on GMS Android device with Google Play services and has a strong guarantee of system integrity such as a hardware-backed keystore.",
+              "App is running on an Android emulator with Google Play services which meets core Android compatibility requirements."
+            ]
+          },
+          "type": "array"
+        },
+        "deviceAttributes": {
+          "$ref": "DeviceAttributes",
+          "description": "Attributes of the device where the integrity token was generated."
+        }
+      },
+      "id": "DeviceIntegrity"
+    },
+    "WriteDeviceRecallResponse": {
+      "id": "WriteDeviceRecallResponse",
+      "description": "Response for the Write Device Recall action. Currently empty.",
+      "type": "object",
+      "properties": {}
+    },
+    "WriteDeviceRecallRequest": {
+      "description": "Request to write device recall bits.",
+      "type": "object",
+      "id": "WriteDeviceRecallRequest",
+      "properties": {
+        "newValues": {
+          "description": "Required. The new values for the device recall bits to be written.",
+          "$ref": "Values"
+        },
+        "integrityToken": {
+          "description": "Required. Integrity token obtained from calling Play Integrity API.",
           "type": "string"
-        },
-        "requestTime": {
-          "format": "google-datetime",
-          "type": "string",
-          "description": "Required. Timestamp, of the integrity application request."
-        }
-      },
-      "description": "Contains the integrity request information."
-    },
-    "DecodePcIntegrityTokenResponse": {
-      "type": "object",
-      "description": "Response containing the decoded PC integrity payload.",
-      "id": "DecodePcIntegrityTokenResponse",
-      "properties": {
-        "tokenPayloadExternal": {
-          "$ref": "PcTokenPayloadExternal",
-          "description": "Plain token payload generated from the decoded integrity token."
         }
       }
     },
-    "AccountActivity": {
-      "type": "object",
-      "id": "AccountActivity",
-      "properties": {
-        "activityLevel": {
-          "enum": [
-            "ACTIVITY_LEVEL_UNSPECIFIED",
-            "UNEVALUATED",
-            "UNUSUAL",
-            "UNKNOWN",
-            "TYPICAL_BASIC",
-            "TYPICAL_STRONG"
-          ],
-          "type": "string",
-          "description": "Required. Indicates the activity level of the account.",
-          "enumDescriptions": [
-            "Activity level has not been set.",
-            "Account activity level is not evaluated.",
-            "Unusual activity for at least one of the user accounts on the device.",
-            "Insufficient activity to verify the user account on the device.",
-            "Typical activity for the user account or accounts on the device.",
-            "Typical for the user account or accounts on the device, with harder to replicate signals."
-          ]
-        }
-      },
-      "description": "(Restricted Access) Contains a signal helping apps differentiating between likely genuine and likely non-genuine user traffic.",
-      "deprecated": true
-    },
     "AppIntegrity": {
-      "description": "Contains the application integrity information.",
-      "id": "AppIntegrity",
-      "type": "object",
       "properties": {
+        "certificateSha256Digest": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array",
+          "description": "The SHA256 hash of the requesting app's signing certificates (base64 web-safe encoded). Set iff app_recognition_verdict != UNEVALUATED."
+        },
         "appRecognitionVerdict": {
-          "type": "string",
           "enum": [
             "UNKNOWN",
             "PLAY_RECOGNIZED",
@@ -131,27 +175,129 @@
             "The certificate or package name does not match Google Play records.",
             "Application integrity was not evaluated since a necessary requirement was missed. For example DeviceIntegrity did not meet the minimum bar."
           ],
-          "description": "Required. Details about the app recognition verdict"
+          "description": "Required. Details about the app recognition verdict",
+          "type": "string"
         },
         "versionCode": {
-          "description": "Version code of the application. Set iff app_recognition_verdict != UNEVALUATED.",
           "type": "string",
-          "format": "int64"
-        },
-        "certificateSha256Digest": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          },
-          "description": "The SHA256 hash of the requesting app's signing certificates (base64 web-safe encoded). Set iff app_recognition_verdict != UNEVALUATED."
+          "format": "int64",
+          "description": "Version code of the application. Set iff app_recognition_verdict != UNEVALUATED."
         },
         "packageName": {
           "description": "Package name of the application under attestation. Set iff app_recognition_verdict != UNEVALUATED.",
           "type": "string"
         }
+      },
+      "type": "object",
+      "id": "AppIntegrity",
+      "description": "Contains the application integrity information."
+    },
+    "DecodePcIntegrityTokenRequest": {
+      "properties": {
+        "integrityToken": {
+          "description": "Encoded integrity token.",
+          "type": "string"
+        }
+      },
+      "description": "Request to decode the PC integrity token.",
+      "id": "DecodePcIntegrityTokenRequest",
+      "type": "object"
+    },
+    "TestingDetails": {
+      "properties": {
+        "isTestingResponse": {
+          "description": "Required. Indicates that the information contained in this payload is a testing response that is statically overridden for a tester.",
+          "type": "boolean"
+        }
+      },
+      "type": "object",
+      "description": "Contains additional information generated for testing responses.",
+      "id": "TestingDetails"
+    },
+    "AccountDetails": {
+      "description": "Contains the account information such as the licensing status for the user in the scope.",
+      "properties": {
+        "appLicensingVerdict": {
+          "type": "string",
+          "enumDescriptions": [
+            "Play does not have sufficient information to evaluate licensing details",
+            "The user has a valid license to use the app.",
+            "The user does not have a valid license to use the app.",
+            "Licensing details were not evaluated since a necessary requirement was missed. For example DeviceIntegrity did not meet the minimum bar or the application was not a known Play version."
+          ],
+          "description": "Required. Details about the licensing status of the user for the app in the scope.",
+          "enum": [
+            "UNKNOWN",
+            "LICENSED",
+            "UNLICENSED",
+            "UNEVALUATED"
+          ]
+        },
+        "accountActivity": {
+          "deprecated": true,
+          "$ref": "AccountActivity",
+          "description": "(Restricted Access) Details about the account activity for the user in the scope."
+        }
+      },
+      "id": "AccountDetails",
+      "type": "object"
+    },
+    "PcAccountDetails": {
+      "id": "PcAccountDetails",
+      "description": "Contains the account information such as the licensing status for the user in the scope.",
+      "type": "object",
+      "properties": {
+        "appLicensingVerdict": {
+          "type": "string",
+          "enumDescriptions": [
+            "Play does not have sufficient information to evaluate licensing details",
+            "The user has a valid license to use the app.",
+            "The user does not have a valid license to use the app.",
+            "Licensing details were not evaluated since a necessary requirement was missed."
+          ],
+          "enum": [
+            "UNKNOWN",
+            "LICENSED",
+            "UNLICENSED",
+            "UNEVALUATED"
+          ],
+          "description": "Required. Details about the licensing status of the user for the app in the scope."
+        }
       }
     },
+    "PcRequestDetails": {
+      "id": "PcRequestDetails",
+      "properties": {
+        "requestPackageName": {
+          "type": "string",
+          "description": "Required. Application package name this attestation was requested for. Note: This field makes no guarantees or promises on the caller integrity."
+        },
+        "requestTime": {
+          "type": "string",
+          "format": "google-datetime",
+          "description": "Required. Timestamp, of the integrity application request."
+        },
+        "requestHash": {
+          "type": "string",
+          "description": "Request hash that was provided in the request."
+        }
+      },
+      "description": "Contains the integrity request information.",
+      "type": "object"
+    },
+    "DecodeIntegrityTokenRequest": {
+      "properties": {
+        "integrityToken": {
+          "description": "Encoded integrity token.",
+          "type": "string"
+        }
+      },
+      "type": "object",
+      "id": "DecodeIntegrityTokenRequest",
+      "description": "Request to decode the integrity token."
+    },
     "PcTestingDetails": {
+      "type": "object",
       "properties": {
         "isTestingResponse": {
           "type": "boolean",
@@ -159,55 +305,49 @@
         }
       },
       "id": "PcTestingDetails",
-      "description": "Contains additional information generated for testing responses.",
-      "type": "object"
+      "description": "Contains additional information generated for testing responses."
     },
-    "DecodePcIntegrityTokenRequest": {
-      "description": "Request to decode the PC integrity token.",
-      "properties": {
-        "integrityToken": {
-          "type": "string",
-          "description": "Encoded integrity token."
-        }
-      },
+    "PcTokenPayloadExternal": {
       "type": "object",
-      "id": "DecodePcIntegrityTokenRequest"
-    },
-    "AccountDetails": {
       "properties": {
-        "appLicensingVerdict": {
-          "enum": [
-            "UNKNOWN",
-            "LICENSED",
-            "UNLICENSED",
-            "UNEVALUATED"
-          ],
-          "enumDescriptions": [
-            "Play does not have sufficient information to evaluate licensing details",
-            "The user has a valid license to use the app.",
-            "The user does not have a valid license to use the app.",
-            "Licensing details were not evaluated since a necessary requirement was missed. For example DeviceIntegrity did not meet the minimum bar or the application was not a known Play version."
-          ],
-          "type": "string",
-          "description": "Required. Details about the licensing status of the user for the app in the scope."
+        "deviceIntegrity": {
+          "$ref": "PcDeviceIntegrity",
+          "description": "Required. Details about the device integrity."
         },
-        "accountActivity": {
-          "$ref": "AccountActivity",
-          "deprecated": true,
-          "description": "(Restricted Access) Details about the account activity for the user in the scope."
+        "testingDetails": {
+          "$ref": "PcTestingDetails",
+          "description": "Indicates that this payload is generated for testing purposes and contains any additional data that is linked with testing status."
+        },
+        "requestDetails": {
+          "description": "Required. Details about the integrity request.",
+          "$ref": "PcRequestDetails"
+        },
+        "accountDetails": {
+          "$ref": "PcAccountDetails",
+          "description": "Details about the account information such as the licensing status."
         }
       },
-      "id": "AccountDetails",
+      "description": "Contains PC device attestation details.",
+      "id": "PcTokenPayloadExternal"
+    },
+    "DecodeIntegrityTokenResponse": {
+      "properties": {
+        "tokenPayloadExternal": {
+          "$ref": "TokenPayloadExternal",
+          "description": "Plain token payload generated from the decoded integrity token."
+        }
+      },
       "type": "object",
-      "description": "Contains the account information such as the licensing status for the user in the scope."
+      "id": "DecodeIntegrityTokenResponse",
+      "description": "Response containing the decoded integrity payload."
     },
     "AppAccessRiskVerdict": {
-      "type": "object",
       "description": "Contains signals about others apps on the device which could be used to access or control the requesting app.",
+      "id": "AppAccessRiskVerdict",
       "properties": {
         "appsDetected": {
-          "description": "List of detected app types signalled for App Access Risk.",
           "type": "array",
+          "description": "List of detected app types signalled for App Access Risk.",
           "items": {
             "enum": [
               "APPS_DETECTED_UNSPECIFIED",
@@ -220,6 +360,7 @@
               "UNKNOWN_OVERLAYS",
               "UNKNOWN_CONTROLLING"
             ],
+            "type": "string",
             "enumDescriptions": [
               "Apps detected is unspecified.",
               "One or more apps is installed by Google Play or preloaded on the system partition by the device manufacturer.",
@@ -230,84 +371,110 @@
               "One or more unknown apps, which were not installed by Google Play or preloaded on the device, is running that could be used to read or capture the requesting app, such as a screen recording app.",
               "One or more unknown apps, which were not installed by Google Play or preloaded on the device, is running that could be used to display overlays over the requesting app.",
               "One or more unknown apps, which were not installed by Google Play or preloaded on the device, is running that could be used to control the device, such as a remote support app."
-            ],
-            "type": "string"
+            ]
           }
         }
       },
-      "id": "AppAccessRiskVerdict"
+      "type": "object"
     },
-    "PcTokenPayloadExternal": {
+    "RequestDetails": {
+      "description": "Contains the integrity request information.",
+      "type": "object",
+      "id": "RequestDetails",
+      "properties": {
+        "requestHash": {
+          "type": "string",
+          "description": "Request hash that was provided in the request."
+        },
+        "nonce": {
+          "description": "Nonce that was provided in the request (which is base64 web-safe no-wrap).",
+          "type": "string"
+        },
+        "timestampMillis": {
+          "description": "Required. Timestamp, in milliseconds, of the integrity application request.",
+          "type": "string",
+          "format": "int64"
+        },
+        "requestPackageName": {
+          "description": "Required. Application package name this attestation was requested for. Note: This field makes no guarantees or promises on the caller integrity. For details on application integrity, check application_integrity.",
+          "type": "string"
+        }
+      }
+    },
+    "DecodePcIntegrityTokenResponse": {
+      "description": "Response containing the decoded PC integrity payload.",
+      "id": "DecodePcIntegrityTokenResponse",
+      "properties": {
+        "tokenPayloadExternal": {
+          "description": "Plain token payload generated from the decoded integrity token.",
+          "$ref": "PcTokenPayloadExternal"
+        }
+      },
+      "type": "object"
+    },
+    "TokenPayloadExternal": {
+      "description": "Contains basic app information and integrity signals like device attestation and licensing details.",
+      "id": "TokenPayloadExternal",
+      "type": "object",
       "properties": {
         "deviceIntegrity": {
           "description": "Required. Details about the device integrity.",
-          "$ref": "PcDeviceIntegrity"
-        },
-        "requestDetails": {
-          "description": "Required. Details about the integrity request.",
-          "$ref": "PcRequestDetails"
-        },
-        "testingDetails": {
-          "$ref": "PcTestingDetails",
-          "description": "Indicates that this payload is generated for testing purposes and contains any additional data that is linked with testing status."
-        },
-        "accountDetails": {
-          "description": "Details about the account information such as the licensing status.",
-          "$ref": "PcAccountDetails"
-        }
-      },
-      "id": "PcTokenPayloadExternal",
-      "type": "object",
-      "description": "Contains PC device attestation details."
-    },
-    "DecodeIntegrityTokenRequest": {
-      "properties": {
-        "integrityToken": {
-          "description": "Encoded integrity token.",
-          "type": "string"
-        }
-      },
-      "description": "Request to decode the integrity token.",
-      "type": "object",
-      "id": "DecodeIntegrityTokenRequest"
-    },
-    "TokenPayloadExternal": {
-      "id": "TokenPayloadExternal",
-      "description": "Contains basic app information and integrity signals like device attestation and licensing details.",
-      "type": "object",
-      "properties": {
-        "environmentDetails": {
-          "$ref": "EnvironmentDetails",
-          "description": "Details of the environment Play Integrity API runs in."
-        },
-        "deviceIntegrity": {
-          "$ref": "DeviceIntegrity",
-          "description": "Required. Details about the device integrity."
+          "$ref": "DeviceIntegrity"
         },
         "appIntegrity": {
           "$ref": "AppIntegrity",
           "description": "Required. Details about the application integrity."
         },
+        "accountDetails": {
+          "$ref": "AccountDetails",
+          "description": "Required. Details about the Play Store account."
+        },
+        "environmentDetails": {
+          "description": "Details of the environment Play Integrity API runs in.",
+          "$ref": "EnvironmentDetails"
+        },
         "requestDetails": {
-          "$ref": "RequestDetails",
-          "description": "Required. Details about the integrity request."
+          "description": "Required. Details about the integrity request.",
+          "$ref": "RequestDetails"
         },
         "testingDetails": {
-          "description": "Indicates that this payload is generated for testing purposes and contains any additional data that is linked with testing status.",
-          "$ref": "TestingDetails"
-        },
-        "accountDetails": {
-          "description": "Required. Details about the Play Store account.",
-          "$ref": "AccountDetails"
+          "$ref": "TestingDetails",
+          "description": "Indicates that this payload is generated for testing purposes and contains any additional data that is linked with testing status."
         }
       }
     },
+    "Values": {
+      "id": "Values",
+      "properties": {
+        "bitFirst": {
+          "type": "boolean",
+          "description": "Required. First recall bit value."
+        },
+        "bitSecond": {
+          "description": "Required. Second recall bit value.",
+          "type": "boolean"
+        },
+        "bitThird": {
+          "type": "boolean",
+          "description": "Required. Third recall bit value."
+        }
+      },
+      "description": "Contains the recall bits values.",
+      "type": "object"
+    },
     "RecentDeviceActivity": {
-      "description": "Recent device activity can help developers identify devices that have exhibited hyperactive attestation activity, which could be a sign of an attack or token farming.",
       "type": "object",
-      "id": "RecentDeviceActivity",
       "properties": {
         "deviceActivityLevel": {
+          "description": "Required. Indicates the activity level of the device.",
+          "enum": [
+            "DEVICE_ACTIVITY_LEVEL_UNSPECIFIED",
+            "UNEVALUATED",
+            "LEVEL_1",
+            "LEVEL_2",
+            "LEVEL_3",
+            "LEVEL_4"
+          ],
           "enumDescriptions": [
             "Device activity level has not been set.",
             "Device activity level has not been evaluated.",
@@ -316,57 +483,46 @@
             "Indicates the amount of used tokens. See the documentation for details.",
             "Indicates the amount of used tokens. See the documentation for details."
           ],
-          "description": "Required. Indicates the activity level of the device.",
-          "type": "string",
-          "enum": [
-            "DEVICE_ACTIVITY_LEVEL_UNSPECIFIED",
-            "UNEVALUATED",
-            "LEVEL_1",
-            "LEVEL_2",
-            "LEVEL_3",
-            "LEVEL_4"
-          ]
-        }
-      }
-    },
-    "WriteDeviceRecallResponse": {
-      "type": "object",
-      "properties": {},
-      "description": "Response for the Write Device Recall action. Currently empty.",
-      "id": "WriteDeviceRecallResponse"
-    },
-    "WriteDates": {
-      "description": "Contains the recall bits write dates.",
-      "properties": {
-        "yyyymmThird": {
-          "type": "integer",
-          "description": "Optional. Write time in YYYYMM format (in UTC, e.g. 202402) for the third bit. Note that this value won't be set if the third bit is false.",
-          "format": "int32"
-        },
-        "yyyymmSecond": {
-          "description": "Optional. Write time in YYYYMM format (in UTC, e.g. 202402) for the second bit. Note that this value won't be set if the second bit is false.",
-          "format": "int32",
-          "type": "integer"
-        },
-        "yyyymmFirst": {
-          "type": "integer",
-          "description": "Optional. Write time in YYYYMM format (in UTC, e.g. 202402) for the first bit. Note that this value won't be set if the first bit is false.",
-          "format": "int32"
+          "type": "string"
         }
       },
+      "id": "RecentDeviceActivity",
+      "description": "Recent device activity can help developers identify devices that have exhibited hyperactive attestation activity, which could be a sign of an attack or token farming."
+    },
+    "AccountActivity": {
+      "description": "(Restricted Access) Contains a signal helping apps differentiating between likely genuine and likely non-genuine user traffic.",
       "type": "object",
-      "id": "WriteDates"
+      "deprecated": true,
+      "properties": {
+        "activityLevel": {
+          "description": "Required. Indicates the activity level of the account.",
+          "type": "string",
+          "enum": [
+            "ACTIVITY_LEVEL_UNSPECIFIED",
+            "UNEVALUATED",
+            "UNUSUAL",
+            "UNKNOWN",
+            "TYPICAL_BASIC",
+            "TYPICAL_STRONG"
+          ],
+          "enumDescriptions": [
+            "Activity level has not been set.",
+            "Account activity level is not evaluated.",
+            "Unusual activity for at least one of the user accounts on the device.",
+            "Insufficient activity to verify the user account on the device.",
+            "Typical activity for the user account or accounts on the device.",
+            "Typical for the user account or accounts on the device, with harder to replicate signals."
+          ]
+        }
+      },
+      "id": "AccountActivity"
     },
     "EnvironmentDetails": {
       "id": "EnvironmentDetails",
-      "type": "object",
       "description": "Contains information about the environment Play Integrity API runs in, e.g. Play Protect verdict.",
       "properties": {
-        "appAccessRiskVerdict": {
-          "description": "The evaluation of the App Access Risk verdicts.",
-          "$ref": "AppAccessRiskVerdict"
-        },
         "playProtectVerdict": {
+          "description": "The evaluation of Play Protect verdict.",
           "type": "string",
           "enumDescriptions": [
             "Play Protect verdict has not been set.",
@@ -385,22 +541,13 @@
             "MEDIUM_RISK",
             "HIGH_RISK",
             "POSSIBLE_RISK"
-          ],
-          "description": "The evaluation of Play Protect verdict."
+          ]
         },
         "locationSpoofingRiskVerdict": {
           "type": "array",
           "description": "The evaluation of the Location Spoofing Risk verdict.",
           "items": {
-            "enum": [
-              "LOCATION_SPOOFING_RISK_VERDICT_UNSPECIFIED",
-              "LOW_RISK_DEVICE",
-              "LOW_RISK_NETWORK",
-              "MEDIUM_RISK_DEVICE",
-              "MEDIUM_RISK_NETWORK",
-              "HIGH_RISK_DEVICE",
-              "HIGH_RISK_NETWORK"
-            ],
+            "type": "string",
             "enumDescriptions": [
               "Catch-all for unrecognized enum values.",
               "Device-related spoofing was evaluated, and no issues were detected.",
@@ -410,328 +557,147 @@
               "Likely device-related spoofing was detected.",
               "Likely network-related spoofing was detected."
             ],
-            "type": "string"
-          }
-        }
-      }
-    },
-    "DeviceAttributes": {
-      "id": "DeviceAttributes",
-      "type": "object",
-      "description": "Contains information about the device for which the integrity token was generated, e.g. Android SDK version.",
-      "properties": {
-        "sdkVersion": {
-          "type": "integer",
-          "description": "Android SDK version of the device, as defined in the public Android documentation: https://developer.android.com/reference/android/os/Build.VERSION_CODES. It won't be set if a necessary requirement was missed. For example DeviceIntegrity did not meet the minimum bar.",
-          "format": "int32"
-        }
-      }
-    },
-    "DecodeIntegrityTokenResponse": {
-      "type": "object",
-      "description": "Response containing the decoded integrity payload.",
-      "id": "DecodeIntegrityTokenResponse",
-      "properties": {
-        "tokenPayloadExternal": {
-          "$ref": "TokenPayloadExternal",
-          "description": "Plain token payload generated from the decoded integrity token."
-        }
-      }
-    },
-    "DeviceRecall": {
-      "type": "object",
-      "id": "DeviceRecall",
-      "description": "Contains the recall bits per device set by the developer.",
-      "properties": {
-        "values": {
-          "description": "Required. Contains the recall bits values.",
-          "$ref": "Values"
-        },
-        "writeDates": {
-          "$ref": "WriteDates",
-          "description": "Required. Contains the recall bits write dates."
-        }
-      }
-    },
-    "WriteDeviceRecallRequest": {
-      "id": "WriteDeviceRecallRequest",
-      "type": "object",
-      "properties": {
-        "integrityToken": {
-          "description": "Required. Integrity token obtained from calling Play Integrity API.",
-          "type": "string"
-        },
-        "newValues": {
-          "description": "Required. The new values for the device recall bits to be written.",
-          "$ref": "Values"
-        }
-      },
-      "description": "Request to write device recall bits."
-    },
-    "Values": {
-      "type": "object",
-      "description": "Contains the recall bits values.",
-      "properties": {
-        "bitSecond": {
-          "description": "Required. Second recall bit value.",
-          "type": "boolean"
-        },
-        "bitFirst": {
-          "type": "boolean",
-          "description": "Required. First recall bit value."
-        },
-        "bitThird": {
-          "type": "boolean",
-          "description": "Required. Third recall bit value."
-        }
-      },
-      "id": "Values"
-    },
-    "DeviceIntegrity": {
-      "type": "object",
-      "description": "Contains the device attestation information.",
-      "properties": {
-        "deviceAttributes": {
-          "description": "Attributes of the device where the integrity token was generated.",
-          "$ref": "DeviceAttributes"
-        },
-        "deviceRecall": {
-          "$ref": "DeviceRecall",
-          "description": "Details about the device recall bits set by the developer."
-        },
-        "legacyDeviceRecognitionVerdict": {
-          "type": "array",
-          "items": {
-            "type": "string",
-            "enumDescriptions": [
-              "Play does not have sufficient information to evaluate device integrity",
-              "App is running on a device that passes basic system integrity checks, but may not meet Android platform compatibility requirements and may not be approved to run Google Play services.",
-              "App is running on GMS Android device with Google Play services.",
-              "App is running on GMS Android device with Google Play services and has a strong guarantee of system integrity such as a hardware-backed keystore.",
-              "App is running on an Android emulator with Google Play services which meets core Android compatibility requirements."
-            ],
             "enum": [
-              "UNKNOWN",
-              "MEETS_BASIC_INTEGRITY",
-              "MEETS_DEVICE_INTEGRITY",
-              "MEETS_STRONG_INTEGRITY",
-              "MEETS_VIRTUAL_INTEGRITY"
+              "LOCATION_SPOOFING_RISK_VERDICT_UNSPECIFIED",
+              "LOW_RISK_DEVICE",
+              "LOW_RISK_NETWORK",
+              "MEDIUM_RISK_DEVICE",
+              "MEDIUM_RISK_NETWORK",
+              "HIGH_RISK_DEVICE",
+              "HIGH_RISK_NETWORK"
             ]
-          },
-          "description": "Contains legacy details about the integrity of the device the app is running on. Only for devices with Android version T or higher and only for apps opted in to the new verdicts. Only available during the transition period to the new verdicts system and will be removed afterwards."
+          }
         },
-        "deviceRecognitionVerdict": {
-          "items": {
-            "enumDescriptions": [
-              "Play does not have sufficient information to evaluate device integrity",
-              "App is running on a device that passes basic system integrity checks, but may not meet Android platform compatibility requirements and may not be approved to run Google Play services.",
-              "App is running on GMS Android device with Google Play services.",
-              "App is running on GMS Android device with Google Play services and has a strong guarantee of system integrity such as a hardware-backed keystore.",
-              "App is running on an Android emulator with Google Play services which meets core Android compatibility requirements."
-            ],
-            "enum": [
-              "UNKNOWN",
-              "MEETS_BASIC_INTEGRITY",
-              "MEETS_DEVICE_INTEGRITY",
-              "MEETS_STRONG_INTEGRITY",
-              "MEETS_VIRTUAL_INTEGRITY"
-            ],
-            "type": "string"
-          },
-          "type": "array",
-          "description": "Details about the integrity of the device the app is running on."
-        },
-        "recentDeviceActivity": {
-          "description": "Details about the device activity of the device the app is running on.",
-          "$ref": "RecentDeviceActivity"
+        "appAccessRiskVerdict": {
+          "$ref": "AppAccessRiskVerdict",
+          "description": "The evaluation of the App Access Risk verdicts."
         }
       },
-      "id": "DeviceIntegrity"
-    },
-    "RequestDetails": {
-      "type": "object",
-      "properties": {
-        "nonce": {
-          "description": "Nonce that was provided in the request (which is base64 web-safe no-wrap).",
-          "type": "string"
-        },
-        "requestPackageName": {
-          "type": "string",
-          "description": "Required. Application package name this attestation was requested for. Note: This field makes no guarantees or promises on the caller integrity. For details on application integrity, check application_integrity."
-        },
-        "timestampMillis": {
-          "description": "Required. Timestamp, in milliseconds, of the integrity application request.",
-          "type": "string",
-          "format": "int64"
-        },
-        "requestHash": {
-          "type": "string",
-          "description": "Request hash that was provided in the request."
-        }
-      },
-      "id": "RequestDetails",
-      "description": "Contains the integrity request information."
-    },
-    "PcAccountDetails": {
-      "type": "object",
-      "properties": {
-        "appLicensingVerdict": {
-          "type": "string",
-          "description": "Required. Details about the licensing status of the user for the app in the scope.",
-          "enumDescriptions": [
-            "Play does not have sufficient information to evaluate licensing details",
-            "The user has a valid license to use the app.",
-            "The user does not have a valid license to use the app.",
-            "Licensing details were not evaluated since a necessary requirement was missed."
-          ],
-          "enum": [
-            "UNKNOWN",
-            "LICENSED",
-            "UNLICENSED",
-            "UNEVALUATED"
-          ]
-        }
-      },
-      "id": "PcAccountDetails",
-      "description": "Contains the account information such as the licensing status for the user in the scope."
+      "type": "object"
     }
   },
+  "version_module": true,
+  "id": "playintegrity:v1",
+  "revision": "20261216",
+  "kind": "discovery#restDescription",
+  "baseUrl": "https://playintegrity.googleapis.com/",
+  "description": "The Play Integrity API helps you check that you're interacting with your genuine app on a genuine Android device powered by Google Play services. The Play Integrity API has replaced SafetyNet Attestation and Android Device Verification.",
   "fullyEncodeReservedExpansion": true,
-  "documentationLink": "https://developer.android.com/google/play/integrity",
   "resources": {
     "deviceRecall": {
       "methods": {
         "write": {
-          "scopes": [
-            "https://www.googleapis.com/auth/playintegrity"
-          ],
+          "id": "playintegrity.deviceRecall.write",
+          "description": "Writes recall bits for the device where Play Integrity API token is obtained. The endpoint is available to select Play partners in an early access program (EAP).",
+          "flatPath": "v1/{v1Id}/deviceRecall:write",
           "response": {
             "$ref": "WriteDeviceRecallResponse"
           },
+          "request": {
+            "$ref": "WriteDeviceRecallRequest"
+          },
+          "httpMethod": "POST",
+          "parameterOrder": [
+            "packageName"
+          ],
+          "scopes": [
+            "https://www.googleapis.com/auth/playintegrity"
+          ],
           "parameters": {
             "packageName": {
               "required": true,
               "description": "Required. Package name of the app the attached integrity token belongs to.",
               "location": "path",
-              "type": "string",
-              "pattern": "^[^/]+$"
+              "pattern": "^[^/]+$",
+              "type": "string"
             }
           },
-          "description": "Writes recall bits for the device where Play Integrity API token is obtained. The endpoint is available to select Play partners in an early access program (EAP).",
-          "path": "v1/{+packageName}/deviceRecall:write",
-          "parameterOrder": [
-            "packageName"
-          ],
-          "request": {
-            "$ref": "WriteDeviceRecallRequest"
-          },
-          "httpMethod": "POST",
-          "flatPath": "v1/{v1Id}/deviceRecall:write",
-          "id": "playintegrity.deviceRecall.write"
+          "path": "v1/{+packageName}/deviceRecall:write"
         }
       }
     },
     "v1": {
       "methods": {
-        "decodePcIntegrityToken": {
-          "response": {
-            "$ref": "DecodePcIntegrityTokenResponse"
-          },
-          "scopes": [
-            "https://www.googleapis.com/auth/playintegrity"
-          ],
-          "id": "playintegrity.decodePcIntegrityToken",
-          "description": "Decodes the PC integrity token and returns the PC token payload.",
-          "parameters": {
-            "packageName": {
-              "location": "path",
-              "pattern": "^[^/]+$",
-              "required": true,
-              "description": "Package name of the app the attached integrity token belongs to.",
-              "type": "string"
-            }
-          },
-          "parameterOrder": [
-            "packageName"
-          ],
-          "flatPath": "v1/{v1Id}:decodePcIntegrityToken",
-          "path": "v1/{+packageName}:decodePcIntegrityToken",
-          "request": {
-            "$ref": "DecodePcIntegrityTokenRequest"
-          },
-          "httpMethod": "POST"
-        },
         "decodeIntegrityToken": {
-          "parameters": {
-            "packageName": {
-              "required": true,
-              "type": "string",
-              "location": "path",
-              "description": " Package name of the app the attached integrity token belongs to.",
-              "pattern": "^[^/]+$"
-            }
-          },
-          "flatPath": "v1/{v1Id}:decodeIntegrityToken",
+          "description": "Decodes the integrity token and returns the token payload.",
+          "httpMethod": "POST",
           "request": {
             "$ref": "DecodeIntegrityTokenRequest"
           },
-          "httpMethod": "POST",
-          "scopes": [
-            "https://www.googleapis.com/auth/playintegrity"
-          ],
-          "response": {
-            "$ref": "DecodeIntegrityTokenResponse"
-          },
           "parameterOrder": [
             "packageName"
           ],
+          "scopes": [
+            "https://www.googleapis.com/auth/playintegrity"
+          ],
+          "flatPath": "v1/{v1Id}:decodeIntegrityToken",
+          "response": {
+            "$ref": "DecodeIntegrityTokenResponse"
+          },
           "id": "playintegrity.decodeIntegrityToken",
-          "path": "v1/{+packageName}:decodeIntegrityToken",
-          "description": "Decodes the integrity token and returns the token payload."
+          "parameters": {
+            "packageName": {
+              "description": " Package name of the app the attached integrity token belongs to.",
+              "location": "path",
+              "pattern": "^[^/]+$",
+              "required": true,
+              "type": "string"
+            }
+          },
+          "path": "v1/{+packageName}:decodeIntegrityToken"
+        },
+        "decodePcIntegrityToken": {
+          "parameters": {
+            "packageName": {
+              "description": "Package name of the app the attached integrity token belongs to.",
+              "location": "path",
+              "type": "string",
+              "required": true,
+              "pattern": "^[^/]+$"
+            }
+          },
+          "scopes": [
+            "https://www.googleapis.com/auth/playintegrity"
+          ],
+          "parameterOrder": [
+            "packageName"
+          ],
+          "description": "Decodes the PC integrity token and returns the PC token payload.",
+          "id": "playintegrity.decodePcIntegrityToken",
+          "path": "v1/{+packageName}:decodePcIntegrityToken",
+          "flatPath": "v1/{v1Id}:decodePcIntegrityToken",
+          "response": {
+            "$ref": "DecodePcIntegrityTokenResponse"
+          },
+          "httpMethod": "POST",
+          "request": {
+            "$ref": "DecodePcIntegrityTokenRequest"
+          }
         }
       }
     }
   },
-  "mtlsRootUrl": "https://playintegrity.mtls.googleapis.com/",
+  "canonicalName": "Play Integrity",
+  "ownerName": "Google",
+  "servicePath": "",
+  "icons": {
+    "x32": "http://www.google.com/images/icons/product/search-32.gif",
+    "x16": "http://www.google.com/images/icons/product/search-16.gif"
+  },
+  "version": "v1",
+  "rootUrl": "https://playintegrity.googleapis.com/",
+  "title": "Google Play Integrity API",
+  "protocol": "rest",
+  "basePath": "",
   "name": "playintegrity",
+  "mtlsRootUrl": "https://playintegrity.mtls.googleapis.com/",
   "batchPath": "batch",
+  "discoveryVersion": "v1",
+  "ownerDomain": "google.com",
   "parameters": {
-    "key": {
+    "fields": {
       "location": "query",
-      "type": "string",
-      "description": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token."
-    },
-    "callback": {
-      "location": "query",
-      "type": "string",
-      "description": "JSONP"
-    },
-    "access_token": {
-      "type": "string",
-      "description": "OAuth access token.",
-      "location": "query"
-    },
-    "oauth_token": {
-      "location": "query",
-      "description": "OAuth 2.0 token for the current user.",
-      "type": "string"
-    },
-    "$.xgafv": {
-      "enum": [
-        "1",
-        "2"
-      ],
-      "enumDescriptions": [
-        "v1 error format",
-        "v2 error format"
-      ],
-      "type": "string",
-      "location": "query",
-      "description": "V1 error format."
-    },
-    "uploadType": {
-      "location": "query",
-      "description": "Legacy upload protocol for media (e.g. \"media\", \"multipart\").",
+      "description": "Selector specifying which fields to include in a partial response.",
       "type": "string"
     },
     "quotaUser": {
@@ -739,46 +705,80 @@
       "type": "string",
       "location": "query"
     },
-    "alt": {
-      "default": "json",
-      "enum": [
-        "json",
-        "media",
-        "proto"
+    "upload_protocol": {
+      "location": "query",
+      "description": "Upload protocol for media (e.g. \"raw\", \"multipart\").",
+      "type": "string"
+    },
+    "key": {
+      "location": "query",
+      "description": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "type": "string"
+    },
+    "$.xgafv": {
+      "type": "string",
+      "description": "V1 error format.",
+      "location": "query",
+      "enumDescriptions": [
+        "v1 error format",
+        "v2 error format"
       ],
+      "enum": [
+        "1",
+        "2"
+      ]
+    },
+    "access_token": {
+      "type": "string",
+      "description": "OAuth access token.",
+      "location": "query"
+    },
+    "callback": {
+      "location": "query",
+      "type": "string",
+      "description": "JSONP"
+    },
+    "oauth_token": {
+      "description": "OAuth 2.0 token for the current user.",
+      "type": "string",
+      "location": "query"
+    },
+    "prettyPrint": {
+      "description": "Returns response with indentations and line breaks.",
+      "type": "boolean",
+      "location": "query",
+      "default": "true"
+    },
+    "alt": {
+      "location": "query",
       "type": "string",
       "enumDescriptions": [
         "Responses with Content-Type of application/json",
         "Media download with context-dependent Content-Type",
         "Responses with Content-Type of application/x-protobuf"
       ],
-      "location": "query",
-      "description": "Data format for response."
+      "default": "json",
+      "description": "Data format for response.",
+      "enum": [
+        "json",
+        "media",
+        "proto"
+      ]
     },
-    "upload_protocol": {
-      "type": "string",
+    "uploadType": {
+      "description": "Legacy upload protocol for media (e.g. \"media\", \"multipart\").",
       "location": "query",
-      "description": "Upload protocol for media (e.g. \"raw\", \"multipart\")."
-    },
-    "prettyPrint": {
-      "description": "Returns response with indentations and line breaks.",
-      "location": "query",
-      "type": "boolean",
-      "default": "true"
-    },
-    "fields": {
-      "location": "query",
-      "description": "Selector specifying which fields to include in a partial response.",
       "type": "string"
     }
   },
-  "icons": {
-    "x32": "http://www.google.com/images/icons/product/search-32.gif",
-    "x16": "http://www.google.com/images/icons/product/search-16.gif"
+  "auth": {
+    "oauth2": {
+      "scopes": {
+        "https://www.googleapis.com/auth/playintegrity": {
+          "description": "Private Service: https://www.googleapis.com/auth/playintegrity"
+        }
+      }
+    }
   },
-  "revision": "20261216",
-  "canonicalName": "Play Integrity",
-  "servicePath": "",
-  "discoveryVersion": "v1",
-  "version": "v1"
+  "documentationLink": "https://developer.android.com/google/play/integrity"
 }

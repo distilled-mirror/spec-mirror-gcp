@@ -1,164 +1,130 @@
 {
-  "protocol": "rest",
-  "name": "webcontentpublisher",
-  "title": "Web Content Publisher API",
-  "version": "v1",
   "schemas": {
-    "ContentPolicyStatus": {
-      "id": "ContentPolicyStatus",
-      "type": "object",
+    "SurveyQuestionCatalog": {
+      "id": "SurveyQuestionCatalog",
       "properties": {
-        "state": {
+        "questions": {
+          "description": "Output only. The list of available predefined question templates.",
+          "items": {
+            "$ref": "QuestionTemplate"
+          },
           "readOnly": true,
-          "description": "Output only. The current policy state.",
-          "enumDescriptions": [
-            "State is unspecified.",
-            "Content policy is in a good state; no violations.",
-            "The publication has a content policy violation but is within a grace period.",
-            "The publication has an active content policy violation.",
-            "The organization has a content policy violation but is within a grace period.",
-            "The organization has an active content policy violation.",
-            "The organization has an active content policy violation requiring immediate action."
-          ],
-          "enum": [
-            "STATE_UNSPECIFIED",
-            "OK",
-            "VIOLATION_GRACE_PERIOD",
-            "VIOLATION_ACTIVE",
-            "ORGANIZATION_VIOLATION_GRACE_PERIOD",
-            "ORGANIZATION_VIOLATION_ACTIVE",
-            "ORGANIZATION_VIOLATION_ACTIVE_IMMEDIATE"
-          ],
-          "type": "string"
+          "type": "array"
         },
-        "policyInfoUrl": {
-          "readOnly": true,
-          "description": "Output only. URL pointing to more details about the policy violation or status.",
-          "type": "string"
+        "name": {
+          "type": "string",
+          "description": "Identifier. The resource name of the survey question catalog. Format: `organizations/{organization}/publications/{publication}/surveyQuestionCatalog`."
         }
       },
-      "description": "The content policy status of the publication, indicating any violations."
+      "description": "Represents the catalog of predefined survey questions and localized answer choices available for a publication.",
+      "type": "object"
+    },
+    "SurveyConfig": {
+      "type": "object",
+      "description": "Configuration for survey calls-to-action (CTAs).",
+      "properties": {
+        "reportUrl": {
+          "description": "Output only. Link to the Looker Studio dashboard.",
+          "type": "string",
+          "readOnly": true
+        },
+        "customMessage": {
+          "type": "string",
+          "description": "Optional. Header prompt shown to readers. If omitted, the server populates the default prompt localized to the parent publication's configured primary language."
+        },
+        "questions": {
+          "description": "Optional. Ordered list of questions presented in the survey (1-3 items when `ACTIVE`; 0-3 when `DRAFT`).",
+          "type": "array",
+          "items": {
+            "$ref": "SurveyQuestion"
+          }
+        }
+      },
+      "id": "SurveyConfig"
     },
     "CheckProgramAccessResponse": {
       "description": "Response message for `CheckProgramAccess`.",
+      "id": "CheckProgramAccessResponse",
+      "type": "object",
       "properties": {
         "status": {
+          "description": "The entitlement access status.",
+          "enum": [
+            "PROGRAM_ACCESS_STATUS_UNSPECIFIED",
+            "HAS_ACCESS",
+            "NO_ACCESS",
+            "CAP_EXHAUSTED"
+          ],
           "enumDescriptions": [
             "Status is unspecified.",
             "The reader has active program access.",
             "The reader does not have active program access.",
             "The program access quota or meter has been exhausted."
           ],
-          "description": "The entitlement access status.",
-          "type": "string",
-          "enum": [
-            "PROGRAM_ACCESS_STATUS_UNSPECIFIED",
-            "HAS_ACCESS",
-            "NO_ACCESS",
-            "CAP_EXHAUSTED"
-          ]
+          "type": "string"
         }
-      },
-      "id": "CheckProgramAccessResponse",
-      "type": "object"
+      }
     },
-    "Cta": {
-      "description": "Represents a Call-To-Action (CTA) configuration for a publication.",
-      "type": "object",
+    "NewsletterConfig": {
+      "description": "Configuration for newsletter signup calls-to-action (CTAs).",
       "properties": {
-        "newsletterConfig": {
-          "description": "Optional. Configuration specific to newsletter signup CTAs. Only populated if type is `NEWSLETTER_SIGNUP`.",
-          "$ref": "NewsletterConfig"
+        "nameRequired": {
+          "description": "Optional. Whether the user is required to provide their name to sign up.",
+          "type": "boolean"
         },
-        "name": {
-          "type": "string",
-          "description": "Identifier. The resource name of the Cta. Format: organizations/{organization}/publications/{publication}/ctas/{cta}"
-        },
-        "displayName": {
-          "description": "Optional. The user-visible display name of the CTA (up to 40 characters). Defaults to a server-specified name based on the CTA type when omitted on creation.",
+        "customConsentText": {
+          "description": "Optional. Custom consent or disclosure text shown to the user.",
           "type": "string"
         },
-        "surveyConfig": {
-          "description": "Optional. Configuration specific to survey CTAs. Only populated if type is `SURVEY`.",
-          "$ref": "SurveyConfig"
+        "customMessage": {
+          "description": "Optional. A custom message displayed to the user in the signup prompt.",
+          "type": "string"
         },
-        "state": {
-          "type": "string",
-          "enumDescriptions": [
-            "Unspecified CTA state.",
-            "The CTA is a draft and not yet visible to users.",
-            "The CTA is active and visible to users."
-          ],
-          "description": "Optional. The current state of this CTA.",
-          "enum": [
-            "STATE_UNSPECIFIED",
-            "DRAFT",
-            "ACTIVE"
-          ]
+        "title": {
+          "description": "Required. The title of the newsletter signup prompt.",
+          "type": "string"
         },
-        "type": {
-          "description": "Required. The type of this CTA.",
-          "type": "string",
-          "enum": [
-            "TYPE_UNSPECIFIED",
-            "NEWSLETTER_SIGNUP",
-            "SURVEY"
-          ],
-          "enumDescriptions": [
-            "Unspecified CTA type.",
-            "CTA for newsletter subscription signup.",
-            "CTA for reader surveys."
-          ]
+        "optInRequired": {
+          "description": "Optional. Whether checking the opt-in checkbox is required.",
+          "type": "boolean"
         }
       },
-      "id": "Cta"
+      "type": "object",
+      "id": "NewsletterConfig"
     },
-    "CustomQuestion": {
-      "id": "CustomQuestion",
+    "SiteToken": {
+      "description": "Represents a domain-scoped secure token mapping.",
+      "type": "object",
+      "id": "SiteToken",
+      "properties": {
+        "token": {
+          "description": "The domain-scoped secure token value (ESUT).",
+          "type": "string"
+        },
+        "domain": {
+          "type": "string",
+          "description": "The domain scope this token is valid for."
+        }
+      }
+    },
+    "SurveyQuestion": {
+      "description": "A single question within a survey, which can be either a preset question from the catalog or a custom publisher-defined question.",
+      "id": "SurveyQuestion",
       "type": "object",
       "properties": {
-        "answerChoices": {
-          "items": {
-            "$ref": "CustomAnswerChoice"
-          },
-          "type": "array",
-          "description": "Required. Ordered list of answer choices for the custom question (2-5 items)."
+        "customQuestion": {
+          "description": "Optional. A custom question defined by the publisher.",
+          "$ref": "CustomQuestion"
         },
-        "id": {
-          "type": "string",
-          "readOnly": true,
-          "description": "Output only. Server-assigned unique identifier for the custom question."
-        },
-        "categoryLabel": {
-          "type": "string",
-          "description": "Optional. Reporting category label sent to Google Analytics (up to 100 characters)."
-        },
-        "displayText": {
-          "type": "string",
-          "description": "Required. The question prompt displayed to readers (up to 140 characters)."
+        "presetQuestion": {
+          "description": "Optional. A question selected from the preset question catalog.",
+          "$ref": "PresetQuestion"
         }
-      },
-      "description": "A custom question defined by the publisher."
+      }
     },
     "AnswerChoiceTemplate": {
-      "type": "object",
+      "id": "AnswerChoiceTemplate",
       "properties": {
-        "categoryLabel": {
-          "readOnly": true,
-          "description": "Output only. Text label used for aggregating responses by category in analytics.",
-          "type": "string"
-        },
-        "displayText": {
-          "readOnly": true,
-          "description": "Output only. Localized answer choice text displayed to readers.",
-          "type": "string"
-        },
-        "id": {
-          "type": "integer",
-          "readOnly": true,
-          "format": "int32",
-          "description": "Output only. Unique identifier of the answer choice within the question."
-        },
         "category": {
           "enumDeprecated": [
             false,
@@ -498,7 +464,345 @@
             false,
             false
           ],
-          "description": "Output only. Category of the answer based on the IAB Audience Taxonomy.",
+          "enum": [
+            "ANSWER_CATEGORY_UNSPECIFIED",
+            "INTEREST__ACADEMIC_INTERESTS",
+            "INTEREST__AUTOMOTIVE",
+            "INTEREST__BOOKS_AND_LITERATURE",
+            "INTEREST__BUSINESS_AND_FINANCE",
+            "INTEREST__CAREERS",
+            "INTEREST__FAMILY_AND_RELATIONSHIPS",
+            "INTEREST__FINE_ART",
+            "INTEREST__FOOD_AND_DRINK",
+            "INTEREST__HEALTH_AND_MEDICAL_SERVICES",
+            "INTEREST__HEALTHY_LIVING",
+            "INTEREST__HOBBIES_AND_INTERESTS",
+            "INTEREST__HOME_AND_GARDEN",
+            "INTEREST__MEDICAL_HEALTH",
+            "INTEREST__MOVIES",
+            "INTEREST__MUSIC_AND_AUDIO",
+            "INTEREST__NEWS_AND_POLITICS",
+            "INTEREST__PERSONAL_FINANCE",
+            "INTEREST__PETS",
+            "INTEREST__PHARMACEUTICALS_CONDITIONS_AND_SYMPTOMS",
+            "INTEREST__POP_CULTURE",
+            "INTEREST__REAL_ESTATE",
+            "INTEREST__SHOPPING",
+            "INTEREST__SPORTS",
+            "INTEREST__STYLE_AND_FASHION",
+            "INTEREST__TECHNOLOGY_AND_COMPUTING",
+            "INTEREST__TELEVISION",
+            "INTEREST__TRAVEL",
+            "INTEREST__VIDEO_GAMING",
+            "INTEREST__ACADEMIC_INTERESTS__ARTS_AND_HUMANITIES",
+            "INTEREST__ACADEMIC_INTERESTS__LANGUAGE_LEARNING",
+            "INTEREST__ACADEMIC_INTERESTS__LIFE_SCIENCES",
+            "INTEREST__ACADEMIC_INTERESTS__PHYSICAL_SCIENCE_AND_ENGINEERING",
+            "INTEREST__ACADEMIC_INTERESTS__SOCIAL_SCIENCES",
+            "INTEREST__AUTOMOTIVE__AUTO_BUYING_AND_SELLING",
+            "INTEREST__AUTOMOTIVE__AUTO_SHOWS",
+            "INTEREST__AUTOMOTIVE__AUTO_TECHNOLOGY",
+            "INTEREST__AUTOMOTIVE__BUDGET_CARS",
+            "INTEREST__AUTOMOTIVE__CAR_CULTURE",
+            "INTEREST__AUTOMOTIVE__CLASSIC_CARS",
+            "INTEREST__AUTOMOTIVE__CONCEPT_CARS",
+            "INTEREST__AUTOMOTIVE__DASH_CAM_VIDEOS",
+            "INTEREST__AUTOMOTIVE__DRIVERLESS_CARS",
+            "INTEREST__AUTOMOTIVE__GREEN_VEHICLES",
+            "INTEREST__AUTOMOTIVE__LUXURY_CARS",
+            "INTEREST__AUTOMOTIVE__MOTORCYCLES",
+            "INTEREST__AUTOMOTIVE__PERFORMANCE_CARS",
+            "INTEREST__AUTOMOTIVE__SCOOTERS",
+            "INTEREST__BOOKS_AND_LITERATURE__ART_AND_PHOTOGRAPHY_BOOKS",
+            "INTEREST__BOOKS_AND_LITERATURE__BIOGRAPHIES",
+            "INTEREST__BOOKS_AND_LITERATURE__CHILDRENS_LITERATURE",
+            "INTEREST__BOOKS_AND_LITERATURE__COMICS_AND_GRAPHIC_NOVELS",
+            "INTEREST__BOOKS_AND_LITERATURE__COOKBOOKS",
+            "INTEREST__BOOKS_AND_LITERATURE__FICTION",
+            "INTEREST__BOOKS_AND_LITERATURE__POETRY",
+            "INTEREST__BOOKS_AND_LITERATURE__TRAVEL_BOOKS",
+            "INTEREST__BOOKS_AND_LITERATURE__YOUNG_ADULT_LITERATURE",
+            "INTEREST__BUSINESS_AND_FINANCE__BUSINESS",
+            "INTEREST__BUSINESS_AND_FINANCE__ECONOMY",
+            "INTEREST__BUSINESS_AND_FINANCE__INDUSTRIES",
+            "INTEREST__CAREERS__APPRENTICESHIPS",
+            "INTEREST__CAREERS__CAREER_ADVICE",
+            "INTEREST__CAREERS__CAREER_PLANNING",
+            "INTEREST__CAREERS__REMOTE_WORKING",
+            "INTEREST__CAREERS__VOCATIONAL_TRAINING",
+            "INTEREST__EDUCATION__ADULT_EDUCATION",
+            "INTEREST__EDUCATION__ONLINE_EDUCATION",
+            "INTEREST__FAMILY_AND_RELATIONSHIPS__PARENTING",
+            "INTEREST__FINE_ART__COSTUME",
+            "INTEREST__FINE_ART__DANCE",
+            "INTEREST__FINE_ART__DESIGN",
+            "INTEREST__FINE_ART__DIGITAL_ARTS",
+            "INTEREST__FINE_ART__FINE_ART_PHOTOGRAPHY",
+            "INTEREST__FINE_ART__MODERN_ART",
+            "INTEREST__FINE_ART__OPERA",
+            "INTEREST__FINE_ART__THEATER",
+            "INTEREST__FOOD_AND_DRINK__ALCOHOLIC_BEVERAGES",
+            "INTEREST__FOOD_AND_DRINK__BARBECUES_AND_GRILLING",
+            "INTEREST__FOOD_AND_DRINK__COOKING",
+            "INTEREST__FOOD_AND_DRINK__DESSERTS_AND_BAKING",
+            "INTEREST__FOOD_AND_DRINK__DINING_OUT",
+            "INTEREST__FOOD_AND_DRINK__FOOD_ALLERGIES",
+            "INTEREST__FOOD_AND_DRINK__FOOD_MOVEMENTS",
+            "INTEREST__FOOD_AND_DRINK__HEALTHY_COOKING_AND_EATING",
+            "INTEREST__FOOD_AND_DRINK__NON_ALCOHOLIC_BEVERAGES",
+            "INTEREST__FOOD_AND_DRINK__VEGAN_DIETS",
+            "INTEREST__FOOD_AND_DRINK__VEGETARIAN_DIETS",
+            "INTEREST__FOOD_AND_DRINK__WORLD_CUISINES",
+            "INTEREST__HEALTH_AND_MEDICAL_SERVICES__HEALTH_AND_PHARMA",
+            "INTEREST__HEALTHY_LIVING__CHILDRENS_HEALTH",
+            "INTEREST__HEALTHY_LIVING__FITNESS_AND_EXERCISE",
+            "INTEREST__HEALTHY_LIVING__MENS_HEALTH",
+            "INTEREST__HEALTHY_LIVING__NUTRITION",
+            "INTEREST__HEALTHY_LIVING__SENIOR_HEALTH",
+            "INTEREST__HEALTHY_LIVING__WEIGHT_LOSS",
+            "INTEREST__HEALTHY_LIVING__WELLNESS",
+            "INTEREST__HEALTHY_LIVING__WOMENS_HEALTH",
+            "INTEREST__HOBBIES_AND_INTERESTS__ANTIQUING_AND_ANTIQUES",
+            "INTEREST__HOBBIES_AND_INTERESTS__ARTS_AND_CRAFTS",
+            "INTEREST__HOBBIES_AND_INTERESTS__BEEKEEPING",
+            "INTEREST__HOBBIES_AND_INTERESTS__BIRDWATCHING",
+            "INTEREST__HOBBIES_AND_INTERESTS__CIGARS",
+            "INTEREST__HOBBIES_AND_INTERESTS__COLLECTING",
+            "INTEREST__HOBBIES_AND_INTERESTS__CONTENT_PRODUCTION",
+            "INTEREST__HOBBIES_AND_INTERESTS__GAMES_AND_PUZZLES",
+            "INTEREST__HOBBIES_AND_INTERESTS__GENEALOGY_AND_ANCESTRY",
+            "INTEREST__HOBBIES_AND_INTERESTS__MAGIC_AND_ILLUSION",
+            "INTEREST__HOBBIES_AND_INTERESTS__MODEL_TOYS",
+            "INTEREST__HOBBIES_AND_INTERESTS__MUSICAL_INSTRUMENTS",
+            "INTEREST__HOBBIES_AND_INTERESTS__PARANORMAL_PHENOMENA",
+            "INTEREST__HOBBIES_AND_INTERESTS__RADIO_CONTROL",
+            "INTEREST__HOBBIES_AND_INTERESTS__SCI_FI_AND_FANTASY",
+            "INTEREST__HOBBIES_AND_INTERESTS__WORKSHOPS_AND_CLASSES",
+            "INTEREST__HOME_AND_GARDEN__GARDENING",
+            "INTEREST__HOME_AND_GARDEN__HOME_ENTERTAINING",
+            "INTEREST__HOME_AND_GARDEN__HOME_IMPROVEMENT",
+            "INTEREST__HOME_AND_GARDEN__INTERIOR_DECORATING",
+            "INTEREST__HOME_AND_GARDEN__LANDSCAPING",
+            "INTEREST__HOME_AND_GARDEN__OUTDOOR_DECORATING",
+            "INTEREST__HOME_AND_GARDEN__REMODELING_AND_CONSTRUCTION",
+            "INTEREST__HOME_AND_GARDEN__SMART_HOME",
+            "INTEREST__MOVIES__ACTION_AND_ADVENTURE_MOVIES",
+            "INTEREST__MOVIES__ANIMATION_MOVIES",
+            "INTEREST__MOVIES__COMEDY_MOVIES",
+            "INTEREST__MOVIES__CRIME_AND_MYSTERY_MOVIES",
+            "INTEREST__MOVIES__DOCUMENTARY_MOVIES",
+            "INTEREST__MOVIES__DRAMA_MOVIES",
+            "INTEREST__MOVIES__FAMILY_AND_CHILDREN_MOVIES",
+            "INTEREST__MOVIES__FANTASY_MOVIES",
+            "INTEREST__MOVIES__HORROR_MOVIES",
+            "INTEREST__MOVIES__INDIE_AND_ARTHOUSE_MOVIES",
+            "INTEREST__MOVIES__ROMANCE_MOVIES",
+            "INTEREST__MOVIES__SCIENCE_FICTION_MOVIES",
+            "INTEREST__MOVIES__WORLD_MOVIES",
+            "INTEREST__MUSIC_AND_AUDIO__ADULT_ALBUM_ALTERNATIVE",
+            "INTEREST__MUSIC_AND_AUDIO__ADULT_CONTEMPORARY_MUSIC",
+            "INTEREST__MUSIC_AND_AUDIO__ALTERNATIVE_MUSIC",
+            "INTEREST__MUSIC_AND_AUDIO__BLUES",
+            "INTEREST__MUSIC_AND_AUDIO__CHILDRENS_MUSIC",
+            "INTEREST__MUSIC_AND_AUDIO__CLASSIC_HITS",
+            "INTEREST__MUSIC_AND_AUDIO__CLASSICAL_MUSIC",
+            "INTEREST__MUSIC_AND_AUDIO__COLLEGE_RADIO",
+            "INTEREST__MUSIC_AND_AUDIO__COMEDY_MUSIC_AND_AUDIO",
+            "INTEREST__MUSIC_AND_AUDIO__CONTEMPORARY_HITS_POP_TOP_40",
+            "INTEREST__MUSIC_AND_AUDIO__COUNTRY_MUSIC",
+            "INTEREST__MUSIC_AND_AUDIO__DANCE_AND_ELECTRONIC_MUSIC",
+            "INTEREST__MUSIC_AND_AUDIO__GOSPEL_MUSIC",
+            "INTEREST__MUSIC_AND_AUDIO__HIP_HOP_MUSIC",
+            "INTEREST__MUSIC_AND_AUDIO__INSPIRATIONAL_NEW_AGE_MUSIC",
+            "INTEREST__MUSIC_AND_AUDIO__JAZZ",
+            "INTEREST__MUSIC_AND_AUDIO__OLDIES_ADULT_STANDARDS",
+            "INTEREST__MUSIC_AND_AUDIO__RNB_SOUL_FUNK",
+            "INTEREST__MUSIC_AND_AUDIO__REGGAE",
+            "INTEREST__MUSIC_AND_AUDIO__RELIGIOUS__MUSIC_AND_AUDIO",
+            "INTEREST__MUSIC_AND_AUDIO__ROCK_MUSIC",
+            "INTEREST__MUSIC_AND_AUDIO__SONGWRITERS_FOLK",
+            "INTEREST__MUSIC_AND_AUDIO__SOUNDTRACKS_TV_AND_SHOWTUNES",
+            "INTEREST__MUSIC_AND_AUDIO__SPORTS_RADIO",
+            "INTEREST__MUSIC_AND_AUDIO__TALK_RADIO",
+            "INTEREST__MUSIC_AND_AUDIO__URBAN_CONTEMPORARY_MUSIC",
+            "INTEREST__MUSIC_AND_AUDIO__VARIETY__MUSIC_AND_AUDIO",
+            "INTEREST__MUSIC_AND_AUDIO__WORLD_INTERNATIONAL_MUSIC",
+            "INTEREST__NEWS_AND_POLITICS__CRIME",
+            "INTEREST__NEWS_AND_POLITICS__DISASTERS",
+            "INTEREST__NEWS_AND_POLITICS__INTERNATIONAL_NEWS",
+            "INTEREST__NEWS_AND_POLITICS__LAW",
+            "INTEREST__NEWS_AND_POLITICS__LOCAL_NEWS",
+            "INTEREST__NEWS_AND_POLITICS__NATIONAL_NEWS",
+            "INTEREST__NEWS_AND_POLITICS__POLITICS",
+            "INTEREST__NEWS_AND_POLITICS__WEATHER",
+            "INTEREST__PERSONAL_FINANCE__FRUGAL_LIVING",
+            "INTEREST__PERSONAL_FINANCE__INSURANCE",
+            "INTEREST__PERSONAL_FINANCE__PERSONAL_DEBT",
+            "INTEREST__PERSONAL_FINANCE__PERSONAL_INVESTING",
+            "INTEREST__PERSONAL_FINANCE__PERSONAL_TAXES",
+            "INTEREST__PERSONAL_FINANCE__RETIREMENT_PLANNING",
+            "INTEREST__PETS__BIRDS",
+            "INTEREST__PETS__CATS",
+            "INTEREST__PETS__DOGS",
+            "INTEREST__PETS__FISH_AND_AQUARIUMS",
+            "INTEREST__PETS__HORSES_AND_EQUINE",
+            "INTEREST__PETS__LARGE_ANIMALS",
+            "INTEREST__PETS__PET_ADOPTIONS",
+            "INTEREST__PETS__REPTILES",
+            "INTEREST__POP_CULTURE__HUMOR_AND_SATIRE",
+            "INTEREST__REAL_ESTATE__APARTMENTS",
+            "INTEREST__REAL_ESTATE__DEVELOPMENTAL_SITES",
+            "INTEREST__REAL_ESTATE__HOTEL_PROPERTIES",
+            "INTEREST__REAL_ESTATE__HOUSES",
+            "INTEREST__REAL_ESTATE__INDUSTRIAL_PROPERTY",
+            "INTEREST__REAL_ESTATE__LAND_AND_FARMS",
+            "INTEREST__REAL_ESTATE__OFFICE_PROPERTY",
+            "INTEREST__REAL_ESTATE__REAL_ESTATE_BUYING_AND_SELLING",
+            "INTEREST__REAL_ESTATE__REAL_ESTATE_RENTING_AND_LEASING",
+            "INTEREST__REAL_ESTATE__RETAIL_PROPERTY",
+            "INTEREST__REAL_ESTATE__VACATION_PROPERTIES",
+            "INTEREST__SPORTS__AMERICAN_FOOTBALL",
+            "INTEREST__SPORTS__AUSTRALIAN_RULES_FOOTBALL",
+            "INTEREST__SPORTS__AUTO_RACING",
+            "INTEREST__SPORTS__BADMINTON",
+            "INTEREST__SPORTS__BASEBALL",
+            "INTEREST__SPORTS__BASKETBALL",
+            "INTEREST__SPORTS__BEACH_VOLLEYBALL",
+            "INTEREST__SPORTS__BODYBUILDING",
+            "INTEREST__SPORTS__BOWLING",
+            "INTEREST__SPORTS__BOXING",
+            "INTEREST__SPORTS__CHEERLEADING",
+            "INTEREST__SPORTS__COLLEGE_SPORTS",
+            "INTEREST__SPORTS__CRICKET",
+            "INTEREST__SPORTS__CYCLING",
+            "INTEREST__SPORTS__DARTS",
+            "INTEREST__SPORTS__DISABLED_SPORTS",
+            "INTEREST__SPORTS__DIVING",
+            "INTEREST__SPORTS__EQUINE_SPORTS",
+            "INTEREST__SPORTS__EXTREME_SPORTS",
+            "INTEREST__SPORTS__FANTASY_SPORTS",
+            "INTEREST__SPORTS__FIELD_HOCKEY",
+            "INTEREST__SPORTS__FIGURE_SKATING",
+            "INTEREST__SPORTS__FISHING_SPORTS",
+            "INTEREST__SPORTS__GOLF",
+            "INTEREST__SPORTS__GYMNASTICS",
+            "INTEREST__SPORTS__HUNTING_AND_SHOOTING",
+            "INTEREST__SPORTS__ICE_HOCKEY",
+            "INTEREST__SPORTS__INLINE_SKATING",
+            "INTEREST__SPORTS__LACROSSE",
+            "INTEREST__SPORTS__MARTIAL_ARTS",
+            "INTEREST__SPORTS__OLYMPIC_SPORTS",
+            "INTEREST__SPORTS__POKER_AND_PROFESSIONAL_GAMBLING",
+            "INTEREST__SPORTS__RODEO",
+            "INTEREST__SPORTS__ROWING",
+            "INTEREST__SPORTS__RUGBY",
+            "INTEREST__SPORTS__SAILING",
+            "INTEREST__SPORTS__SKIING",
+            "INTEREST__SPORTS__SNOOKER_POOL_BILLIARDS",
+            "INTEREST__SPORTS__SOCCER",
+            "INTEREST__SPORTS__SOFTBALL",
+            "INTEREST__SPORTS__SPORTS_EQUIPMENT",
+            "INTEREST__SPORTS__SQUASH",
+            "INTEREST__SPORTS__SWIMMING",
+            "INTEREST__SPORTS__TABLE_TENNIS",
+            "INTEREST__SPORTS__TENNIS",
+            "INTEREST__SPORTS__TRACK_AND_FIELD",
+            "INTEREST__SPORTS__VOLLEYBALL",
+            "INTEREST__SPORTS__WALKING",
+            "INTEREST__SPORTS__WATER_POLO",
+            "INTEREST__SPORTS__WEIGHTLIFTING",
+            "INTEREST__SPORTS__WRESTLING",
+            "INTEREST__STYLE_AND_FASHION__BEAUTY",
+            "INTEREST__STYLE_AND_FASHION__BODY_ART",
+            "INTEREST__STYLE_AND_FASHION__CHILDRENS_CLOTHING",
+            "INTEREST__STYLE_AND_FASHION__DESIGNER_CLOTHING",
+            "INTEREST__STYLE_AND_FASHION__FASHION_TRENDS",
+            "INTEREST__STYLE_AND_FASHION__HIGH_FASHION",
+            "INTEREST__STYLE_AND_FASHION__MENS_FASHION",
+            "INTEREST__STYLE_AND_FASHION__PERSONAL_CARE",
+            "INTEREST__STYLE_AND_FASHION__STREET_STYLE",
+            "INTEREST__STYLE_AND_FASHION__WOMENS_FASHION",
+            "INTEREST__TECHNOLOGY_AND_COMPUTING__ARTIFICIAL_INTELLIGENCE",
+            "INTEREST__TECHNOLOGY_AND_COMPUTING__AUGMENTED_REALITY",
+            "INTEREST__TECHNOLOGY_AND_COMPUTING__COMPUTING",
+            "INTEREST__TECHNOLOGY_AND_COMPUTING__CONSUMER_ELECTRONICS",
+            "INTEREST__TECHNOLOGY_AND_COMPUTING__ROBOTICS",
+            "INTEREST__TECHNOLOGY_AND_COMPUTING__VIRTUAL_REALITY",
+            "INTEREST__TELEVISION__ANIMATION_TV",
+            "INTEREST__TELEVISION__CHILDRENS_TV",
+            "INTEREST__TELEVISION__COMEDY_TV",
+            "INTEREST__TELEVISION__DRAMA_TV",
+            "INTEREST__TELEVISION__FACTUAL_TV",
+            "INTEREST__TELEVISION__HOLIDAY_TV",
+            "INTEREST__TELEVISION__MUSIC_TV",
+            "INTEREST__TELEVISION__REALITY_TV",
+            "INTEREST__TELEVISION__SCIENCE_FICTION_TV",
+            "INTEREST__TELEVISION__SOAP_OPERA_TV",
+            "INTEREST__TELEVISION__SPECIAL_INTEREST_TV",
+            "INTEREST__TELEVISION__SPORTS_TV",
+            "INTEREST__TRAVEL__ADVENTURE_TRAVEL",
+            "INTEREST__TRAVEL__AFRICA_TRAVEL",
+            "INTEREST__TRAVEL__ASIA_TRAVEL",
+            "INTEREST__TRAVEL__AUSTRALIA_AND_OCEANIA_TRAVEL",
+            "INTEREST__TRAVEL__BEACH_TRAVEL",
+            "INTEREST__TRAVEL__CAMPING",
+            "INTEREST__TRAVEL__DAY_TRIPS",
+            "INTEREST__TRAVEL__EUROPE_TRAVEL",
+            "INTEREST__TRAVEL__FAMILY_TRAVEL",
+            "INTEREST__TRAVEL__NORTH_AMERICA_TRAVEL",
+            "INTEREST__TRAVEL__POLAR_TRAVEL",
+            "INTEREST__TRAVEL__ROAD_TRIPS",
+            "INTEREST__TRAVEL__SOUTH_AMERICA_TRAVEL",
+            "INTEREST__VIDEO_GAMING__CONSOLE_GAMES",
+            "INTEREST__VIDEO_GAMING__ESPORTS",
+            "INTEREST__VIDEO_GAMING__MOBILE_GAMES",
+            "INTEREST__VIDEO_GAMING__PC_GAMES",
+            "INTEREST__VIDEO_GAMING__VIDEO_GAME_GENRES",
+            "DEMOGRAPHIC__EDUCATION_AND_OCCUPATION__HIGH_SCHOOL_GRADUATE",
+            "DEMOGRAPHIC__EDUCATION_AND_OCCUPATION__ASSOCIATES_DEGREE",
+            "DEMOGRAPHIC__EDUCATION_AND_OCCUPATION__BACHELORS_DEGREE",
+            "DEMOGRAPHIC__EDUCATION_AND_OCCUPATION__GRADUATE_DEGREE_AND_ABOVE",
+            "DEMOGRAPHIC__EDUCATION_AND_OCCUPATION__EDUCATION_OTHER",
+            "DEMOGRAPHIC__AGE_RANGE__18_TO_24",
+            "DEMOGRAPHIC__AGE_RANGE__25_TO_34",
+            "DEMOGRAPHIC__AGE_RANGE__35_TO_44",
+            "DEMOGRAPHIC__AGE_RANGE__45_TO_54",
+            "DEMOGRAPHIC__AGE_RANGE__55_AND_ABOVE",
+            "DEMOGRAPHIC__HOUSEHOLD_DATA__LESS_THAN_10000",
+            "DEMOGRAPHIC__HOUSEHOLD_DATA__10000_TO_49999",
+            "DEMOGRAPHIC__HOUSEHOLD_DATA__50000_TO_149999",
+            "DEMOGRAPHIC__HOUSEHOLD_DATA__150000_TO_249999",
+            "DEMOGRAPHIC__HOUSEHOLD_DATA__250000_AND_ABOVE",
+            "DEMOGRAPHIC__HOUSEHOLD_DATA__LESS_THAN_50000",
+            "DEMOGRAPHIC__HOUSEHOLD_DATA__1_ADULT",
+            "DEMOGRAPHIC__HOUSEHOLD_DATA__2_ADULTS",
+            "DEMOGRAPHIC__HOUSEHOLD_DATA__3_AND_ABOVE_ADULTS",
+            "DEMOGRAPHIC__HOUSEHOLD_DATA__0_CHILD",
+            "DEMOGRAPHIC__HOUSEHOLD_DATA__1_CHILD",
+            "DEMOGRAPHIC__HOUSEHOLD_DATA__2_CHILDREN",
+            "DEMOGRAPHIC__HOUSEHOLD_DATA__3_AND_ABOVE_CHILDREN",
+            "DEMOGRAPHIC__EDUCATION_AND_OCCUPATION__RETIRED",
+            "DEMOGRAPHIC__EDUCATION_AND_OCCUPATION__STUDENT",
+            "DEMOGRAPHIC__EDUCATION_AND_OCCUPATION__PART_TIME",
+            "DEMOGRAPHIC__EDUCATION_AND_OCCUPATION__FULL_TIME",
+            "DEMOGRAPHIC__EDUCATION_AND_OCCUPATION__SELF_EMPLOYED",
+            "DEMOGRAPHIC__EDUCATION_AND_OCCUPATION__UNEMPLOYED_JOB_SEEKER",
+            "PURCHASE_INTENT__BEAUTY",
+            "PURCHASE_INTENT__CLOTHING",
+            "PURCHASE_INTENT__CREDIT_CARDS",
+            "PURCHASE_INTENT__ELECTRONICS",
+            "PURCHASE_INTENT__HOME_AND_GARDEN_PRODUCTS",
+            "PURCHASE_INTENT__HOUSEHOLD_APPLIANCES",
+            "PURCHASE_INTENT__INSURANCE",
+            "PURCHASE_INTENT__NEW_OR_PRE_OWNED_VEHICLES",
+            "PURCHASE_INTENT__NONE_OF_THE_ABOVE",
+            "DIGITAL_SUBSCRIPTION_BENEFITS__ACCESS_TO_EXCLUSIVE_CONTENT",
+            "DIGITAL_SUBSCRIPTION_BENEFITS__ANYTIME_CANCELLATION",
+            "DIGITAL_SUBSCRIPTION_BENEFITS__DISCOUNTED_SUBSCRIPTION_PLANS",
+            "DIGITAL_SUBSCRIPTION_BENEFITS__EARLY_ACCESS",
+            "DIGITAL_SUBSCRIPTION_BENEFITS__SHARED_ACCESS"
+          ],
+          "type": "string",
           "enumDescriptions": [
             "Unspecified answer category.",
             "Interest | Academic Interests.",
@@ -838,603 +1142,287 @@
             "Digital Subscription Benefits | Shared Access."
           ],
           "readOnly": true,
+          "description": "Output only. Category of the answer based on the IAB Audience Taxonomy."
+        },
+        "id": {
+          "type": "integer",
+          "format": "int32",
+          "description": "Output only. Unique identifier of the answer choice within the question.",
+          "readOnly": true
+        },
+        "categoryLabel": {
+          "readOnly": true,
           "type": "string",
-          "enum": [
-            "ANSWER_CATEGORY_UNSPECIFIED",
-            "INTEREST__ACADEMIC_INTERESTS",
-            "INTEREST__AUTOMOTIVE",
-            "INTEREST__BOOKS_AND_LITERATURE",
-            "INTEREST__BUSINESS_AND_FINANCE",
-            "INTEREST__CAREERS",
-            "INTEREST__FAMILY_AND_RELATIONSHIPS",
-            "INTEREST__FINE_ART",
-            "INTEREST__FOOD_AND_DRINK",
-            "INTEREST__HEALTH_AND_MEDICAL_SERVICES",
-            "INTEREST__HEALTHY_LIVING",
-            "INTEREST__HOBBIES_AND_INTERESTS",
-            "INTEREST__HOME_AND_GARDEN",
-            "INTEREST__MEDICAL_HEALTH",
-            "INTEREST__MOVIES",
-            "INTEREST__MUSIC_AND_AUDIO",
-            "INTEREST__NEWS_AND_POLITICS",
-            "INTEREST__PERSONAL_FINANCE",
-            "INTEREST__PETS",
-            "INTEREST__PHARMACEUTICALS_CONDITIONS_AND_SYMPTOMS",
-            "INTEREST__POP_CULTURE",
-            "INTEREST__REAL_ESTATE",
-            "INTEREST__SHOPPING",
-            "INTEREST__SPORTS",
-            "INTEREST__STYLE_AND_FASHION",
-            "INTEREST__TECHNOLOGY_AND_COMPUTING",
-            "INTEREST__TELEVISION",
-            "INTEREST__TRAVEL",
-            "INTEREST__VIDEO_GAMING",
-            "INTEREST__ACADEMIC_INTERESTS__ARTS_AND_HUMANITIES",
-            "INTEREST__ACADEMIC_INTERESTS__LANGUAGE_LEARNING",
-            "INTEREST__ACADEMIC_INTERESTS__LIFE_SCIENCES",
-            "INTEREST__ACADEMIC_INTERESTS__PHYSICAL_SCIENCE_AND_ENGINEERING",
-            "INTEREST__ACADEMIC_INTERESTS__SOCIAL_SCIENCES",
-            "INTEREST__AUTOMOTIVE__AUTO_BUYING_AND_SELLING",
-            "INTEREST__AUTOMOTIVE__AUTO_SHOWS",
-            "INTEREST__AUTOMOTIVE__AUTO_TECHNOLOGY",
-            "INTEREST__AUTOMOTIVE__BUDGET_CARS",
-            "INTEREST__AUTOMOTIVE__CAR_CULTURE",
-            "INTEREST__AUTOMOTIVE__CLASSIC_CARS",
-            "INTEREST__AUTOMOTIVE__CONCEPT_CARS",
-            "INTEREST__AUTOMOTIVE__DASH_CAM_VIDEOS",
-            "INTEREST__AUTOMOTIVE__DRIVERLESS_CARS",
-            "INTEREST__AUTOMOTIVE__GREEN_VEHICLES",
-            "INTEREST__AUTOMOTIVE__LUXURY_CARS",
-            "INTEREST__AUTOMOTIVE__MOTORCYCLES",
-            "INTEREST__AUTOMOTIVE__PERFORMANCE_CARS",
-            "INTEREST__AUTOMOTIVE__SCOOTERS",
-            "INTEREST__BOOKS_AND_LITERATURE__ART_AND_PHOTOGRAPHY_BOOKS",
-            "INTEREST__BOOKS_AND_LITERATURE__BIOGRAPHIES",
-            "INTEREST__BOOKS_AND_LITERATURE__CHILDRENS_LITERATURE",
-            "INTEREST__BOOKS_AND_LITERATURE__COMICS_AND_GRAPHIC_NOVELS",
-            "INTEREST__BOOKS_AND_LITERATURE__COOKBOOKS",
-            "INTEREST__BOOKS_AND_LITERATURE__FICTION",
-            "INTEREST__BOOKS_AND_LITERATURE__POETRY",
-            "INTEREST__BOOKS_AND_LITERATURE__TRAVEL_BOOKS",
-            "INTEREST__BOOKS_AND_LITERATURE__YOUNG_ADULT_LITERATURE",
-            "INTEREST__BUSINESS_AND_FINANCE__BUSINESS",
-            "INTEREST__BUSINESS_AND_FINANCE__ECONOMY",
-            "INTEREST__BUSINESS_AND_FINANCE__INDUSTRIES",
-            "INTEREST__CAREERS__APPRENTICESHIPS",
-            "INTEREST__CAREERS__CAREER_ADVICE",
-            "INTEREST__CAREERS__CAREER_PLANNING",
-            "INTEREST__CAREERS__REMOTE_WORKING",
-            "INTEREST__CAREERS__VOCATIONAL_TRAINING",
-            "INTEREST__EDUCATION__ADULT_EDUCATION",
-            "INTEREST__EDUCATION__ONLINE_EDUCATION",
-            "INTEREST__FAMILY_AND_RELATIONSHIPS__PARENTING",
-            "INTEREST__FINE_ART__COSTUME",
-            "INTEREST__FINE_ART__DANCE",
-            "INTEREST__FINE_ART__DESIGN",
-            "INTEREST__FINE_ART__DIGITAL_ARTS",
-            "INTEREST__FINE_ART__FINE_ART_PHOTOGRAPHY",
-            "INTEREST__FINE_ART__MODERN_ART",
-            "INTEREST__FINE_ART__OPERA",
-            "INTEREST__FINE_ART__THEATER",
-            "INTEREST__FOOD_AND_DRINK__ALCOHOLIC_BEVERAGES",
-            "INTEREST__FOOD_AND_DRINK__BARBECUES_AND_GRILLING",
-            "INTEREST__FOOD_AND_DRINK__COOKING",
-            "INTEREST__FOOD_AND_DRINK__DESSERTS_AND_BAKING",
-            "INTEREST__FOOD_AND_DRINK__DINING_OUT",
-            "INTEREST__FOOD_AND_DRINK__FOOD_ALLERGIES",
-            "INTEREST__FOOD_AND_DRINK__FOOD_MOVEMENTS",
-            "INTEREST__FOOD_AND_DRINK__HEALTHY_COOKING_AND_EATING",
-            "INTEREST__FOOD_AND_DRINK__NON_ALCOHOLIC_BEVERAGES",
-            "INTEREST__FOOD_AND_DRINK__VEGAN_DIETS",
-            "INTEREST__FOOD_AND_DRINK__VEGETARIAN_DIETS",
-            "INTEREST__FOOD_AND_DRINK__WORLD_CUISINES",
-            "INTEREST__HEALTH_AND_MEDICAL_SERVICES__HEALTH_AND_PHARMA",
-            "INTEREST__HEALTHY_LIVING__CHILDRENS_HEALTH",
-            "INTEREST__HEALTHY_LIVING__FITNESS_AND_EXERCISE",
-            "INTEREST__HEALTHY_LIVING__MENS_HEALTH",
-            "INTEREST__HEALTHY_LIVING__NUTRITION",
-            "INTEREST__HEALTHY_LIVING__SENIOR_HEALTH",
-            "INTEREST__HEALTHY_LIVING__WEIGHT_LOSS",
-            "INTEREST__HEALTHY_LIVING__WELLNESS",
-            "INTEREST__HEALTHY_LIVING__WOMENS_HEALTH",
-            "INTEREST__HOBBIES_AND_INTERESTS__ANTIQUING_AND_ANTIQUES",
-            "INTEREST__HOBBIES_AND_INTERESTS__ARTS_AND_CRAFTS",
-            "INTEREST__HOBBIES_AND_INTERESTS__BEEKEEPING",
-            "INTEREST__HOBBIES_AND_INTERESTS__BIRDWATCHING",
-            "INTEREST__HOBBIES_AND_INTERESTS__CIGARS",
-            "INTEREST__HOBBIES_AND_INTERESTS__COLLECTING",
-            "INTEREST__HOBBIES_AND_INTERESTS__CONTENT_PRODUCTION",
-            "INTEREST__HOBBIES_AND_INTERESTS__GAMES_AND_PUZZLES",
-            "INTEREST__HOBBIES_AND_INTERESTS__GENEALOGY_AND_ANCESTRY",
-            "INTEREST__HOBBIES_AND_INTERESTS__MAGIC_AND_ILLUSION",
-            "INTEREST__HOBBIES_AND_INTERESTS__MODEL_TOYS",
-            "INTEREST__HOBBIES_AND_INTERESTS__MUSICAL_INSTRUMENTS",
-            "INTEREST__HOBBIES_AND_INTERESTS__PARANORMAL_PHENOMENA",
-            "INTEREST__HOBBIES_AND_INTERESTS__RADIO_CONTROL",
-            "INTEREST__HOBBIES_AND_INTERESTS__SCI_FI_AND_FANTASY",
-            "INTEREST__HOBBIES_AND_INTERESTS__WORKSHOPS_AND_CLASSES",
-            "INTEREST__HOME_AND_GARDEN__GARDENING",
-            "INTEREST__HOME_AND_GARDEN__HOME_ENTERTAINING",
-            "INTEREST__HOME_AND_GARDEN__HOME_IMPROVEMENT",
-            "INTEREST__HOME_AND_GARDEN__INTERIOR_DECORATING",
-            "INTEREST__HOME_AND_GARDEN__LANDSCAPING",
-            "INTEREST__HOME_AND_GARDEN__OUTDOOR_DECORATING",
-            "INTEREST__HOME_AND_GARDEN__REMODELING_AND_CONSTRUCTION",
-            "INTEREST__HOME_AND_GARDEN__SMART_HOME",
-            "INTEREST__MOVIES__ACTION_AND_ADVENTURE_MOVIES",
-            "INTEREST__MOVIES__ANIMATION_MOVIES",
-            "INTEREST__MOVIES__COMEDY_MOVIES",
-            "INTEREST__MOVIES__CRIME_AND_MYSTERY_MOVIES",
-            "INTEREST__MOVIES__DOCUMENTARY_MOVIES",
-            "INTEREST__MOVIES__DRAMA_MOVIES",
-            "INTEREST__MOVIES__FAMILY_AND_CHILDREN_MOVIES",
-            "INTEREST__MOVIES__FANTASY_MOVIES",
-            "INTEREST__MOVIES__HORROR_MOVIES",
-            "INTEREST__MOVIES__INDIE_AND_ARTHOUSE_MOVIES",
-            "INTEREST__MOVIES__ROMANCE_MOVIES",
-            "INTEREST__MOVIES__SCIENCE_FICTION_MOVIES",
-            "INTEREST__MOVIES__WORLD_MOVIES",
-            "INTEREST__MUSIC_AND_AUDIO__ADULT_ALBUM_ALTERNATIVE",
-            "INTEREST__MUSIC_AND_AUDIO__ADULT_CONTEMPORARY_MUSIC",
-            "INTEREST__MUSIC_AND_AUDIO__ALTERNATIVE_MUSIC",
-            "INTEREST__MUSIC_AND_AUDIO__BLUES",
-            "INTEREST__MUSIC_AND_AUDIO__CHILDRENS_MUSIC",
-            "INTEREST__MUSIC_AND_AUDIO__CLASSIC_HITS",
-            "INTEREST__MUSIC_AND_AUDIO__CLASSICAL_MUSIC",
-            "INTEREST__MUSIC_AND_AUDIO__COLLEGE_RADIO",
-            "INTEREST__MUSIC_AND_AUDIO__COMEDY_MUSIC_AND_AUDIO",
-            "INTEREST__MUSIC_AND_AUDIO__CONTEMPORARY_HITS_POP_TOP_40",
-            "INTEREST__MUSIC_AND_AUDIO__COUNTRY_MUSIC",
-            "INTEREST__MUSIC_AND_AUDIO__DANCE_AND_ELECTRONIC_MUSIC",
-            "INTEREST__MUSIC_AND_AUDIO__GOSPEL_MUSIC",
-            "INTEREST__MUSIC_AND_AUDIO__HIP_HOP_MUSIC",
-            "INTEREST__MUSIC_AND_AUDIO__INSPIRATIONAL_NEW_AGE_MUSIC",
-            "INTEREST__MUSIC_AND_AUDIO__JAZZ",
-            "INTEREST__MUSIC_AND_AUDIO__OLDIES_ADULT_STANDARDS",
-            "INTEREST__MUSIC_AND_AUDIO__RNB_SOUL_FUNK",
-            "INTEREST__MUSIC_AND_AUDIO__REGGAE",
-            "INTEREST__MUSIC_AND_AUDIO__RELIGIOUS__MUSIC_AND_AUDIO",
-            "INTEREST__MUSIC_AND_AUDIO__ROCK_MUSIC",
-            "INTEREST__MUSIC_AND_AUDIO__SONGWRITERS_FOLK",
-            "INTEREST__MUSIC_AND_AUDIO__SOUNDTRACKS_TV_AND_SHOWTUNES",
-            "INTEREST__MUSIC_AND_AUDIO__SPORTS_RADIO",
-            "INTEREST__MUSIC_AND_AUDIO__TALK_RADIO",
-            "INTEREST__MUSIC_AND_AUDIO__URBAN_CONTEMPORARY_MUSIC",
-            "INTEREST__MUSIC_AND_AUDIO__VARIETY__MUSIC_AND_AUDIO",
-            "INTEREST__MUSIC_AND_AUDIO__WORLD_INTERNATIONAL_MUSIC",
-            "INTEREST__NEWS_AND_POLITICS__CRIME",
-            "INTEREST__NEWS_AND_POLITICS__DISASTERS",
-            "INTEREST__NEWS_AND_POLITICS__INTERNATIONAL_NEWS",
-            "INTEREST__NEWS_AND_POLITICS__LAW",
-            "INTEREST__NEWS_AND_POLITICS__LOCAL_NEWS",
-            "INTEREST__NEWS_AND_POLITICS__NATIONAL_NEWS",
-            "INTEREST__NEWS_AND_POLITICS__POLITICS",
-            "INTEREST__NEWS_AND_POLITICS__WEATHER",
-            "INTEREST__PERSONAL_FINANCE__FRUGAL_LIVING",
-            "INTEREST__PERSONAL_FINANCE__INSURANCE",
-            "INTEREST__PERSONAL_FINANCE__PERSONAL_DEBT",
-            "INTEREST__PERSONAL_FINANCE__PERSONAL_INVESTING",
-            "INTEREST__PERSONAL_FINANCE__PERSONAL_TAXES",
-            "INTEREST__PERSONAL_FINANCE__RETIREMENT_PLANNING",
-            "INTEREST__PETS__BIRDS",
-            "INTEREST__PETS__CATS",
-            "INTEREST__PETS__DOGS",
-            "INTEREST__PETS__FISH_AND_AQUARIUMS",
-            "INTEREST__PETS__HORSES_AND_EQUINE",
-            "INTEREST__PETS__LARGE_ANIMALS",
-            "INTEREST__PETS__PET_ADOPTIONS",
-            "INTEREST__PETS__REPTILES",
-            "INTEREST__POP_CULTURE__HUMOR_AND_SATIRE",
-            "INTEREST__REAL_ESTATE__APARTMENTS",
-            "INTEREST__REAL_ESTATE__DEVELOPMENTAL_SITES",
-            "INTEREST__REAL_ESTATE__HOTEL_PROPERTIES",
-            "INTEREST__REAL_ESTATE__HOUSES",
-            "INTEREST__REAL_ESTATE__INDUSTRIAL_PROPERTY",
-            "INTEREST__REAL_ESTATE__LAND_AND_FARMS",
-            "INTEREST__REAL_ESTATE__OFFICE_PROPERTY",
-            "INTEREST__REAL_ESTATE__REAL_ESTATE_BUYING_AND_SELLING",
-            "INTEREST__REAL_ESTATE__REAL_ESTATE_RENTING_AND_LEASING",
-            "INTEREST__REAL_ESTATE__RETAIL_PROPERTY",
-            "INTEREST__REAL_ESTATE__VACATION_PROPERTIES",
-            "INTEREST__SPORTS__AMERICAN_FOOTBALL",
-            "INTEREST__SPORTS__AUSTRALIAN_RULES_FOOTBALL",
-            "INTEREST__SPORTS__AUTO_RACING",
-            "INTEREST__SPORTS__BADMINTON",
-            "INTEREST__SPORTS__BASEBALL",
-            "INTEREST__SPORTS__BASKETBALL",
-            "INTEREST__SPORTS__BEACH_VOLLEYBALL",
-            "INTEREST__SPORTS__BODYBUILDING",
-            "INTEREST__SPORTS__BOWLING",
-            "INTEREST__SPORTS__BOXING",
-            "INTEREST__SPORTS__CHEERLEADING",
-            "INTEREST__SPORTS__COLLEGE_SPORTS",
-            "INTEREST__SPORTS__CRICKET",
-            "INTEREST__SPORTS__CYCLING",
-            "INTEREST__SPORTS__DARTS",
-            "INTEREST__SPORTS__DISABLED_SPORTS",
-            "INTEREST__SPORTS__DIVING",
-            "INTEREST__SPORTS__EQUINE_SPORTS",
-            "INTEREST__SPORTS__EXTREME_SPORTS",
-            "INTEREST__SPORTS__FANTASY_SPORTS",
-            "INTEREST__SPORTS__FIELD_HOCKEY",
-            "INTEREST__SPORTS__FIGURE_SKATING",
-            "INTEREST__SPORTS__FISHING_SPORTS",
-            "INTEREST__SPORTS__GOLF",
-            "INTEREST__SPORTS__GYMNASTICS",
-            "INTEREST__SPORTS__HUNTING_AND_SHOOTING",
-            "INTEREST__SPORTS__ICE_HOCKEY",
-            "INTEREST__SPORTS__INLINE_SKATING",
-            "INTEREST__SPORTS__LACROSSE",
-            "INTEREST__SPORTS__MARTIAL_ARTS",
-            "INTEREST__SPORTS__OLYMPIC_SPORTS",
-            "INTEREST__SPORTS__POKER_AND_PROFESSIONAL_GAMBLING",
-            "INTEREST__SPORTS__RODEO",
-            "INTEREST__SPORTS__ROWING",
-            "INTEREST__SPORTS__RUGBY",
-            "INTEREST__SPORTS__SAILING",
-            "INTEREST__SPORTS__SKIING",
-            "INTEREST__SPORTS__SNOOKER_POOL_BILLIARDS",
-            "INTEREST__SPORTS__SOCCER",
-            "INTEREST__SPORTS__SOFTBALL",
-            "INTEREST__SPORTS__SPORTS_EQUIPMENT",
-            "INTEREST__SPORTS__SQUASH",
-            "INTEREST__SPORTS__SWIMMING",
-            "INTEREST__SPORTS__TABLE_TENNIS",
-            "INTEREST__SPORTS__TENNIS",
-            "INTEREST__SPORTS__TRACK_AND_FIELD",
-            "INTEREST__SPORTS__VOLLEYBALL",
-            "INTEREST__SPORTS__WALKING",
-            "INTEREST__SPORTS__WATER_POLO",
-            "INTEREST__SPORTS__WEIGHTLIFTING",
-            "INTEREST__SPORTS__WRESTLING",
-            "INTEREST__STYLE_AND_FASHION__BEAUTY",
-            "INTEREST__STYLE_AND_FASHION__BODY_ART",
-            "INTEREST__STYLE_AND_FASHION__CHILDRENS_CLOTHING",
-            "INTEREST__STYLE_AND_FASHION__DESIGNER_CLOTHING",
-            "INTEREST__STYLE_AND_FASHION__FASHION_TRENDS",
-            "INTEREST__STYLE_AND_FASHION__HIGH_FASHION",
-            "INTEREST__STYLE_AND_FASHION__MENS_FASHION",
-            "INTEREST__STYLE_AND_FASHION__PERSONAL_CARE",
-            "INTEREST__STYLE_AND_FASHION__STREET_STYLE",
-            "INTEREST__STYLE_AND_FASHION__WOMENS_FASHION",
-            "INTEREST__TECHNOLOGY_AND_COMPUTING__ARTIFICIAL_INTELLIGENCE",
-            "INTEREST__TECHNOLOGY_AND_COMPUTING__AUGMENTED_REALITY",
-            "INTEREST__TECHNOLOGY_AND_COMPUTING__COMPUTING",
-            "INTEREST__TECHNOLOGY_AND_COMPUTING__CONSUMER_ELECTRONICS",
-            "INTEREST__TECHNOLOGY_AND_COMPUTING__ROBOTICS",
-            "INTEREST__TECHNOLOGY_AND_COMPUTING__VIRTUAL_REALITY",
-            "INTEREST__TELEVISION__ANIMATION_TV",
-            "INTEREST__TELEVISION__CHILDRENS_TV",
-            "INTEREST__TELEVISION__COMEDY_TV",
-            "INTEREST__TELEVISION__DRAMA_TV",
-            "INTEREST__TELEVISION__FACTUAL_TV",
-            "INTEREST__TELEVISION__HOLIDAY_TV",
-            "INTEREST__TELEVISION__MUSIC_TV",
-            "INTEREST__TELEVISION__REALITY_TV",
-            "INTEREST__TELEVISION__SCIENCE_FICTION_TV",
-            "INTEREST__TELEVISION__SOAP_OPERA_TV",
-            "INTEREST__TELEVISION__SPECIAL_INTEREST_TV",
-            "INTEREST__TELEVISION__SPORTS_TV",
-            "INTEREST__TRAVEL__ADVENTURE_TRAVEL",
-            "INTEREST__TRAVEL__AFRICA_TRAVEL",
-            "INTEREST__TRAVEL__ASIA_TRAVEL",
-            "INTEREST__TRAVEL__AUSTRALIA_AND_OCEANIA_TRAVEL",
-            "INTEREST__TRAVEL__BEACH_TRAVEL",
-            "INTEREST__TRAVEL__CAMPING",
-            "INTEREST__TRAVEL__DAY_TRIPS",
-            "INTEREST__TRAVEL__EUROPE_TRAVEL",
-            "INTEREST__TRAVEL__FAMILY_TRAVEL",
-            "INTEREST__TRAVEL__NORTH_AMERICA_TRAVEL",
-            "INTEREST__TRAVEL__POLAR_TRAVEL",
-            "INTEREST__TRAVEL__ROAD_TRIPS",
-            "INTEREST__TRAVEL__SOUTH_AMERICA_TRAVEL",
-            "INTEREST__VIDEO_GAMING__CONSOLE_GAMES",
-            "INTEREST__VIDEO_GAMING__ESPORTS",
-            "INTEREST__VIDEO_GAMING__MOBILE_GAMES",
-            "INTEREST__VIDEO_GAMING__PC_GAMES",
-            "INTEREST__VIDEO_GAMING__VIDEO_GAME_GENRES",
-            "DEMOGRAPHIC__EDUCATION_AND_OCCUPATION__HIGH_SCHOOL_GRADUATE",
-            "DEMOGRAPHIC__EDUCATION_AND_OCCUPATION__ASSOCIATES_DEGREE",
-            "DEMOGRAPHIC__EDUCATION_AND_OCCUPATION__BACHELORS_DEGREE",
-            "DEMOGRAPHIC__EDUCATION_AND_OCCUPATION__GRADUATE_DEGREE_AND_ABOVE",
-            "DEMOGRAPHIC__EDUCATION_AND_OCCUPATION__EDUCATION_OTHER",
-            "DEMOGRAPHIC__AGE_RANGE__18_TO_24",
-            "DEMOGRAPHIC__AGE_RANGE__25_TO_34",
-            "DEMOGRAPHIC__AGE_RANGE__35_TO_44",
-            "DEMOGRAPHIC__AGE_RANGE__45_TO_54",
-            "DEMOGRAPHIC__AGE_RANGE__55_AND_ABOVE",
-            "DEMOGRAPHIC__HOUSEHOLD_DATA__LESS_THAN_10000",
-            "DEMOGRAPHIC__HOUSEHOLD_DATA__10000_TO_49999",
-            "DEMOGRAPHIC__HOUSEHOLD_DATA__50000_TO_149999",
-            "DEMOGRAPHIC__HOUSEHOLD_DATA__150000_TO_249999",
-            "DEMOGRAPHIC__HOUSEHOLD_DATA__250000_AND_ABOVE",
-            "DEMOGRAPHIC__HOUSEHOLD_DATA__LESS_THAN_50000",
-            "DEMOGRAPHIC__HOUSEHOLD_DATA__1_ADULT",
-            "DEMOGRAPHIC__HOUSEHOLD_DATA__2_ADULTS",
-            "DEMOGRAPHIC__HOUSEHOLD_DATA__3_AND_ABOVE_ADULTS",
-            "DEMOGRAPHIC__HOUSEHOLD_DATA__0_CHILD",
-            "DEMOGRAPHIC__HOUSEHOLD_DATA__1_CHILD",
-            "DEMOGRAPHIC__HOUSEHOLD_DATA__2_CHILDREN",
-            "DEMOGRAPHIC__HOUSEHOLD_DATA__3_AND_ABOVE_CHILDREN",
-            "DEMOGRAPHIC__EDUCATION_AND_OCCUPATION__RETIRED",
-            "DEMOGRAPHIC__EDUCATION_AND_OCCUPATION__STUDENT",
-            "DEMOGRAPHIC__EDUCATION_AND_OCCUPATION__PART_TIME",
-            "DEMOGRAPHIC__EDUCATION_AND_OCCUPATION__FULL_TIME",
-            "DEMOGRAPHIC__EDUCATION_AND_OCCUPATION__SELF_EMPLOYED",
-            "DEMOGRAPHIC__EDUCATION_AND_OCCUPATION__UNEMPLOYED_JOB_SEEKER",
-            "PURCHASE_INTENT__BEAUTY",
-            "PURCHASE_INTENT__CLOTHING",
-            "PURCHASE_INTENT__CREDIT_CARDS",
-            "PURCHASE_INTENT__ELECTRONICS",
-            "PURCHASE_INTENT__HOME_AND_GARDEN_PRODUCTS",
-            "PURCHASE_INTENT__HOUSEHOLD_APPLIANCES",
-            "PURCHASE_INTENT__INSURANCE",
-            "PURCHASE_INTENT__NEW_OR_PRE_OWNED_VEHICLES",
-            "PURCHASE_INTENT__NONE_OF_THE_ABOVE",
-            "DIGITAL_SUBSCRIPTION_BENEFITS__ACCESS_TO_EXCLUSIVE_CONTENT",
-            "DIGITAL_SUBSCRIPTION_BENEFITS__ANYTIME_CANCELLATION",
-            "DIGITAL_SUBSCRIPTION_BENEFITS__DISCOUNTED_SUBSCRIPTION_PLANS",
-            "DIGITAL_SUBSCRIPTION_BENEFITS__EARLY_ACCESS",
-            "DIGITAL_SUBSCRIPTION_BENEFITS__SHARED_ACCESS"
-          ]
+          "description": "Output only. Text label used for aggregating responses by category in analytics."
+        },
+        "displayText": {
+          "description": "Output only. Localized answer choice text displayed to readers.",
+          "type": "string",
+          "readOnly": true
         }
       },
-      "id": "AnswerChoiceTemplate",
-      "description": "A predefined answer choice template for a catalog question."
+      "description": "A predefined answer choice template for a catalog question.",
+      "type": "object"
     },
-    "NewsletterConfig": {
+    "CustomQuestion": {
+      "type": "object",
       "properties": {
-        "customConsentText": {
-          "type": "string",
-          "description": "Optional. Custom consent or disclosure text shown to the user."
+        "answerChoices": {
+          "type": "array",
+          "description": "Required. Ordered list of answer choices for the custom question (2-5 items).",
+          "items": {
+            "$ref": "CustomAnswerChoice"
+          }
         },
-        "title": {
-          "description": "Required. The title of the newsletter signup prompt.",
+        "categoryLabel": {
+          "description": "Optional. Reporting category label sent to Google Analytics (up to 100 characters).",
           "type": "string"
         },
-        "customMessage": {
-          "type": "string",
-          "description": "Optional. A custom message displayed to the user in the signup prompt."
+        "displayText": {
+          "description": "Required. The question prompt displayed to readers (up to 140 characters).",
+          "type": "string"
         },
-        "optInRequired": {
-          "type": "boolean",
-          "description": "Optional. Whether checking the opt-in checkbox is required."
-        },
-        "nameRequired": {
-          "type": "boolean",
-          "description": "Optional. Whether the user is required to provide their name to sign up."
+        "id": {
+          "description": "Output only. Server-assigned unique identifier for the custom question.",
+          "readOnly": true,
+          "type": "string"
         }
       },
-      "description": "Configuration for newsletter signup calls-to-action (CTAs).",
-      "id": "NewsletterConfig",
-      "type": "object"
+      "description": "A custom question defined by the publisher.",
+      "id": "CustomQuestion"
+    },
+    "SlProduct": {
+      "properties": {
+        "gcpProjectNumber": {
+          "type": "string",
+          "description": "Optional. The Google Cloud Project number associated with the publication.",
+          "format": "int64"
+        },
+        "enabled": {
+          "description": "Optional. Whether the Subscription Linking product is enabled.",
+          "type": "boolean"
+        }
+      },
+      "id": "SlProduct",
+      "type": "object",
+      "description": "Subscription Linking (SL) product settings and status."
     },
     "ListPublicationsResponse": {
       "type": "object",
-      "description": "Response message for `ListPublications`.",
       "id": "ListPublicationsResponse",
+      "description": "Response message for `ListPublications`.",
       "properties": {
         "publications": {
           "description": "Output only. The list of publications.",
-          "readOnly": true,
           "items": {
             "$ref": "Publication"
           },
+          "readOnly": true,
           "type": "array"
+        },
+        "nextPageToken": {
+          "description": "Output only. A token to retrieve the next page of results, or empty if there are no more results.",
+          "type": "string",
+          "readOnly": true
+        }
+      }
+    },
+    "Publication": {
+      "properties": {
+        "contentPolicyStatus": {
+          "description": "Output only. The content policy compliance status of the publication.",
+          "$ref": "ContentPolicyStatus",
+          "readOnly": true
+        },
+        "additionalDomains": {
+          "type": "array",
+          "items": {
+            "$ref": "DomainProperty"
+          },
+          "description": "Optional. Additional domain properties verified for the publication."
+        },
+        "publicationId": {
+          "description": "Output only. The unique identifier of the publication.",
+          "readOnly": true,
+          "type": "string"
+        },
+        "regionCode": {
+          "description": "Required. The ISO 3166-1 alpha-2 region code where the publication is registered (e.g., \"US\").",
+          "type": "string"
+        },
+        "rrmProduct": {
+          "$ref": "RrmProduct",
+          "description": "Optional. Reader Revenue Manager product settings and status."
+        },
+        "languageCode": {
+          "description": "Required. The primary language of the publication (BCP-47 code, e.g., \"en-US\").",
+          "type": "string"
+        },
+        "organizationId": {
+          "type": "string",
+          "description": "Output only. The unique identifier of the organization that owns this publication.",
+          "readOnly": true
+        },
+        "onboardingState": {
+          "type": "string",
+          "enumDescriptions": [
+            "Unspecified onboarding state.",
+            "Action is required from the publisher to proceed with onboarding.",
+            "Publication is pending an external verification step. No immediate action is required.",
+            "Onboarding is successfully completed."
+          ],
+          "enum": [
+            "ONBOARDING_STATE_UNSPECIFIED",
+            "ACTION_REQUIRED",
+            "PENDING_VERIFICATION",
+            "COMPLETE"
+          ],
+          "description": "Output only. The current onboarding state.",
+          "readOnly": true
+        },
+        "primaryDomain": {
+          "description": "Required. The primary domain property associated with the publication.",
+          "$ref": "DomainProperty"
+        },
+        "publicationTosUrl": {
+          "description": "Optional. The URL to the publisher's own Terms of Service.",
+          "type": "string"
+        },
+        "name": {
+          "description": "Identifier. The resource name of the publication. Format: organizations/{organization}/publications/{publication}",
+          "type": "string"
+        },
+        "publicationType": {
+          "enum": [
+            "PUBLICATION_TYPE_UNSPECIFIED",
+            "FOR_PROFIT",
+            "NON_PROFIT"
+          ],
+          "description": "Optional. The publication entity type (for-profit vs non-profit). Defaults to FOR_PROFIT if omitted.",
+          "enumDescriptions": [
+            "Unspecified publication type.",
+            "For-profit entity.",
+            "Non-profit entity."
+          ],
+          "type": "string"
+        },
+        "paymentOption": {
+          "enum": [
+            "PAYMENT_OPTION_UNSPECIFIED",
+            "NONE",
+            "SUBSCRIPTIONS",
+            "CONTRIBUTIONS"
+          ],
+          "description": "Output only. The configured payment option.",
+          "enumDescriptions": [
+            "Unspecified payment option.",
+            "No payment option configured.",
+            "Publication supports paid subscriptions.",
+            "Publication supports voluntary contributions."
+          ],
+          "readOnly": true,
+          "type": "string"
+        },
+        "publicationPrivacyPolicyUrl": {
+          "type": "string",
+          "description": "Optional. The URL to the publisher's Privacy Policy."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Required. The user-visible display name of the publication."
+        },
+        "products": {
+          "description": "Output only. The list of active products/features enabled for this publication.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array",
+          "readOnly": true
+        },
+        "slProduct": {
+          "description": "Optional. Subscription Linking product configurations.",
+          "$ref": "SlProduct"
+        }
+      },
+      "type": "object",
+      "id": "Publication",
+      "description": "Represents a publisher's publication in Reader Revenue Manager."
+    },
+    "ListCtasResponse": {
+      "id": "ListCtasResponse",
+      "description": "Response message for `ListCtas`.",
+      "properties": {
+        "ctas": {
+          "description": "Output only. The list of CTAs.",
+          "items": {
+            "$ref": "Cta"
+          },
+          "type": "array",
+          "readOnly": true
         },
         "nextPageToken": {
           "readOnly": true,
           "type": "string",
           "description": "Output only. A token to retrieve the next page of results, or empty if there are no more results."
         }
-      }
+      },
+      "type": "object"
+    },
+    "GeneratePlatformSiteTokensRequest": {
+      "description": "Request message for `GeneratePlatformSiteTokens`.",
+      "type": "object",
+      "properties": {},
+      "id": "GeneratePlatformSiteTokensRequest"
+    },
+    "PresetQuestion": {
+      "properties": {
+        "questionId": {
+          "type": "integer",
+          "format": "int32",
+          "description": "Required. ID of the question template from `SurveyQuestionCatalog`."
+        },
+        "answerIds": {
+          "type": "array",
+          "items": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "description": "Optional. Selected answer choice IDs from the question template. Required (2-5 unique IDs) when the catalog question is `CONFIGURABLE_CHOICES`, and must be omitted for `FIXED_CHOICES`."
+        }
+      },
+      "id": "PresetQuestion",
+      "description": "A preset question referencing a template in the survey question catalog.",
+      "type": "object"
     },
     "TosAcceptance": {
-      "description": "Details about the acceptance of the Terms of Service (TOS).",
       "id": "TosAcceptance",
+      "type": "object",
+      "description": "Details about the acceptance of the Terms of Service (TOS).",
       "properties": {
-        "emailOptIn": {
-          "description": "Optional. Whether the user opted in to receive product updates and email communications.",
-          "type": "boolean"
-        },
         "userAccepted": {
           "type": "boolean",
           "description": "Required. Whether the user has accepted the Terms of Service."
-        }
-      },
-      "type": "object"
-    },
-    "SlProduct": {
-      "description": "Subscription Linking (SL) product settings and status.",
-      "id": "SlProduct",
-      "type": "object",
-      "properties": {
-        "enabled": {
-          "type": "boolean",
-          "description": "Optional. Whether the Subscription Linking product is enabled."
         },
-        "gcpProjectNumber": {
-          "type": "string",
-          "format": "int64",
-          "description": "Optional. The Google Cloud Project number associated with the publication."
-        }
-      }
-    },
-    "SiteToken": {
-      "type": "object",
-      "description": "Represents a domain-scoped secure token mapping.",
-      "properties": {
-        "token": {
-          "type": "string",
-          "description": "The domain-scoped secure token value (ESUT)."
-        },
-        "domain": {
-          "type": "string",
-          "description": "The domain scope this token is valid for."
-        }
-      },
-      "id": "SiteToken"
-    },
-    "GeneratePlatformSiteTokensResponse": {
-      "description": "Response message for `GeneratePlatformSiteTokens`.",
-      "type": "object",
-      "id": "GeneratePlatformSiteTokensResponse",
-      "properties": {
-        "siteTokens": {
-          "type": "array",
-          "description": "List of domain-scoped secure token mappings.",
-          "items": {
-            "$ref": "SiteToken"
-          }
-        }
-      }
-    },
-    "SurveyQuestion": {
-      "properties": {
-        "customQuestion": {
-          "description": "Optional. A custom question defined by the publisher.",
-          "$ref": "CustomQuestion"
-        },
-        "presetQuestion": {
-          "$ref": "PresetQuestion",
-          "description": "Optional. A question selected from the preset question catalog."
-        }
-      },
-      "id": "SurveyQuestion",
-      "type": "object",
-      "description": "A single question within a survey, which can be either a preset question from the catalog or a custom publisher-defined question."
-    },
-    "CustomAnswerChoice": {
-      "description": "An answer choice for a custom survey question.",
-      "type": "object",
-      "id": "CustomAnswerChoice",
-      "properties": {
-        "displayText": {
-          "type": "string",
-          "description": "Required. The display text of the answer choice shown to readers."
-        }
-      }
-    },
-    "SurveyConfig": {
-      "properties": {
-        "questions": {
-          "type": "array",
-          "description": "Optional. Ordered list of questions presented in the survey (1-3 items when `ACTIVE`; 0-3 when `DRAFT`).",
-          "items": {
-            "$ref": "SurveyQuestion"
-          }
-        },
-        "customMessage": {
-          "description": "Optional. Header prompt shown to readers. If omitted, the server populates the default prompt localized to the parent publication's configured primary language.",
-          "type": "string"
-        },
-        "reportUrl": {
-          "readOnly": true,
-          "description": "Output only. Link to the Looker Studio dashboard.",
-          "type": "string"
-        }
-      },
-      "id": "SurveyConfig",
-      "description": "Configuration for survey calls-to-action (CTAs).",
-      "type": "object"
-    },
-    "DomainProperty": {
-      "description": "Represents a domain property associated with a publication, typically used to verify ownership and scope access.",
-      "id": "DomainProperty",
-      "type": "object",
-      "properties": {
-        "url": {
-          "type": "string",
-          "description": "Required. The URL of the domain property (e.g., \"https://example.com\")."
-        },
-        "ownershipVerified": {
-          "readOnly": true,
-          "description": "Output only. Whether the domain ownership has been verified (e.g., via Google Search Console).",
+        "emailOptIn": {
+          "description": "Optional. Whether the user opted in to receive product updates and email communications.",
           "type": "boolean"
         }
       }
     },
-    "SurveyQuestionCatalog": {
-      "properties": {
-        "questions": {
-          "description": "Output only. The list of available predefined question templates.",
-          "readOnly": true,
-          "type": "array",
-          "items": {
-            "$ref": "QuestionTemplate"
-          }
-        },
-        "name": {
-          "type": "string",
-          "description": "Identifier. The resource name of the survey question catalog. Format: `organizations/{organization}/publications/{publication}/surveyQuestionCatalog`."
-        }
-      },
-      "type": "object",
-      "id": "SurveyQuestionCatalog",
-      "description": "Represents the catalog of predefined survey questions and localized answer choices available for a publication."
-    },
-    "ListCtasResponse": {
-      "type": "object",
-      "description": "Response message for `ListCtas`.",
-      "properties": {
-        "ctas": {
-          "type": "array",
-          "readOnly": true,
-          "description": "Output only. The list of CTAs.",
-          "items": {
-            "$ref": "Cta"
-          }
-        },
-        "nextPageToken": {
-          "description": "Output only. A token to retrieve the next page of results, or empty if there are no more results.",
-          "readOnly": true,
-          "type": "string"
-        }
-      },
-      "id": "ListCtasResponse"
-    },
     "QuestionTemplate": {
+      "id": "QuestionTemplate",
+      "type": "object",
       "properties": {
-        "id": {
-          "type": "integer",
-          "description": "Output only. Unique identifier of the question template.",
-          "readOnly": true,
-          "format": "int32"
-        },
-        "categoryLabel": {
-          "description": "Output only. Text label used for aggregating responses by category in analytics.",
-          "type": "string",
-          "readOnly": true
-        },
         "answerChoices": {
           "type": "array",
-          "description": "Output only. Possible answer choices for this question.",
+          "readOnly": true,
           "items": {
             "$ref": "AnswerChoiceTemplate"
           },
-          "readOnly": true
-        },
-        "configurationType": {
-          "type": "string",
-          "description": "Output only. The type of answer choice configuration for this question.",
-          "enum": [
-            "QUESTION_CONFIGURATION_TYPE_UNSPECIFIED",
-            "FIXED_CHOICES",
-            "CONFIGURABLE_CHOICES"
-          ],
-          "enumDescriptions": [
-            "Unspecified question configuration type.",
-            "Fixed set of answer choices for this question. Publishers are not able to select their own.",
-            "Publishers are able to select answer choices from `AnswerChoiceTemplate` for the question."
-          ],
-          "readOnly": true
-        },
-        "displayText": {
-          "readOnly": true,
-          "description": "Output only. Localized question text displayed to readers.",
-          "type": "string"
+          "description": "Output only. Possible answer choices for this question."
         },
         "category": {
+          "type": "string",
           "enumDescriptions": [
             "Unspecified question category.",
             "Interest.",
@@ -1448,8 +1436,6 @@
             "Digital Subscription Benefits."
           ],
           "description": "Output only. Category of the question based on the IAB Audience Taxonomy.",
-          "readOnly": true,
-          "type": "string",
           "enum": [
             "QUESTION_CATEGORY_UNSPECIFIED",
             "INTEREST",
@@ -1461,354 +1447,279 @@
             "DEMOGRAPHIC__HOUSEHOLD_DATA__NUMBER_OF_CHILDREN",
             "DEMOGRAPHIC__EDUCATION_AND_OCCUPATION__EMPLOYMENT_STATUS",
             "DIGITAL_SUBSCRIPTION_BENEFITS"
-          ]
-        }
-      },
-      "type": "object",
-      "description": "A predefined question template in the survey question catalog.",
-      "id": "QuestionTemplate"
-    },
-    "Publication": {
-      "properties": {
-        "paymentOption": {
-          "readOnly": true,
-          "description": "Output only. The configured payment option.",
-          "enumDescriptions": [
-            "Unspecified payment option.",
-            "No payment option configured.",
-            "Publication supports paid subscriptions.",
-            "Publication supports voluntary contributions."
           ],
+          "readOnly": true
+        },
+        "displayText": {
+          "readOnly": true,
+          "description": "Output only. Localized question text displayed to readers.",
+          "type": "string"
+        },
+        "configurationType": {
           "type": "string",
           "enum": [
-            "PAYMENT_OPTION_UNSPECIFIED",
-            "NONE",
-            "SUBSCRIPTIONS",
-            "CONTRIBUTIONS"
+            "QUESTION_CONFIGURATION_TYPE_UNSPECIFIED",
+            "FIXED_CHOICES",
+            "CONFIGURABLE_CHOICES"
+          ],
+          "enumDescriptions": [
+            "Unspecified question configuration type.",
+            "Fixed set of answer choices for this question. Publishers are not able to select their own.",
+            "Publishers are able to select answer choices from `AnswerChoiceTemplate` for the question."
+          ],
+          "readOnly": true,
+          "description": "Output only. The type of answer choice configuration for this question."
+        },
+        "id": {
+          "type": "integer",
+          "description": "Output only. Unique identifier of the question template.",
+          "readOnly": true,
+          "format": "int32"
+        },
+        "categoryLabel": {
+          "description": "Output only. Text label used for aggregating responses by category in analytics.",
+          "readOnly": true,
+          "type": "string"
+        }
+      },
+      "description": "A predefined question template in the survey question catalog."
+    },
+    "Cta": {
+      "properties": {
+        "state": {
+          "description": "Optional. The current state of this CTA.",
+          "type": "string",
+          "enum": [
+            "STATE_UNSPECIFIED",
+            "DRAFT",
+            "ACTIVE"
+          ],
+          "enumDescriptions": [
+            "Unspecified CTA state.",
+            "The CTA is a draft and not yet visible to users.",
+            "The CTA is active and visible to users."
           ]
+        },
+        "displayName": {
+          "description": "Optional. The user-visible display name of the CTA (up to 40 characters). Defaults to a server-specified name based on the CTA type when omitted on creation.",
+          "type": "string"
+        },
+        "newsletterConfig": {
+          "$ref": "NewsletterConfig",
+          "description": "Optional. Configuration specific to newsletter signup CTAs. Only populated if type is `NEWSLETTER_SIGNUP`."
+        },
+        "surveyConfig": {
+          "$ref": "SurveyConfig",
+          "description": "Optional. Configuration specific to survey CTAs. Only populated if type is `SURVEY`."
         },
         "name": {
           "type": "string",
-          "description": "Identifier. The resource name of the publication. Format: organizations/{organization}/publications/{publication}"
+          "description": "Identifier. The resource name of the Cta. Format: organizations/{organization}/publications/{publication}/ctas/{cta}"
         },
-        "primaryDomain": {
-          "description": "Required. The primary domain property associated with the publication.",
-          "$ref": "DomainProperty"
-        },
-        "additionalDomains": {
-          "items": {
-            "$ref": "DomainProperty"
-          },
-          "type": "array",
-          "description": "Optional. Additional domain properties verified for the publication."
-        },
-        "displayName": {
-          "type": "string",
-          "description": "Required. The user-visible display name of the publication."
-        },
-        "publicationPrivacyPolicyUrl": {
-          "description": "Optional. The URL to the publisher's Privacy Policy.",
-          "type": "string"
-        },
-        "rrmProduct": {
-          "$ref": "RrmProduct",
-          "description": "Optional. Reader Revenue Manager product settings and status."
-        },
-        "slProduct": {
-          "$ref": "SlProduct",
-          "description": "Optional. Subscription Linking product configurations."
-        },
-        "products": {
-          "items": {
-            "type": "string"
-          },
-          "type": "array",
-          "readOnly": true,
-          "description": "Output only. The list of active products/features enabled for this publication."
-        },
-        "onboardingState": {
-          "type": "string",
+        "type": {
           "enum": [
-            "ONBOARDING_STATE_UNSPECIFIED",
-            "ACTION_REQUIRED",
-            "PENDING_VERIFICATION",
-            "COMPLETE"
+            "TYPE_UNSPECIFIED",
+            "NEWSLETTER_SIGNUP",
+            "SURVEY"
           ],
-          "readOnly": true,
+          "description": "Required. The type of this CTA.",
           "enumDescriptions": [
-            "Unspecified onboarding state.",
-            "Action is required from the publisher to proceed with onboarding.",
-            "Publication is pending an external verification step. No immediate action is required.",
-            "Onboarding is successfully completed."
+            "Unspecified CTA type.",
+            "CTA for newsletter subscription signup.",
+            "CTA for reader surveys."
           ],
-          "description": "Output only. The current onboarding state."
-        },
-        "languageCode": {
-          "description": "Required. The primary language of the publication (BCP-47 code, e.g., \"en-US\").",
-          "type": "string"
-        },
-        "publicationType": {
-          "enum": [
-            "PUBLICATION_TYPE_UNSPECIFIED",
-            "FOR_PROFIT",
-            "NON_PROFIT"
-          ],
-          "type": "string",
-          "enumDescriptions": [
-            "Unspecified publication type.",
-            "For-profit entity.",
-            "Non-profit entity."
-          ],
-          "description": "Optional. The publication entity type (for-profit vs non-profit). Defaults to FOR_PROFIT if omitted."
-        },
-        "regionCode": {
-          "description": "Required. The ISO 3166-1 alpha-2 region code where the publication is registered (e.g., \"US\").",
-          "type": "string"
-        },
-        "publicationId": {
-          "description": "Output only. The unique identifier of the publication.",
-          "readOnly": true,
-          "type": "string"
-        },
-        "contentPolicyStatus": {
-          "readOnly": true,
-          "description": "Output only. The content policy compliance status of the publication.",
-          "$ref": "ContentPolicyStatus"
-        },
-        "organizationId": {
-          "description": "Output only. The unique identifier of the organization that owns this publication.",
-          "readOnly": true,
-          "type": "string"
-        },
-        "publicationTosUrl": {
-          "description": "Optional. The URL to the publisher's own Terms of Service.",
           "type": "string"
         }
       },
-      "id": "Publication",
-      "type": "object",
-      "description": "Represents a publisher's publication in Reader Revenue Manager."
+      "id": "Cta",
+      "description": "Represents a Call-To-Action (CTA) configuration for a publication.",
+      "type": "object"
     },
-    "GeneratePlatformSiteTokensRequest": {
-      "description": "Request message for `GeneratePlatformSiteTokens`.",
-      "id": "GeneratePlatformSiteTokensRequest",
+    "DomainProperty": {
       "type": "object",
-      "properties": {}
+      "description": "Represents a domain property associated with a publication, typically used to verify ownership and scope access.",
+      "properties": {
+        "ownershipVerified": {
+          "type": "boolean",
+          "description": "Output only. Whether the domain ownership has been verified (e.g., via Google Search Console).",
+          "readOnly": true
+        },
+        "url": {
+          "type": "string",
+          "description": "Required. The URL of the domain property (e.g., \"https://example.com\")."
+        }
+      },
+      "id": "DomainProperty"
+    },
+    "CustomAnswerChoice": {
+      "properties": {
+        "displayText": {
+          "type": "string",
+          "description": "Required. The display text of the answer choice shown to readers."
+        }
+      },
+      "description": "An answer choice for a custom survey question.",
+      "id": "CustomAnswerChoice",
+      "type": "object"
+    },
+    "GeneratePlatformSiteTokensResponse": {
+      "id": "GeneratePlatformSiteTokensResponse",
+      "type": "object",
+      "description": "Response message for `GeneratePlatformSiteTokens`.",
+      "properties": {
+        "siteTokens": {
+          "items": {
+            "$ref": "SiteToken"
+          },
+          "type": "array",
+          "description": "List of domain-scoped secure token mappings."
+        }
+      }
+    },
+    "CheckFreeAccessResponse": {
+      "id": "CheckFreeAccessResponse",
+      "properties": {
+        "isAllowed": {
+          "readOnly": true,
+          "type": "boolean",
+          "description": "Output only. True if free access should be allowed, false otherwise."
+        }
+      },
+      "description": "Response message for CheckFreeAccess",
+      "type": "object"
     },
     "RrmProduct": {
+      "type": "object",
+      "id": "RrmProduct",
       "properties": {
+        "productTosUrl": {
+          "readOnly": true,
+          "description": "Output only. The URL to the product-specific Terms of Service.",
+          "type": "string"
+        },
         "tosAcceptance": {
-          "$ref": "TosAcceptance",
-          "description": "Optional. The details of the TOS acceptance."
+          "description": "Optional. The details of the TOS acceptance.",
+          "$ref": "TosAcceptance"
         },
         "enabled": {
           "description": "Optional. Whether the RRM product is enabled for the publication.",
           "type": "boolean"
-        },
-        "productTosUrl": {
-          "description": "Output only. The URL to the product-specific Terms of Service.",
-          "readOnly": true,
-          "type": "string"
         }
       },
-      "type": "object",
-      "description": "Configuration and status of the Reader Revenue Manager (RRM) product for a publication.",
-      "id": "RrmProduct"
+      "description": "Configuration and status of the Reader Revenue Manager (RRM) product for a publication."
     },
-    "CheckFreeAccessResponse": {
-      "description": "Response message for CheckFreeAccess",
-      "id": "CheckFreeAccessResponse",
+    "ContentPolicyStatus": {
       "type": "object",
       "properties": {
-        "isAllowed": {
-          "type": "boolean",
+        "state": {
+          "enum": [
+            "STATE_UNSPECIFIED",
+            "OK",
+            "VIOLATION_GRACE_PERIOD",
+            "VIOLATION_ACTIVE",
+            "ORGANIZATION_VIOLATION_GRACE_PERIOD",
+            "ORGANIZATION_VIOLATION_ACTIVE",
+            "ORGANIZATION_VIOLATION_ACTIVE_IMMEDIATE"
+          ],
           "readOnly": true,
-          "description": "Output only. True if free access should be allowed, false otherwise."
-        }
-      }
-    },
-    "PresetQuestion": {
-      "type": "object",
-      "description": "A preset question referencing a template in the survey question catalog.",
-      "properties": {
-        "answerIds": {
-          "type": "array",
-          "items": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "description": "Optional. Selected answer choice IDs from the question template. Required (2-5 unique IDs) when the catalog question is `CONFIGURABLE_CHOICES`, and must be omitted for `FIXED_CHOICES`."
+          "type": "string",
+          "description": "Output only. The current policy state.",
+          "enumDescriptions": [
+            "State is unspecified.",
+            "Content policy is in a good state; no violations.",
+            "The publication has a content policy violation but is within a grace period.",
+            "The publication has an active content policy violation.",
+            "The organization has a content policy violation but is within a grace period.",
+            "The organization has an active content policy violation.",
+            "The organization has an active content policy violation requiring immediate action."
+          ]
         },
-        "questionId": {
-          "type": "integer",
-          "format": "int32",
-          "description": "Required. ID of the question template from `SurveyQuestionCatalog`."
+        "policyInfoUrl": {
+          "readOnly": true,
+          "type": "string",
+          "description": "Output only. URL pointing to more details about the policy violation or status."
         }
       },
-      "id": "PresetQuestion"
+      "description": "The content policy status of the publication, indicating any violations.",
+      "id": "ContentPolicyStatus"
     }
   },
-  "basePath": "",
-  "icons": {
-    "x16": "http://www.google.com/images/icons/product/search-16.gif",
-    "x32": "http://www.google.com/images/icons/product/search-32.gif"
-  },
-  "description": "webcontentpublisher.googleapis.com API, a service for web content publishers.",
-  "parameters": {
-    "callback": {
-      "location": "query",
-      "description": "JSONP",
-      "type": "string"
-    },
-    "uploadType": {
-      "location": "query",
-      "type": "string",
-      "description": "Legacy upload protocol for media (e.g. \"media\", \"multipart\")."
-    },
-    "access_token": {
-      "type": "string",
-      "location": "query",
-      "description": "OAuth access token."
-    },
-    "oauth_token": {
-      "description": "OAuth 2.0 token for the current user.",
-      "type": "string",
-      "location": "query"
-    },
-    "fields": {
-      "description": "Selector specifying which fields to include in a partial response.",
-      "type": "string",
-      "location": "query"
-    },
-    "upload_protocol": {
-      "description": "Upload protocol for media (e.g. \"raw\", \"multipart\").",
-      "location": "query",
-      "type": "string"
-    },
-    "key": {
-      "location": "query",
-      "description": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
-      "type": "string"
-    },
-    "quotaUser": {
-      "type": "string",
-      "description": "Available to use for quota purposes for server-side applications. Can be any arbitrary string assigned to a user, but should not exceed 40 characters.",
-      "location": "query"
-    },
-    "$.xgafv": {
-      "location": "query",
-      "enumDescriptions": [
-        "v1 error format",
-        "v2 error format"
-      ],
-      "description": "V1 error format.",
-      "enum": [
-        "1",
-        "2"
-      ],
-      "type": "string"
-    },
-    "alt": {
-      "description": "Data format for response.",
-      "type": "string",
-      "enumDescriptions": [
-        "Responses with Content-Type of application/json",
-        "Media download with context-dependent Content-Type",
-        "Responses with Content-Type of application/x-protobuf"
-      ],
-      "enum": [
-        "json",
-        "media",
-        "proto"
-      ],
-      "location": "query",
-      "default": "json"
-    },
-    "prettyPrint": {
-      "default": "true",
-      "description": "Returns response with indentations and line breaks.",
-      "location": "query",
-      "type": "boolean"
-    }
-  },
-  "discoveryVersion": "v1",
-  "baseUrl": "https://webcontentpublisher.googleapis.com/",
-  "kind": "discovery#restDescription",
-  "mtlsRootUrl": "https://webcontentpublisher.mtls.googleapis.com/",
-  "rootUrl": "https://webcontentpublisher.googleapis.com/",
+  "fullyEncodeReservedExpansion": true,
+  "servicePath": "",
+  "name": "webcontentpublisher",
   "resources": {
     "publications": {
       "methods": {
         "checkFreeAccess": {
-          "parameters": {
-            "name": {
-              "required": true,
-              "description": "Required. The resource name of the publication. Format: publications/{publication}",
-              "pattern": "^publications/[^/]+$",
-              "location": "path",
-              "type": "string"
-            },
-            "httpReferrer": {
-              "type": "string",
-              "description": "Required. The HTTP referrer.",
-              "location": "query"
-            },
-            "uri": {
-              "type": "string",
-              "description": "Required. The URI of the content.",
-              "location": "query"
-            }
-          },
           "description": "Checks if a user is eligible for free article access.",
-          "httpMethod": "GET",
-          "id": "webcontentpublisher.publications.checkFreeAccess",
+          "flatPath": "v1/publications/{publicationsId}:checkFreeAccess",
           "parameterOrder": [
             "name"
           ],
+          "parameters": {
+            "uri": {
+              "description": "Required. The URI of the content.",
+              "location": "query",
+              "type": "string"
+            },
+            "name": {
+              "location": "path",
+              "type": "string",
+              "required": true,
+              "pattern": "^publications/[^/]+$",
+              "description": "Required. The resource name of the publication. Format: publications/{publication}"
+            },
+            "httpReferrer": {
+              "description": "Required. The HTTP referrer.",
+              "type": "string",
+              "location": "query"
+            }
+          },
           "path": "v1/{+name}:checkFreeAccess",
           "response": {
             "$ref": "CheckFreeAccessResponse"
           },
-          "flatPath": "v1/publications/{publicationsId}:checkFreeAccess"
+          "id": "webcontentpublisher.publications.checkFreeAccess",
+          "httpMethod": "GET"
         },
         "checkProgramAccess": {
+          "parameters": {
+            "productId": {
+              "description": "Required. The specific product ID being accessed.",
+              "location": "query",
+              "type": "string"
+            },
+            "name": {
+              "location": "path",
+              "required": true,
+              "description": "Required. The resource name of the publication. Format: publications/{publication}",
+              "pattern": "^publications/[^/]+$",
+              "type": "string"
+            },
+            "swgUserToken": {
+              "location": "query",
+              "type": "string",
+              "description": "Required. The encrypted site token string received from the Chrome HTTP header."
+            },
+            "canonicalUrl": {
+              "type": "string",
+              "description": "Required. The canonical `https://` URL of the article being accessed, matching the `` element on the rendered page. When calling the REST `GET` endpoint directly without a client library, callers must percent-encode the `canonicalUrl` query parameter; the service URL-decodes it automatically.",
+              "location": "query"
+            }
+          },
           "response": {
             "$ref": "CheckProgramAccessResponse"
           },
           "description": "Checks if a reader has active program access.",
-          "parameters": {
-            "name": {
-              "description": "Required. The resource name of the publication. Format: publications/{publication}",
-              "location": "path",
-              "type": "string",
-              "required": true,
-              "pattern": "^publications/[^/]+$"
-            },
-            "productId": {
-              "description": "Required. The specific product ID being accessed.",
-              "type": "string",
-              "location": "query"
-            },
-            "swgUserToken": {
-              "type": "string",
-              "location": "query",
-              "description": "Required. The encrypted site token string received from the Chrome HTTP header."
-            },
-            "canonicalUrl": {
-              "description": "Required. The canonical `https://` URL of the article being accessed, matching the `` element on the rendered page. When calling the REST `GET` endpoint directly without a client library, callers must percent-encode the `canonicalUrl` query parameter; the service URL-decodes it automatically.",
-              "location": "query",
-              "type": "string"
-            }
-          },
+          "id": "webcontentpublisher.publications.checkProgramAccess",
           "scopes": [
             "https://www.googleapis.com/auth/webcontentpublisher.publications.entitlements.readonly.system"
           ],
+          "path": "v1/{+name}:checkProgramAccess",
           "parameterOrder": [
             "name"
           ],
           "flatPath": "v1/publications/{publicationsId}:checkProgramAccess",
-          "id": "webcontentpublisher.publications.checkProgramAccess",
-          "path": "v1/{+name}:checkProgramAccess",
           "httpMethod": "GET"
         }
       }
@@ -1819,22 +1730,66 @@
           "resources": {
             "ctas": {
               "methods": {
-                "create": {
+                "list": {
+                  "flatPath": "v1/organizations/{organizationsId}/publications/{publicationsId}/ctas",
+                  "parameters": {
+                    "parent": {
+                      "description": "Required. The parent publication resource whose CTAs to list. Format: `organizations/{organization}/publications/{publication}`.",
+                      "required": true,
+                      "location": "path",
+                      "pattern": "^organizations/[^/]+/publications/[^/]+$",
+                      "type": "string"
+                    },
+                    "pageSize": {
+                      "location": "query",
+                      "description": "Optional. The maximum number of CTAs to return. The service may return fewer than this value. If unspecified, at most 50 CTAs will be returned.",
+                      "format": "int32",
+                      "type": "integer"
+                    },
+                    "pageToken": {
+                      "location": "query",
+                      "type": "string",
+                      "description": "Optional. A page token, received from a previous `ListCtas` call, to retrieve the next page."
+                    }
+                  },
                   "path": "v1/{+parent}/ctas",
-                  "request": {
+                  "description": "Lists CTAs.",
+                  "id": "webcontentpublisher.organizations.publications.ctas.list",
+                  "response": {
+                    "$ref": "ListCtasResponse"
+                  },
+                  "parameterOrder": [
+                    "parent"
+                  ],
+                  "scopes": [
+                    "https://www.googleapis.com/auth/webcontentpublisher.publications.manage.system"
+                  ],
+                  "httpMethod": "GET"
+                },
+                "create": {
+                  "description": "Creates a CTA.",
+                  "httpMethod": "POST",
+                  "response": {
                     "$ref": "Cta"
                   },
                   "id": "webcontentpublisher.organizations.publications.ctas.create",
-                  "response": {
+                  "scopes": [
+                    "https://www.googleapis.com/auth/webcontentpublisher.publications.manage.system"
+                  ],
+                  "flatPath": "v1/organizations/{organizationsId}/publications/{publicationsId}/ctas",
+                  "parameterOrder": [
+                    "parent"
+                  ],
+                  "request": {
                     "$ref": "Cta"
                   },
                   "parameters": {
                     "parent": {
-                      "type": "string",
-                      "location": "path",
                       "description": "Required. The parent publication resource where this CTA will be created. Format: `organizations/{organization}/publications/{publication}`.",
+                      "type": "string",
                       "pattern": "^organizations/[^/]+/publications/[^/]+$",
-                      "required": true
+                      "required": true,
+                      "location": "path"
                     },
                     "ctaId": {
                       "location": "query",
@@ -1842,122 +1797,105 @@
                       "description": "Optional. The unique identifier of the CTA to create. If not specified, the server will generate a random CTA ID."
                     }
                   },
-                  "flatPath": "v1/organizations/{organizationsId}/publications/{publicationsId}/ctas",
-                  "description": "Creates a CTA.",
-                  "httpMethod": "POST",
-                  "scopes": [
-                    "https://www.googleapis.com/auth/webcontentpublisher.publications.manage.system"
-                  ],
-                  "parameterOrder": [
-                    "parent"
-                  ]
-                },
-                "list": {
-                  "httpMethod": "GET",
-                  "flatPath": "v1/organizations/{organizationsId}/publications/{publicationsId}/ctas",
-                  "scopes": [
-                    "https://www.googleapis.com/auth/webcontentpublisher.publications.manage.system"
-                  ],
-                  "description": "Lists CTAs.",
-                  "response": {
-                    "$ref": "ListCtasResponse"
-                  },
-                  "id": "webcontentpublisher.organizations.publications.ctas.list",
-                  "parameters": {
-                    "pageSize": {
-                      "description": "Optional. The maximum number of CTAs to return. The service may return fewer than this value. If unspecified, at most 50 CTAs will be returned.",
-                      "location": "query",
-                      "format": "int32",
-                      "type": "integer"
-                    },
-                    "pageToken": {
-                      "type": "string",
-                      "location": "query",
-                      "description": "Optional. A page token, received from a previous `ListCtas` call, to retrieve the next page."
-                    },
-                    "parent": {
-                      "location": "path",
-                      "type": "string",
-                      "pattern": "^organizations/[^/]+/publications/[^/]+$",
-                      "description": "Required. The parent publication resource whose CTAs to list. Format: `organizations/{organization}/publications/{publication}`.",
-                      "required": true
-                    }
-                  },
-                  "parameterOrder": [
-                    "parent"
-                  ],
                   "path": "v1/{+parent}/ctas"
                 },
                 "get": {
                   "scopes": [
                     "https://www.googleapis.com/auth/webcontentpublisher.publications.manage.system"
                   ],
-                  "description": "Gets a CTA.",
                   "httpMethod": "GET",
-                  "flatPath": "v1/organizations/{organizationsId}/publications/{publicationsId}/ctas/{ctasId}",
-                  "id": "webcontentpublisher.organizations.publications.ctas.get",
-                  "response": {
-                    "$ref": "Cta"
-                  },
-                  "parameters": {
-                    "name": {
-                      "required": true,
-                      "description": "Required. The resource name of the CTA to retrieve. Format: `organizations/{organization}/publications/{publication}/ctas/{cta}`.",
-                      "pattern": "^organizations/[^/]+/publications/[^/]+/ctas/[^/]+$",
-                      "type": "string",
-                      "location": "path"
-                    }
-                  },
-                  "path": "v1/{+name}",
-                  "parameterOrder": [
-                    "name"
-                  ]
-                },
-                "patch": {
-                  "request": {
-                    "$ref": "Cta"
-                  },
-                  "httpMethod": "PATCH",
-                  "flatPath": "v1/organizations/{organizationsId}/publications/{publicationsId}/ctas/{ctasId}",
-                  "id": "webcontentpublisher.organizations.publications.ctas.patch",
-                  "description": "Updates a CTA.",
-                  "path": "v1/{+name}",
                   "parameterOrder": [
                     "name"
                   ],
+                  "id": "webcontentpublisher.organizations.publications.ctas.get",
+                  "flatPath": "v1/organizations/{organizationsId}/publications/{publicationsId}/ctas/{ctasId}",
+                  "path": "v1/{+name}",
+                  "response": {
+                    "$ref": "Cta"
+                  },
+                  "description": "Gets a CTA.",
+                  "parameters": {
+                    "name": {
+                      "location": "path",
+                      "required": true,
+                      "type": "string",
+                      "description": "Required. The resource name of the CTA to retrieve. Format: `organizations/{organization}/publications/{publication}/ctas/{cta}`.",
+                      "pattern": "^organizations/[^/]+/publications/[^/]+/ctas/[^/]+$"
+                    }
+                  }
+                },
+                "patch": {
+                  "scopes": [
+                    "https://www.googleapis.com/auth/webcontentpublisher.publications.manage.system"
+                  ],
+                  "httpMethod": "PATCH",
+                  "description": "Updates a CTA.",
+                  "request": {
+                    "$ref": "Cta"
+                  },
+                  "parameterOrder": [
+                    "name"
+                  ],
+                  "response": {
+                    "$ref": "Cta"
+                  },
+                  "path": "v1/{+name}",
                   "parameters": {
                     "updateMask": {
-                      "format": "google-fieldmask",
                       "description": "Optional. The list of fields to update.",
+                      "format": "google-fieldmask",
                       "location": "query",
                       "type": "string"
                     },
                     "name": {
-                      "location": "path",
-                      "description": "Identifier. The resource name of the Cta. Format: organizations/{organization}/publications/{publication}/ctas/{cta}",
-                      "type": "string",
                       "pattern": "^organizations/[^/]+/publications/[^/]+/ctas/[^/]+$",
-                      "required": true
+                      "type": "string",
+                      "description": "Identifier. The resource name of the Cta. Format: organizations/{organization}/publications/{publication}/ctas/{cta}",
+                      "required": true,
+                      "location": "path"
                     }
                   },
-                  "response": {
-                    "$ref": "Cta"
-                  },
-                  "scopes": [
-                    "https://www.googleapis.com/auth/webcontentpublisher.publications.manage.system"
-                  ]
+                  "flatPath": "v1/organizations/{organizationsId}/publications/{publicationsId}/ctas/{ctasId}",
+                  "id": "webcontentpublisher.organizations.publications.ctas.patch"
                 }
               }
             }
           },
           "methods": {
-            "getSurveyQuestionCatalog": {
-              "path": "v1/{+name}",
-              "httpMethod": "GET",
+            "get": {
+              "id": "webcontentpublisher.organizations.publications.get",
+              "response": {
+                "$ref": "Publication"
+              },
+              "description": "Gets a publication.",
+              "parameters": {
+                "name": {
+                  "type": "string",
+                  "location": "path",
+                  "required": true,
+                  "description": "Required. The resource name of the publication to retrieve. Format: `organizations/{organization}/publications/{publication}`.",
+                  "pattern": "^organizations/[^/]+/publications/[^/]+$"
+                }
+              },
               "parameterOrder": [
                 "name"
               ],
+              "path": "v1/{+name}",
+              "httpMethod": "GET",
+              "scopes": [
+                "https://www.googleapis.com/auth/webcontentpublisher.publications.manage.system"
+              ],
+              "flatPath": "v1/organizations/{organizationsId}/publications/{publicationsId}"
+            },
+            "getSurveyQuestionCatalog": {
               "description": "Retrieves the catalog of predefined survey questions and answer choices available for a publication.",
+              "httpMethod": "GET",
+              "flatPath": "v1/organizations/{organizationsId}/publications/{publicationsId}/surveyQuestionCatalog",
+              "id": "webcontentpublisher.organizations.publications.getSurveyQuestionCatalog",
+              "parameterOrder": [
+                "name"
+              ],
+              "path": "v1/{+name}",
               "response": {
                 "$ref": "SurveyQuestionCatalog"
               },
@@ -1967,151 +1905,124 @@
               "parameters": {
                 "name": {
                   "description": "Required. The resource name of the survey question catalog to retrieve. Format: `organizations/{organization}/publications/{publication}/surveyQuestionCatalog`.",
-                  "location": "path",
-                  "type": "string",
                   "pattern": "^organizations/[^/]+/publications/[^/]+/surveyQuestionCatalog$",
-                  "required": true
+                  "required": true,
+                  "location": "path",
+                  "type": "string"
                 },
                 "languageCode": {
                   "description": "Optional. The BCP-47 language code (e.g., \"en-US\", \"es-419\") to override the publication's configured primary language.",
-                  "type": "string",
-                  "location": "query"
-                }
-              },
-              "flatPath": "v1/organizations/{organizationsId}/publications/{publicationsId}/surveyQuestionCatalog",
-              "id": "webcontentpublisher.organizations.publications.getSurveyQuestionCatalog"
-            },
-            "create": {
-              "scopes": [
-                "https://www.googleapis.com/auth/webcontentpublisher.publications.manage.system"
-              ],
-              "flatPath": "v1/organizations/{organizationsId}/publications",
-              "httpMethod": "POST",
-              "request": {
-                "$ref": "Publication"
-              },
-              "path": "v1/{+parent}/publications",
-              "id": "webcontentpublisher.organizations.publications.create",
-              "response": {
-                "$ref": "Publication"
-              },
-              "parameters": {
-                "parent": {
-                  "description": "Required. The parent resource where this publication will be created. Format: `organizations/{organization}`.",
-                  "type": "string",
-                  "pattern": "^organizations/[^/]+$",
-                  "location": "path",
-                  "required": true
-                },
-                "publicationId": {
                   "location": "query",
-                  "type": "string",
-                  "description": "Optional. The unique identifier of the publication to create. If not specified, the server will generate a random publication ID."
-                }
-              },
-              "parameterOrder": [
-                "parent"
-              ],
-              "description": "Creates a publication."
-            },
-            "get": {
-              "parameterOrder": [
-                "name"
-              ],
-              "flatPath": "v1/organizations/{organizationsId}/publications/{publicationsId}",
-              "path": "v1/{+name}",
-              "httpMethod": "GET",
-              "scopes": [
-                "https://www.googleapis.com/auth/webcontentpublisher.publications.manage.system"
-              ],
-              "description": "Gets a publication.",
-              "id": "webcontentpublisher.organizations.publications.get",
-              "response": {
-                "$ref": "Publication"
-              },
-              "parameters": {
-                "name": {
-                  "required": true,
-                  "type": "string",
-                  "pattern": "^organizations/[^/]+/publications/[^/]+$",
-                  "description": "Required. The resource name of the publication to retrieve. Format: `organizations/{organization}/publications/{publication}`.",
-                  "location": "path"
+                  "type": "string"
                 }
               }
             },
-            "patch": {
-              "description": "Updates a publication.",
-              "httpMethod": "PATCH",
-              "scopes": [
-                "https://www.googleapis.com/auth/webcontentpublisher.publications.manage.system"
-              ],
-              "flatPath": "v1/organizations/{organizationsId}/publications/{publicationsId}",
-              "request": {
-                "$ref": "Publication"
+            "list": {
+              "id": "webcontentpublisher.organizations.publications.list",
+              "response": {
+                "$ref": "ListPublicationsResponse"
               },
-              "path": "v1/{+name}",
               "parameters": {
-                "name": {
-                  "description": "Identifier. The resource name of the publication. Format: organizations/{organization}/publications/{publication}",
-                  "type": "string",
+                "pageSize": {
+                  "type": "integer",
+                  "format": "int32",
+                  "description": "Optional. The maximum number of publications to return. The service may return fewer than this value. If unspecified, at most 50 publications will be returned.",
+                  "location": "query"
+                },
+                "parent": {
+                  "pattern": "^organizations/[^/]+$",
+                  "description": "Required. The parent organization whose publications to list, or \"organizations/-\" for all organizations a user has access to. Format: `organizations/{organization}`.",
                   "location": "path",
                   "required": true,
-                  "pattern": "^organizations/[^/]+/publications/[^/]+$"
-                },
-                "updateMask": {
-                  "location": "query",
-                  "format": "google-fieldmask",
-                  "description": "Optional. The list of fields to update.",
                   "type": "string"
-                }
-              },
-              "response": {
-                "$ref": "Publication"
-              },
-              "parameterOrder": [
-                "name"
-              ],
-              "id": "webcontentpublisher.organizations.publications.patch"
-            },
-            "list": {
-              "httpMethod": "GET",
-              "scopes": [
-                "https://www.googleapis.com/auth/webcontentpublisher.publications.manage.system"
-              ],
-              "id": "webcontentpublisher.organizations.publications.list",
-              "flatPath": "v1/organizations/{organizationsId}/publications",
-              "description": "Lists publications.",
-              "path": "v1/{+parent}/publications",
-              "parameterOrder": [
-                "parent"
-              ],
-              "parameters": {
-                "pageToken": {
-                  "description": "Optional. A page token, received from a previous `ListPublications` call, to retrieve the next page.",
-                  "type": "string",
-                  "location": "query"
                 },
                 "filter": {
                   "location": "query",
                   "description": "Optional. A filter expression to filter the publications returned.",
                   "type": "string"
                 },
-                "pageSize": {
+                "pageToken": {
                   "location": "query",
-                  "type": "integer",
-                  "description": "Optional. The maximum number of publications to return. The service may return fewer than this value. If unspecified, at most 50 publications will be returned.",
-                  "format": "int32"
-                },
-                "parent": {
-                  "pattern": "^organizations/[^/]+$",
                   "type": "string",
-                  "required": true,
-                  "description": "Required. The parent organization whose publications to list, or \"organizations/-\" for all organizations a user has access to. Format: `organizations/{organization}`.",
-                  "location": "path"
+                  "description": "Optional. A page token, received from a previous `ListPublications` call, to retrieve the next page."
                 }
               },
+              "path": "v1/{+parent}/publications",
+              "parameterOrder": [
+                "parent"
+              ],
+              "httpMethod": "GET",
+              "flatPath": "v1/organizations/{organizationsId}/publications",
+              "scopes": [
+                "https://www.googleapis.com/auth/webcontentpublisher.publications.manage.system"
+              ],
+              "description": "Lists publications."
+            },
+            "create": {
+              "description": "Creates a publication.",
+              "httpMethod": "POST",
+              "flatPath": "v1/organizations/{organizationsId}/publications",
+              "request": {
+                "$ref": "Publication"
+              },
+              "path": "v1/{+parent}/publications",
+              "scopes": [
+                "https://www.googleapis.com/auth/webcontentpublisher.publications.manage.system"
+              ],
+              "parameterOrder": [
+                "parent"
+              ],
               "response": {
-                "$ref": "ListPublicationsResponse"
+                "$ref": "Publication"
+              },
+              "parameters": {
+                "parent": {
+                  "pattern": "^organizations/[^/]+$",
+                  "description": "Required. The parent resource where this publication will be created. Format: `organizations/{organization}`.",
+                  "required": true,
+                  "type": "string",
+                  "location": "path"
+                },
+                "publicationId": {
+                  "type": "string",
+                  "description": "Optional. The unique identifier of the publication to create. If not specified, the server will generate a random publication ID.",
+                  "location": "query"
+                }
+              },
+              "id": "webcontentpublisher.organizations.publications.create"
+            },
+            "patch": {
+              "id": "webcontentpublisher.organizations.publications.patch",
+              "httpMethod": "PATCH",
+              "flatPath": "v1/organizations/{organizationsId}/publications/{publicationsId}",
+              "response": {
+                "$ref": "Publication"
+              },
+              "request": {
+                "$ref": "Publication"
+              },
+              "parameterOrder": [
+                "name"
+              ],
+              "scopes": [
+                "https://www.googleapis.com/auth/webcontentpublisher.publications.manage.system"
+              ],
+              "description": "Updates a publication.",
+              "path": "v1/{+name}",
+              "parameters": {
+                "name": {
+                  "description": "Identifier. The resource name of the publication. Format: organizations/{organization}/publications/{publication}",
+                  "pattern": "^organizations/[^/]+/publications/[^/]+$",
+                  "required": true,
+                  "location": "path",
+                  "type": "string"
+                },
+                "updateMask": {
+                  "description": "Optional. The list of fields to update.",
+                  "type": "string",
+                  "format": "google-fieldmask",
+                  "location": "query"
+                }
               }
             }
           }
@@ -2121,41 +2032,128 @@
     "users": {
       "methods": {
         "generatePlatformSiteTokens": {
-          "description": "Returns user tokens mapped to their canonical domains for all publications the authenticated user is entitled to.",
-          "httpMethod": "POST",
-          "path": "v1/{+name}:generatePlatformSiteTokens",
-          "flatPath": "v1/users/{usersId}:generatePlatformSiteTokens",
           "id": "webcontentpublisher.users.generatePlatformSiteTokens",
-          "parameters": {
-            "name": {
-              "pattern": "^users/[^/]+$",
-              "location": "path",
-              "type": "string",
-              "description": "Required. The resource name of the user to generate tokens for. Format: users/{user}",
-              "required": true
-            }
-          },
           "request": {
             "$ref": "GeneratePlatformSiteTokensRequest"
           },
           "response": {
             "$ref": "GeneratePlatformSiteTokensResponse"
           },
+          "path": "v1/{+name}:generatePlatformSiteTokens",
           "parameterOrder": [
             "name"
-          ]
+          ],
+          "httpMethod": "POST",
+          "parameters": {
+            "name": {
+              "type": "string",
+              "required": true,
+              "location": "path",
+              "pattern": "^users/[^/]+$",
+              "description": "Required. The resource name of the user to generate tokens for. Format: users/{user}"
+            }
+          },
+          "description": "Returns user tokens mapped to their canonical domains for all publications the authenticated user is entitled to.",
+          "flatPath": "v1/users/{usersId}:generatePlatformSiteTokens"
         }
       }
     }
   },
-  "servicePath": "",
   "batchPath": "batch",
-  "ownerName": "Google",
-  "canonicalName": "Web Content Publisher",
-  "revision": "20261215",
+  "title": "Web Content Publisher API",
+  "parameters": {
+    "key": {
+      "type": "string",
+      "description": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "location": "query"
+    },
+    "prettyPrint": {
+      "description": "Returns response with indentations and line breaks.",
+      "location": "query",
+      "default": "true",
+      "type": "boolean"
+    },
+    "$.xgafv": {
+      "description": "V1 error format.",
+      "enumDescriptions": [
+        "v1 error format",
+        "v2 error format"
+      ],
+      "enum": [
+        "1",
+        "2"
+      ],
+      "type": "string",
+      "location": "query"
+    },
+    "oauth_token": {
+      "description": "OAuth 2.0 token for the current user.",
+      "type": "string",
+      "location": "query"
+    },
+    "alt": {
+      "enumDescriptions": [
+        "Responses with Content-Type of application/json",
+        "Media download with context-dependent Content-Type",
+        "Responses with Content-Type of application/x-protobuf"
+      ],
+      "default": "json",
+      "type": "string",
+      "description": "Data format for response.",
+      "enum": [
+        "json",
+        "media",
+        "proto"
+      ],
+      "location": "query"
+    },
+    "quotaUser": {
+      "location": "query",
+      "type": "string",
+      "description": "Available to use for quota purposes for server-side applications. Can be any arbitrary string assigned to a user, but should not exceed 40 characters."
+    },
+    "uploadType": {
+      "description": "Legacy upload protocol for media (e.g. \"media\", \"multipart\").",
+      "location": "query",
+      "type": "string"
+    },
+    "callback": {
+      "location": "query",
+      "description": "JSONP",
+      "type": "string"
+    },
+    "fields": {
+      "type": "string",
+      "location": "query",
+      "description": "Selector specifying which fields to include in a partial response."
+    },
+    "access_token": {
+      "description": "OAuth access token.",
+      "type": "string",
+      "location": "query"
+    },
+    "upload_protocol": {
+      "description": "Upload protocol for media (e.g. \"raw\", \"multipart\").",
+      "location": "query",
+      "type": "string"
+    }
+  },
+  "id": "webcontentpublisher:v1",
+  "version": "v1",
+  "mtlsRootUrl": "https://webcontentpublisher.mtls.googleapis.com/",
   "documentationLink": "https://developers.google.com/news/subscribe",
   "ownerDomain": "google.com",
-  "fullyEncodeReservedExpansion": true,
+  "version_module": true,
+  "baseUrl": "https://webcontentpublisher.googleapis.com/",
+  "basePath": "",
+  "ownerName": "Google",
+  "icons": {
+    "x32": "http://www.google.com/images/icons/product/search-32.gif",
+    "x16": "http://www.google.com/images/icons/product/search-16.gif"
+  },
+  "description": "webcontentpublisher.googleapis.com API, a service for web content publishers.",
+  "protocol": "rest",
+  "discoveryVersion": "v1",
   "auth": {
     "oauth2": {
       "scopes": {
@@ -2168,6 +2166,8 @@
       }
     }
   },
-  "id": "webcontentpublisher:v1",
-  "version_module": true
+  "rootUrl": "https://webcontentpublisher.googleapis.com/",
+  "revision": "20261215",
+  "kind": "discovery#restDescription",
+  "canonicalName": "Web Content Publisher"
 }
