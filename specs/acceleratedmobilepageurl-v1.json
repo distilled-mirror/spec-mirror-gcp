@@ -1,19 +1,43 @@
 {
-  "revision": "20261216",
+  "ownerDomain": "google.com",
+  "protocol": "rest",
+  "icons": {
+    "x16": "http://www.google.com/images/icons/product/search-16.gif",
+    "x32": "http://www.google.com/images/icons/product/search-32.gif"
+  },
+  "discoveryVersion": "v1",
+  "description": "Retrieves the list of AMP URLs (and equivalent AMP Cache URLs) for a given list of public URL(s). ",
+  "version_module": true,
   "basePath": "",
+  "name": "acceleratedmobilepageurl",
+  "kind": "discovery#restDescription",
   "schemas": {
-    "BatchGetAmpUrlsRequest": {
-      "type": "object",
-      "description": "AMP URL request for a batch of URLs.",
-      "id": "BatchGetAmpUrlsRequest",
+    "BatchGetAmpUrlsResponse": {
       "properties": {
-        "urls": {
+        "urlErrors": {
           "items": {
-            "type": "string"
+            "$ref": "AmpUrlError"
           },
           "type": "array",
-          "description": "List of URLs to look up for the paired AMP URLs. The URLs are case-sensitive. Up to 50 URLs per lookup (see [Usage Limits](/amp/cache/reference/limits))."
+          "description": "The errors for requested URLs that have no AMP URL."
         },
+        "ampUrls": {
+          "type": "array",
+          "items": {
+            "$ref": "AmpUrl"
+          },
+          "description": "For each URL in BatchAmpUrlsRequest, the URL response. The response might not be in the same order as URLs in the batch request. If BatchAmpUrlsRequest contains duplicate URLs, AmpUrl is generated only once."
+        }
+      },
+      "id": "BatchGetAmpUrlsResponse",
+      "type": "object",
+      "description": "Batch AMP URL response."
+    },
+    "BatchGetAmpUrlsRequest": {
+      "id": "BatchGetAmpUrlsRequest",
+      "description": "AMP URL request for a batch of URLs.",
+      "type": "object",
+      "properties": {
         "lookupStrategy": {
           "enumDescriptions": [
             "FETCH_LIVE_DOC strategy involves live document fetch of URLs not found in the index. Any request URL not found in the index is crawled in realtime to validate if there is a corresponding AMP URL. This strategy has higher coverage but with extra latency introduced by realtime crawling. This is the default strategy. Applications using this strategy should set higher HTTP timeouts of the API calls.",
@@ -23,57 +47,33 @@
             "FETCH_LIVE_DOC",
             "IN_INDEX_DOC"
           ],
-          "description": "The lookup_strategy being requested.",
-          "type": "string"
+          "type": "string",
+          "description": "The lookup_strategy being requested."
+        },
+        "urls": {
+          "description": "List of URLs to look up for the paired AMP URLs. The URLs are case-sensitive. Up to 50 URLs per lookup (see [Usage Limits](/amp/cache/reference/limits)).",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
         }
       }
     },
-    "BatchGetAmpUrlsResponse": {
-      "description": "Batch AMP URL response.",
-      "id": "BatchGetAmpUrlsResponse",
+    "AmpUrlError": {
+      "description": "AMP URL Error resource for a requested URL that couldn't be found.",
+      "type": "object",
       "properties": {
-        "ampUrls": {
-          "description": "For each URL in BatchAmpUrlsRequest, the URL response. The response might not be in the same order as URLs in the batch request. If BatchAmpUrlsRequest contains duplicate URLs, AmpUrl is generated only once.",
-          "items": {
-            "$ref": "AmpUrl"
-          },
-          "type": "array"
-        },
-        "urlErrors": {
-          "type": "array",
-          "items": {
-            "$ref": "AmpUrlError"
-          },
-          "description": "The errors for requested URLs that have no AMP URL."
-        }
-      },
-      "type": "object"
-    },
-    "AmpUrl": {
-      "properties": {
-        "ampUrl": {
-          "description": "The AMP URL pointing to the publisher's web server.",
-          "type": "string"
-        },
-        "cdnAmpUrl": {
-          "description": "The [AMP Cache URL](/amp/cache/overview#amp-cache-url-format) pointing to the cached document in the Google AMP Cache.",
-          "type": "string"
+        "errorMessage": {
+          "type": "string",
+          "description": "An optional descriptive error message."
         },
         "originalUrl": {
           "type": "string",
           "description": "The original non-AMP URL."
-        }
-      },
-      "type": "object",
-      "description": "AMP URL response for a requested URL.",
-      "id": "AmpUrl"
-    },
-    "AmpUrlError": {
-      "type": "object",
-      "description": "AMP URL Error resource for a requested URL that couldn't be found.",
-      "id": "AmpUrlError",
-      "properties": {
+        },
         "errorCode": {
+          "description": "The error code of an API call.",
+          "type": "string",
           "enumDeprecated": [
             false,
             false,
@@ -82,7 +82,6 @@
             true,
             false
           ],
-          "type": "string",
           "enumDescriptions": [
             "Not specified error.",
             "Indicates the requested URL is not found in the index, possibly because it's unable to be found, not able to be accessed by Googlebot, or some other error.",
@@ -91,7 +90,6 @@
             "DEPRECATED: Indicates the requested URL is a valid AMP URL. This is a non-error state, should not be relied upon as a sign of success or failure. It will be removed in future versions of the API.",
             "Indicates that an AMP URL has been found that corresponds to the request URL, but it is not valid AMP HTML."
           ],
-          "description": "The error code of an API call.",
           "enum": [
             "ERROR_CODE_UNSPECIFIED",
             "INPUT_URL_NOT_FOUND",
@@ -100,120 +98,71 @@
             "URL_IS_VALID_AMP",
             "URL_IS_INVALID_AMP"
           ]
+        }
+      },
+      "id": "AmpUrlError"
+    },
+    "AmpUrl": {
+      "properties": {
+        "cdnAmpUrl": {
+          "description": "The [AMP Cache URL](/amp/cache/overview#amp-cache-url-format) pointing to the cached document in the Google AMP Cache.",
+          "type": "string"
         },
-        "errorMessage": {
-          "description": "An optional descriptive error message.",
+        "ampUrl": {
+          "description": "The AMP URL pointing to the publisher's web server.",
           "type": "string"
         },
         "originalUrl": {
           "description": "The original non-AMP URL.",
           "type": "string"
         }
-      }
+      },
+      "id": "AmpUrl",
+      "description": "AMP URL response for a requested URL.",
+      "type": "object"
     }
   },
-  "baseUrl": "https://acceleratedmobilepageurl.googleapis.com/",
-  "icons": {
-    "x32": "http://www.google.com/images/icons/product/search-32.gif",
-    "x16": "http://www.google.com/images/icons/product/search-16.gif"
-  },
-  "canonicalName": "Acceleratedmobilepageurl",
-  "kind": "discovery#restDescription",
-  "discoveryVersion": "v1",
-  "version": "v1",
-  "mtlsRootUrl": "https://acceleratedmobilepageurl.mtls.googleapis.com/",
-  "servicePath": "",
-  "id": "acceleratedmobilepageurl:v1",
-  "resources": {
-    "ampUrls": {
-      "methods": {
-        "batchGet": {
-          "httpMethod": "POST",
-          "description": "Returns AMP URL(s) and equivalent [AMP Cache URL(s)](/amp/cache/overview#amp-cache-url-format).",
-          "parameterOrder": [],
-          "response": {
-            "$ref": "BatchGetAmpUrlsResponse"
-          },
-          "parameters": {},
-          "flatPath": "v1/ampUrls:batchGet",
-          "id": "acceleratedmobilepageurl.ampUrls.batchGet",
-          "request": {
-            "$ref": "BatchGetAmpUrlsRequest"
-          },
-          "path": "v1/ampUrls:batchGet"
-        }
-      }
-    }
-  },
-  "description": "Retrieves the list of AMP URLs (and equivalent AMP Cache URLs) for a given list of public URL(s). ",
-  "rootUrl": "https://acceleratedmobilepageurl.googleapis.com/",
-  "title": "Accelerated Mobile Pages (AMP) URL API",
-  "batchPath": "batch",
-  "ownerName": "Google",
-  "version_module": true,
+  "revision": "20261216",
   "documentationLink": "https://developers.google.com/amp/cache/",
+  "title": "Accelerated Mobile Pages (AMP) URL API",
+  "canonicalName": "Acceleratedmobilepageurl",
+  "servicePath": "",
   "parameters": {
-    "key": {
-      "type": "string",
-      "description": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
-      "location": "query"
-    },
-    "upload_protocol": {
-      "location": "query",
-      "type": "string",
-      "description": "Upload protocol for media (e.g. \"raw\", \"multipart\")."
-    },
     "alt": {
       "enum": [
         "json",
         "media",
         "proto"
       ],
-      "default": "json",
-      "description": "Data format for response.",
-      "type": "string",
       "location": "query",
       "enumDescriptions": [
         "Responses with Content-Type of application/json",
         "Media download with context-dependent Content-Type",
         "Responses with Content-Type of application/x-protobuf"
-      ]
+      ],
+      "type": "string",
+      "description": "Data format for response.",
+      "default": "json"
     },
-    "oauth_token": {
+    "upload_protocol": {
       "location": "query",
-      "description": "OAuth 2.0 token for the current user.",
-      "type": "string"
+      "type": "string",
+      "description": "Upload protocol for media (e.g. \"raw\", \"multipart\")."
     },
     "callback": {
-      "description": "JSONP",
       "location": "query",
+      "description": "JSONP",
       "type": "string"
-    },
-    "uploadType": {
-      "type": "string",
-      "description": "Legacy upload protocol for media (e.g. \"media\", \"multipart\").",
-      "location": "query"
     },
     "prettyPrint": {
-      "type": "boolean",
-      "location": "query",
       "description": "Returns response with indentations and line breaks.",
-      "default": "true"
-    },
-    "access_token": {
-      "location": "query",
-      "description": "OAuth access token.",
-      "type": "string"
-    },
-    "quotaUser": {
-      "type": "string",
-      "location": "query",
-      "description": "Available to use for quota purposes for server-side applications. Can be any arbitrary string assigned to a user, but should not exceed 40 characters."
+      "default": "true",
+      "type": "boolean",
+      "location": "query"
     },
     "$.xgafv": {
-      "description": "V1 error format.",
-      "type": "string",
       "location": "query",
+      "description": "V1 error format.",
       "enumDescriptions": [
         "v1 error format",
         "v2 error format"
@@ -221,15 +170,66 @@
       "enum": [
         "1",
         "2"
-      ]
+      ],
+      "type": "string"
+    },
+    "uploadType": {
+      "location": "query",
+      "type": "string",
+      "description": "Legacy upload protocol for media (e.g. \"media\", \"multipart\")."
+    },
+    "oauth_token": {
+      "description": "OAuth 2.0 token for the current user.",
+      "type": "string",
+      "location": "query"
+    },
+    "quotaUser": {
+      "description": "Available to use for quota purposes for server-side applications. Can be any arbitrary string assigned to a user, but should not exceed 40 characters.",
+      "type": "string",
+      "location": "query"
     },
     "fields": {
-      "type": "string",
       "description": "Selector specifying which fields to include in a partial response.",
+      "location": "query",
+      "type": "string"
+    },
+    "key": {
+      "description": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "type": "string",
+      "location": "query"
+    },
+    "access_token": {
+      "type": "string",
+      "description": "OAuth access token.",
       "location": "query"
     }
   },
-  "protocol": "rest",
-  "ownerDomain": "google.com",
-  "name": "acceleratedmobilepageurl"
+  "batchPath": "batch",
+  "mtlsRootUrl": "https://acceleratedmobilepageurl.mtls.googleapis.com/",
+  "resources": {
+    "ampUrls": {
+      "methods": {
+        "batchGet": {
+          "httpMethod": "POST",
+          "parameterOrder": [],
+          "path": "v1/ampUrls:batchGet",
+          "parameters": {},
+          "id": "acceleratedmobilepageurl.ampUrls.batchGet",
+          "flatPath": "v1/ampUrls:batchGet",
+          "response": {
+            "$ref": "BatchGetAmpUrlsResponse"
+          },
+          "description": "Returns AMP URL(s) and equivalent [AMP Cache URL(s)](/amp/cache/overview#amp-cache-url-format).",
+          "request": {
+            "$ref": "BatchGetAmpUrlsRequest"
+          }
+        }
+      }
+    }
+  },
+  "version": "v1",
+  "rootUrl": "https://acceleratedmobilepageurl.googleapis.com/",
+  "ownerName": "Google",
+  "id": "acceleratedmobilepageurl:v1",
+  "baseUrl": "https://acceleratedmobilepageurl.googleapis.com/"
 }
