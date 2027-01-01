@@ -1,31 +1,492 @@
 {
   "ownerDomain": "google.com",
-  "documentationLink": "https://cloud.google.com/secret-manager/parameter-manager/docs/overview",
+  "icons": {
+    "x32": "http://www.google.com/images/icons/product/search-32.gif",
+    "x16": "http://www.google.com/images/icons/product/search-16.gif"
+  },
+  "version_module": true,
+  "batchPath": "batch",
+  "schemas": {
+    "Location": {
+      "description": "A resource that represents a Google Cloud location.",
+      "id": "Location",
+      "type": "object",
+      "properties": {
+        "locationId": {
+          "description": "The canonical id for this location. For example: `\"us-east1\"`.",
+          "type": "string"
+        },
+        "metadata": {
+          "description": "Service-specific metadata. For example the available capacity at the given location.",
+          "additionalProperties": {
+            "type": "any",
+            "description": "Properties of the object. Contains field @type with type URL."
+          },
+          "type": "object"
+        },
+        "labels": {
+          "description": "Cross-service attributes for the location. For example {\"cloud.googleapis.com/region\": \"us-east1\"}",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "type": "object"
+        },
+        "name": {
+          "type": "string",
+          "description": "Resource name for the location, which may vary between implementations. For example: `\"projects/example-project/locations/us-east1\"`"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "The friendly name for this location, typically a nearby city name. For example, \"Tokyo\"."
+        }
+      }
+    },
+    "ListTemplateVersionsResponse": {
+      "type": "object",
+      "id": "ListTemplateVersionsResponse",
+      "description": "Message for response to listing TemplateVersions",
+      "properties": {
+        "nextPageToken": {
+          "description": "A token identifying a page of results the server should return.",
+          "type": "string"
+        },
+        "templateVersions": {
+          "type": "array",
+          "items": {
+            "$ref": "TemplateVersion"
+          },
+          "description": "The list of TemplateVersions"
+        },
+        "unreachable": {
+          "items": {
+            "type": "string"
+          },
+          "description": "Unordered list. Locations that could not be reached.",
+          "type": "array"
+        }
+      }
+    },
+    "ListParametersResponse": {
+      "type": "object",
+      "properties": {
+        "unreachable": {
+          "type": "array",
+          "description": "Unordered list. Locations that could not be reached.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "nextPageToken": {
+          "description": "A token identifying a page of results the server should return.",
+          "type": "string"
+        },
+        "parameters": {
+          "type": "array",
+          "description": "The list of Parameters",
+          "items": {
+            "$ref": "Parameter"
+          }
+        }
+      },
+      "description": "Message for response to listing Parameters",
+      "id": "ListParametersResponse"
+    },
+    "ResourcePolicyMember": {
+      "type": "object",
+      "id": "ResourcePolicyMember",
+      "description": "Output-only policy member strings of a Google Cloud resource's built-in identity.",
+      "properties": {
+        "iamPolicyNamePrincipal": {
+          "type": "string",
+          "description": "Output only. IAM policy binding member referring to a Google Cloud resource by user-assigned name (https://google.aip.dev/122). If a resource is deleted and recreated with the same name, the binding will be applicable to the new resource. Example: `principal://parametermanager.googleapis.com/projects/12345/name/locations/us-central1-a/parameters/my-parameter`",
+          "readOnly": true
+        },
+        "iamPolicyUidPrincipal": {
+          "description": "Output only. IAM policy binding member referring to a Google Cloud resource by system-assigned unique identifier (https://google.aip.dev/148#uid). If a resource is deleted and recreated with the same name, the binding will not be applicable to the new resource Example: `principal://parametermanager.googleapis.com/projects/12345/uid/locations/us-central1-a/parameters/a918fed5`",
+          "readOnly": true,
+          "type": "string"
+        }
+      }
+    },
+    "ListLocationsResponse": {
+      "description": "The response message for Locations.ListLocations.",
+      "id": "ListLocationsResponse",
+      "properties": {
+        "locations": {
+          "type": "array",
+          "description": "A list of locations that matches the specified filter in the request.",
+          "items": {
+            "$ref": "Location"
+          }
+        },
+        "nextPageToken": {
+          "type": "string",
+          "description": "The standard List next-page token."
+        }
+      },
+      "type": "object"
+    },
+    "TemplateVersion": {
+      "id": "TemplateVersion",
+      "type": "object",
+      "properties": {
+        "payload": {
+          "$ref": "TemplateVersionPayload",
+          "description": "Required. Immutable. Payload content of a TemplateVersion resource."
+        },
+        "name": {
+          "type": "string",
+          "description": "Identifier. The resource name of the TemplateVersion in the format `projects/*/locations/*/templates/*/versions/*`."
+        },
+        "createTime": {
+          "type": "string",
+          "readOnly": true,
+          "format": "google-datetime",
+          "description": "Output only. Create time stamp"
+        },
+        "disabled": {
+          "type": "boolean",
+          "description": "Optional. Disabled boolean to determine if a TemplateVersion acts as a metadata only resource (payload is never returned if disabled is true)."
+        },
+        "updateTime": {
+          "format": "google-datetime",
+          "readOnly": true,
+          "description": "Output only. Update time stamp",
+          "type": "string"
+        }
+      },
+      "description": "Message describing TemplateVersion resource"
+    },
+    "RenderTemplateVersionResponse": {
+      "description": "Message describing response for `RenderTemplateVersion` method",
+      "type": "object",
+      "properties": {
+        "renderedPayload": {
+          "format": "byte",
+          "description": "Server generated rendered version of the user provided payload data (TemplateVersionPayload) which has all the variables resolved using the provided parameter version.",
+          "type": "string"
+        },
+        "parameterVersion": {
+          "type": "string",
+          "description": "The resource name of the ParameterVersion used to render the template version in the format `projects/*/locations/*/parameters/*/versions/*`."
+        },
+        "templateFormat": {
+          "type": "string",
+          "enum": [
+            "TEMPLATE_FORMAT_UNSPECIFIED",
+            "TEMPLATE_FORMAT_YAML",
+            "TEMPLATE_FORMAT_JSON"
+          ],
+          "description": "Format of the template version.",
+          "enumDescriptions": [
+            "The default / unset value. The API will default to the YAML format.",
+            "YAML format.",
+            "JSON format."
+          ]
+        },
+        "payload": {
+          "$ref": "TemplateVersionPayload",
+          "description": "Payload content of a TemplateVersion resource."
+        },
+        "templateVersion": {
+          "type": "string",
+          "description": "Resource identifier of a TemplateVersion in the format `projects/*/locations/*/templates/*/versions/*`."
+        }
+      },
+      "id": "RenderTemplateVersionResponse"
+    },
+    "ListParameterVersionsResponse": {
+      "properties": {
+        "parameterVersions": {
+          "description": "The list of ParameterVersions",
+          "items": {
+            "$ref": "ParameterVersion"
+          },
+          "type": "array"
+        },
+        "nextPageToken": {
+          "description": "A token identifying a page of results the server should return.",
+          "type": "string"
+        },
+        "unreachable": {
+          "type": "array",
+          "description": "Unordered list. Locations that could not be reached.",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "description": "Message for response to listing ParameterVersions",
+      "id": "ListParameterVersionsResponse",
+      "type": "object"
+    },
+    "Template": {
+      "properties": {
+        "updateTime": {
+          "readOnly": true,
+          "type": "string",
+          "format": "google-datetime",
+          "description": "Output only. Update time stamp"
+        },
+        "labels": {
+          "description": "Optional. Labels as key value pairs",
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "createTime": {
+          "description": "Output only. Create time stamp",
+          "readOnly": true,
+          "type": "string",
+          "format": "google-datetime"
+        },
+        "name": {
+          "type": "string",
+          "description": "Identifier. The resource name of the Template in the format `projects/*/locations/*/templates/*`."
+        },
+        "format": {
+          "type": "string",
+          "enum": [
+            "TEMPLATE_FORMAT_UNSPECIFIED",
+            "TEMPLATE_FORMAT_YAML",
+            "TEMPLATE_FORMAT_JSON"
+          ],
+          "enumDescriptions": [
+            "The default / unset value. The API will default to the YAML format.",
+            "YAML format.",
+            "JSON format."
+          ],
+          "description": "Optional. Specifies the format of a Template."
+        }
+      },
+      "type": "object",
+      "description": "Message describing Template resource",
+      "id": "Template"
+    },
+    "ParameterVersion": {
+      "id": "ParameterVersion",
+      "properties": {
+        "createTime": {
+          "format": "google-datetime",
+          "readOnly": true,
+          "description": "Output only. Create time stamp",
+          "type": "string"
+        },
+        "payload": {
+          "description": "Required. Immutable. Payload content of a ParameterVersion resource. This is only returned when the request provides the View value of FULL (default for GET request).",
+          "$ref": "ParameterVersionPayload"
+        },
+        "disabled": {
+          "description": "Optional. Disabled boolean to determine if a ParameterVersion acts as a metadata only resource (payload is never returned if disabled is true). If true any calls will always default to BASIC view even if the user explicitly passes FULL view as part of the request. A render call on a disabled resource fails with an error. Default value is False.",
+          "type": "boolean"
+        },
+        "name": {
+          "description": "Identifier. The resource name of the ParameterVersion in the format `projects/*/locations/*/parameters/*/versions/*`.",
+          "type": "string"
+        },
+        "updateTime": {
+          "format": "google-datetime",
+          "type": "string",
+          "readOnly": true,
+          "description": "Output only. Update time stamp"
+        },
+        "kmsKeyVersion": {
+          "readOnly": true,
+          "description": "Optional. Output only. The resource name of the KMS key version used to encrypt the ParameterVersion payload. This field is populated only if the Parameter resource has customer managed encryption key (CMEK) configured.",
+          "type": "string"
+        },
+        "checksumSource": {
+          "readOnly": true,
+          "enum": [
+            "CHECKSUM_SOURCE_UNSPECIFIED",
+            "SERVER_GENERATED",
+            "USER_SPECIFIED"
+          ],
+          "description": "Optional. Output only. The source of the checksum.",
+          "type": "string",
+          "enumDescriptions": [
+            "The default / unset value.",
+            "The checksum was generated by the server.",
+            "The checksum was provided by the user."
+          ]
+        }
+      },
+      "description": "Message describing ParameterVersion resource",
+      "type": "object"
+    },
+    "Empty": {
+      "id": "Empty",
+      "type": "object",
+      "properties": {},
+      "description": "A generic empty message that you can re-use to avoid defining duplicated empty messages in your APIs. A typical example is to use it as the request or the response type of an API method. For instance: service Foo { rpc Bar(google.protobuf.Empty) returns (google.protobuf.Empty); }"
+    },
+    "Parameter": {
+      "description": "Message describing Parameter resource",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Identifier. The resource name of the Parameter in the format `projects/*/locations/*/parameters/*`."
+        },
+        "tags": {
+          "description": "Optional. Input only. Immutable. Tag keys and tag values that are bound to this Parameter. You must represent each item in the map as: `\"\" : \"\"`. For example, a single resource can have the following tags: ``` \"123/environment\": \"production\", \"123/costCenter\": \"marketing\", ``` Tags are used to organize and group resources. Tags can be used to control policy evaluation for the resource.",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "type": "object"
+        },
+        "policyMember": {
+          "$ref": "ResourcePolicyMember",
+          "readOnly": true,
+          "description": "Output only. Policy member strings of a Google Cloud resource."
+        },
+        "createTime": {
+          "type": "string",
+          "description": "Output only. Create time stamp",
+          "format": "google-datetime",
+          "readOnly": true
+        },
+        "kmsKey": {
+          "description": "Optional. Customer managed encryption key (CMEK) to use for encrypting the Parameter Versions. If not set, the default Google-managed encryption key will be used. Cloud KMS CryptoKeys must reside in the same location as the Parameter. The expected format is `projects/*/locations/*/keyRings/*/cryptoKeys/*`.",
+          "type": "string"
+        },
+        "format": {
+          "description": "Optional. Specifies the format of a Parameter.",
+          "type": "string",
+          "enum": [
+            "PARAMETER_FORMAT_UNSPECIFIED",
+            "UNFORMATTED",
+            "YAML",
+            "JSON"
+          ],
+          "enumDescriptions": [
+            "The default / unset value. The API will default to the UNFORMATTED format.",
+            "Unformatted.",
+            "YAML format.",
+            "JSON format."
+          ]
+        },
+        "updateTime": {
+          "description": "Output only. Update time stamp",
+          "format": "google-datetime",
+          "type": "string",
+          "readOnly": true
+        },
+        "labels": {
+          "type": "object",
+          "description": "Optional. Labels as key value pairs",
+          "additionalProperties": {
+            "type": "string"
+          }
+        }
+      },
+      "type": "object",
+      "id": "Parameter"
+    },
+    "RenderParameterVersionResponse": {
+      "properties": {
+        "parameterVersion": {
+          "description": "Resource identifier of a ParameterVersion in the format `projects/*/locations/*/parameters/*/versions/*`.",
+          "type": "string"
+        },
+        "renderedPayload": {
+          "description": "Server generated rendered version of the user provided payload data (ParameterVersionPayload) which has substitutions of all (if any) references to a SecretManager SecretVersion resources. This substitution only works for a Parameter which is in JSON or YAML format.",
+          "format": "byte",
+          "type": "string"
+        },
+        "payload": {
+          "description": "Payload content of a ParameterVersion resource.",
+          "$ref": "ParameterVersionPayload"
+        }
+      },
+      "type": "object",
+      "id": "RenderParameterVersionResponse",
+      "description": "Message describing response of the `RenderParameterVersion` method"
+    },
+    "ListTemplatesResponse": {
+      "id": "ListTemplatesResponse",
+      "properties": {
+        "unreachable": {
+          "type": "array",
+          "description": "Unordered list. Locations that could not be reached.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "templates": {
+          "type": "array",
+          "description": "The list of Templates",
+          "items": {
+            "$ref": "Template"
+          }
+        },
+        "nextPageToken": {
+          "type": "string",
+          "description": "A token identifying a page of results the server should return."
+        }
+      },
+      "description": "Message for response to listing Templates",
+      "type": "object"
+    },
+    "ParameterVersionPayload": {
+      "type": "object",
+      "id": "ParameterVersionPayload",
+      "properties": {
+        "data": {
+          "type": "string",
+          "description": "Required. bytes data for storing payload.",
+          "format": "byte"
+        },
+        "dataCrc32c": {
+          "description": "Optional. The integrity checksum of the payload. If provided, the server will verify that the checksum matches the payload. If not provided, the server will generate the checksum.",
+          "type": "string",
+          "format": "int64"
+        }
+      },
+      "description": "Message for storing a ParameterVersion resource's payload data"
+    },
+    "TemplateVersionPayload": {
+      "description": "Message for storing a TemplateVersion resource's payload data",
+      "id": "TemplateVersionPayload",
+      "properties": {
+        "data": {
+          "type": "string",
+          "format": "byte",
+          "description": "Required. bytes data for storing payload."
+        }
+      },
+      "type": "object"
+    }
+  },
+  "revision": "20261215",
+  "discoveryVersion": "v1",
+  "name": "parametermanager",
+  "canonicalName": "Parameter Manager",
   "endpoints": [
     {
       "description": "Regional Endpoint",
-      "endpointUrl": "https://parametermanager.us-central1.rep.googleapis.com/",
-      "location": "us-central1"
+      "location": "us-central1",
+      "endpointUrl": "https://parametermanager.us-central1.rep.googleapis.com/"
     },
     {
+      "location": "europe-west1",
       "description": "Regional Endpoint",
-      "endpointUrl": "https://parametermanager.europe-west1.rep.googleapis.com/",
-      "location": "europe-west1"
+      "endpointUrl": "https://parametermanager.europe-west1.rep.googleapis.com/"
     },
     {
-      "endpointUrl": "https://parametermanager.europe-west4.rep.googleapis.com/",
       "location": "europe-west4",
+      "description": "Regional Endpoint",
+      "endpointUrl": "https://parametermanager.europe-west4.rep.googleapis.com/"
+    },
+    {
+      "endpointUrl": "https://parametermanager.us-east4.rep.googleapis.com/",
+      "location": "us-east4",
       "description": "Regional Endpoint"
     },
     {
-      "description": "Regional Endpoint",
-      "location": "us-east4",
-      "endpointUrl": "https://parametermanager.us-east4.rep.googleapis.com/"
-    },
-    {
       "location": "europe-west2",
-      "description": "Regional Endpoint",
-      "endpointUrl": "https://parametermanager.europe-west2.rep.googleapis.com/"
+      "endpointUrl": "https://parametermanager.europe-west2.rep.googleapis.com/",
+      "description": "Regional Endpoint"
     },
     {
       "location": "europe-west3",
@@ -33,9 +494,9 @@
       "endpointUrl": "https://parametermanager.europe-west3.rep.googleapis.com/"
     },
     {
-      "description": "Regional Endpoint",
+      "location": "us-east1",
       "endpointUrl": "https://parametermanager.us-east1.rep.googleapis.com/",
-      "location": "us-east1"
+      "description": "Regional Endpoint"
     },
     {
       "description": "Regional Endpoint",
@@ -43,64 +504,64 @@
       "endpointUrl": "https://parametermanager.us-east5.rep.googleapis.com/"
     },
     {
-      "endpointUrl": "https://parametermanager.us-south1.rep.googleapis.com/",
       "description": "Regional Endpoint",
+      "endpointUrl": "https://parametermanager.us-south1.rep.googleapis.com/",
       "location": "us-south1"
     },
     {
-      "location": "us-west1",
       "description": "Regional Endpoint",
+      "location": "us-west1",
       "endpointUrl": "https://parametermanager.us-west1.rep.googleapis.com/"
     },
     {
-      "endpointUrl": "https://parametermanager.us-west2.rep.googleapis.com/",
+      "location": "us-west2",
       "description": "Regional Endpoint",
-      "location": "us-west2"
+      "endpointUrl": "https://parametermanager.us-west2.rep.googleapis.com/"
     },
     {
       "location": "us-west3",
-      "description": "Regional Endpoint",
-      "endpointUrl": "https://parametermanager.us-west3.rep.googleapis.com/"
+      "endpointUrl": "https://parametermanager.us-west3.rep.googleapis.com/",
+      "description": "Regional Endpoint"
     },
     {
       "endpointUrl": "https://parametermanager.us-west4.rep.googleapis.com/",
-      "location": "us-west4",
-      "description": "Regional Endpoint"
+      "description": "Regional Endpoint",
+      "location": "us-west4"
     },
     {
+      "endpointUrl": "https://parametermanager.asia-northeast1.rep.googleapis.com/",
       "description": "Regional Endpoint",
-      "location": "asia-northeast1",
-      "endpointUrl": "https://parametermanager.asia-northeast1.rep.googleapis.com/"
+      "location": "asia-northeast1"
     },
     {
       "endpointUrl": "https://parametermanager.australia-southeast1.rep.googleapis.com/",
-      "description": "Regional Endpoint",
-      "location": "australia-southeast1"
+      "location": "australia-southeast1",
+      "description": "Regional Endpoint"
     },
     {
-      "description": "Regional Endpoint",
       "location": "australia-southeast2",
+      "description": "Regional Endpoint",
       "endpointUrl": "https://parametermanager.australia-southeast2.rep.googleapis.com/"
     },
     {
-      "endpointUrl": "https://parametermanager.europe-west6.rep.googleapis.com/",
+      "location": "europe-west6",
       "description": "Regional Endpoint",
-      "location": "europe-west6"
+      "endpointUrl": "https://parametermanager.europe-west6.rep.googleapis.com/"
     },
     {
-      "endpointUrl": "https://parametermanager.europe-west8.rep.googleapis.com/",
       "description": "Regional Endpoint",
-      "location": "europe-west8"
+      "location": "europe-west8",
+      "endpointUrl": "https://parametermanager.europe-west8.rep.googleapis.com/"
     },
     {
+      "description": "Regional Endpoint",
       "location": "europe-west9",
-      "endpointUrl": "https://parametermanager.europe-west9.rep.googleapis.com/",
-      "description": "Regional Endpoint"
+      "endpointUrl": "https://parametermanager.europe-west9.rep.googleapis.com/"
     },
     {
-      "location": "me-central2",
       "endpointUrl": "https://parametermanager.me-central2.rep.googleapis.com/",
-      "description": "Regional Endpoint"
+      "description": "Regional Endpoint",
+      "location": "me-central2"
     },
     {
       "endpointUrl": "https://parametermanager.me-west1.rep.googleapis.com/",
@@ -109,47 +570,47 @@
     },
     {
       "endpointUrl": "https://parametermanager.northamerica-northeast1.rep.googleapis.com/",
-      "location": "northamerica-northeast1",
+      "description": "Regional Endpoint",
+      "location": "northamerica-northeast1"
+    },
+    {
+      "endpointUrl": "https://parametermanager.northamerica-northeast2.rep.googleapis.com/",
+      "location": "northamerica-northeast2",
+      "description": "Regional Endpoint"
+    },
+    {
+      "endpointUrl": "https://parametermanager.europe-west12.rep.googleapis.com/",
+      "location": "europe-west12",
       "description": "Regional Endpoint"
     },
     {
       "description": "Regional Endpoint",
-      "endpointUrl": "https://parametermanager.northamerica-northeast2.rep.googleapis.com/",
-      "location": "northamerica-northeast2"
-    },
-    {
-      "description": "Regional Endpoint",
-      "endpointUrl": "https://parametermanager.europe-west12.rep.googleapis.com/",
-      "location": "europe-west12"
-    },
-    {
       "location": "africa-south1",
-      "description": "Regional Endpoint",
       "endpointUrl": "https://parametermanager.africa-south1.rep.googleapis.com/"
     },
     {
+      "description": "Regional Endpoint",
       "endpointUrl": "https://parametermanager.asia-southeast1.rep.googleapis.com/",
-      "location": "asia-southeast1",
-      "description": "Regional Endpoint"
+      "location": "asia-southeast1"
     },
     {
       "description": "Regional Endpoint",
-      "location": "asia-southeast2",
-      "endpointUrl": "https://parametermanager.asia-southeast2.rep.googleapis.com/"
+      "endpointUrl": "https://parametermanager.asia-southeast2.rep.googleapis.com/",
+      "location": "asia-southeast2"
     },
     {
       "description": "Regional Endpoint",
-      "endpointUrl": "https://parametermanager.me-central1.rep.googleapis.com/",
-      "location": "me-central1"
+      "location": "me-central1",
+      "endpointUrl": "https://parametermanager.me-central1.rep.googleapis.com/"
     },
     {
       "description": "Regional Endpoint",
-      "location": "southamerica-east1",
-      "endpointUrl": "https://parametermanager.southamerica-east1.rep.googleapis.com/"
+      "endpointUrl": "https://parametermanager.southamerica-east1.rep.googleapis.com/",
+      "location": "southamerica-east1"
     },
     {
+      "description": "Regional Endpoint",
       "endpointUrl": "https://parametermanager.asia-south1.rep.googleapis.com/",
-      "description": "Regional Endpoint",
       "location": "asia-south1"
     },
     {
@@ -163,63 +624,63 @@
       "endpointUrl": "https://parametermanager.europe-north1.rep.googleapis.com/"
     },
     {
-      "description": "Regional Endpoint",
+      "endpointUrl": "https://parametermanager.europe-central2.rep.googleapis.com/",
       "location": "europe-central2",
-      "endpointUrl": "https://parametermanager.europe-central2.rep.googleapis.com/"
+      "description": "Regional Endpoint"
     },
     {
-      "description": "Regional Endpoint",
       "location": "europe-southwest1",
-      "endpointUrl": "https://parametermanager.europe-southwest1.rep.googleapis.com/"
+      "endpointUrl": "https://parametermanager.europe-southwest1.rep.googleapis.com/",
+      "description": "Regional Endpoint"
     },
     {
-      "location": "asia-south2",
       "endpointUrl": "https://parametermanager.asia-south2.rep.googleapis.com/",
+      "location": "asia-south2",
       "description": "Regional Endpoint"
     },
     {
+      "endpointUrl": "https://parametermanager.asia-east1.rep.googleapis.com/",
       "location": "asia-east1",
-      "description": "Regional Endpoint",
-      "endpointUrl": "https://parametermanager.asia-east1.rep.googleapis.com/"
+      "description": "Regional Endpoint"
     },
     {
-      "endpointUrl": "https://parametermanager.asia-east2.rep.googleapis.com/",
       "location": "asia-east2",
-      "description": "Regional Endpoint"
-    },
-    {
-      "endpointUrl": "https://parametermanager.asia-northeast2.rep.googleapis.com/",
       "description": "Regional Endpoint",
-      "location": "asia-northeast2"
+      "endpointUrl": "https://parametermanager.asia-east2.rep.googleapis.com/"
     },
     {
-      "endpointUrl": "https://parametermanager.asia-northeast3.rep.googleapis.com/",
+      "location": "asia-northeast2",
+      "description": "Regional Endpoint",
+      "endpointUrl": "https://parametermanager.asia-northeast2.rep.googleapis.com/"
+    },
+    {
+      "description": "Regional Endpoint",
       "location": "asia-northeast3",
-      "description": "Regional Endpoint"
+      "endpointUrl": "https://parametermanager.asia-northeast3.rep.googleapis.com/"
     },
     {
       "endpointUrl": "https://parametermanager.northamerica-south1.rep.googleapis.com/",
-      "description": "Regional Endpoint",
-      "location": "northamerica-south1"
-    },
-    {
-      "endpointUrl": "https://parametermanager.southamerica-west1.rep.googleapis.com/",
-      "description": "Regional Endpoint",
-      "location": "southamerica-west1"
-    },
-    {
-      "location": "europe-north2",
-      "endpointUrl": "https://parametermanager.europe-north2.rep.googleapis.com/",
+      "location": "northamerica-south1",
       "description": "Regional Endpoint"
     },
     {
-      "location": "us",
       "description": "Regional Endpoint",
-      "endpointUrl": "https://parametermanager.us.rep.googleapis.com/"
+      "endpointUrl": "https://parametermanager.southamerica-west1.rep.googleapis.com/",
+      "location": "southamerica-west1"
     },
     {
       "description": "Regional Endpoint",
+      "endpointUrl": "https://parametermanager.europe-north2.rep.googleapis.com/",
+      "location": "europe-north2"
+    },
+    {
+      "description": "Regional Endpoint",
+      "location": "us",
+      "endpointUrl": "https://parametermanager.us.rep.googleapis.com/"
+    },
+    {
       "endpointUrl": "https://parametermanager.eu.rep.googleapis.com/",
+      "description": "Regional Endpoint",
       "location": "eu"
     },
     {
@@ -233,1372 +694,17 @@
       "description": "Regional Endpoint"
     }
   ],
-  "kind": "discovery#restDescription",
-  "discoveryVersion": "v1",
-  "basePath": "",
-  "schemas": {
-    "TemplateVersionPayload": {
-      "properties": {
-        "data": {
-          "description": "Required. bytes data for storing payload.",
-          "type": "string",
-          "format": "byte"
-        }
-      },
-      "id": "TemplateVersionPayload",
-      "description": "Message for storing a TemplateVersion resource's payload data",
-      "type": "object"
-    },
-    "ListParameterVersionsResponse": {
-      "id": "ListParameterVersionsResponse",
-      "description": "Message for response to listing ParameterVersions",
-      "type": "object",
-      "properties": {
-        "unreachable": {
-          "items": {
-            "type": "string"
-          },
-          "type": "array",
-          "description": "Unordered list. Locations that could not be reached."
-        },
-        "parameterVersions": {
-          "type": "array",
-          "items": {
-            "$ref": "ParameterVersion"
-          },
-          "description": "The list of ParameterVersions"
-        },
-        "nextPageToken": {
-          "description": "A token identifying a page of results the server should return.",
-          "type": "string"
-        }
-      }
-    },
-    "Parameter": {
-      "description": "Message describing Parameter resource",
-      "properties": {
-        "policyMember": {
-          "description": "Output only. Policy member strings of a Google Cloud resource.",
-          "readOnly": true,
-          "$ref": "ResourcePolicyMember"
-        },
-        "tags": {
-          "type": "object",
-          "additionalProperties": {
-            "type": "string"
-          },
-          "description": "Optional. Input only. Immutable. Tag keys and tag values that are bound to this Parameter. You must represent each item in the map as: `\"\" : \"\"`. For example, a single resource can have the following tags: ``` \"123/environment\": \"production\", \"123/costCenter\": \"marketing\", ``` Tags are used to organize and group resources. Tags can be used to control policy evaluation for the resource."
-        },
-        "createTime": {
-          "format": "google-datetime",
-          "readOnly": true,
-          "description": "Output only. Create time stamp",
-          "type": "string"
-        },
-        "updateTime": {
-          "description": "Output only. Update time stamp",
-          "type": "string",
-          "format": "google-datetime",
-          "readOnly": true
-        },
-        "format": {
-          "description": "Optional. Specifies the format of a Parameter.",
-          "enumDescriptions": [
-            "The default / unset value. The API will default to the UNFORMATTED format.",
-            "Unformatted.",
-            "YAML format.",
-            "JSON format."
-          ],
-          "type": "string",
-          "enum": [
-            "PARAMETER_FORMAT_UNSPECIFIED",
-            "UNFORMATTED",
-            "YAML",
-            "JSON"
-          ]
-        },
-        "labels": {
-          "description": "Optional. Labels as key value pairs",
-          "additionalProperties": {
-            "type": "string"
-          },
-          "type": "object"
-        },
-        "kmsKey": {
-          "type": "string",
-          "description": "Optional. Customer managed encryption key (CMEK) to use for encrypting the Parameter Versions. If not set, the default Google-managed encryption key will be used. Cloud KMS CryptoKeys must reside in the same location as the Parameter. The expected format is `projects/*/locations/*/keyRings/*/cryptoKeys/*`."
-        },
-        "name": {
-          "type": "string",
-          "description": "Identifier. The resource name of the Parameter in the format `projects/*/locations/*/parameters/*`."
-        }
-      },
-      "type": "object",
-      "id": "Parameter"
-    },
-    "RenderParameterVersionResponse": {
-      "id": "RenderParameterVersionResponse",
-      "type": "object",
-      "description": "Message describing response of the `RenderParameterVersion` method",
-      "properties": {
-        "parameterVersion": {
-          "type": "string",
-          "description": "Resource identifier of a ParameterVersion in the format `projects/*/locations/*/parameters/*/versions/*`."
-        },
-        "payload": {
-          "$ref": "ParameterVersionPayload",
-          "description": "Payload content of a ParameterVersion resource."
-        },
-        "renderedPayload": {
-          "description": "Server generated rendered version of the user provided payload data (ParameterVersionPayload) which has substitutions of all (if any) references to a SecretManager SecretVersion resources. This substitution only works for a Parameter which is in JSON or YAML format.",
-          "type": "string",
-          "format": "byte"
-        }
-      }
-    },
-    "ListTemplateVersionsResponse": {
-      "id": "ListTemplateVersionsResponse",
-      "description": "Message for response to listing TemplateVersions",
-      "properties": {
-        "templateVersions": {
-          "type": "array",
-          "description": "The list of TemplateVersions",
-          "items": {
-            "$ref": "TemplateVersion"
-          }
-        },
-        "nextPageToken": {
-          "type": "string",
-          "description": "A token identifying a page of results the server should return."
-        },
-        "unreachable": {
-          "items": {
-            "type": "string"
-          },
-          "description": "Unordered list. Locations that could not be reached.",
-          "type": "array"
-        }
-      },
-      "type": "object"
-    },
-    "RenderTemplateVersionResponse": {
-      "properties": {
-        "renderedPayload": {
-          "description": "Server generated rendered version of the user provided payload data (TemplateVersionPayload) which has all the variables resolved using the provided parameter version.",
-          "format": "byte",
-          "type": "string"
-        },
-        "payload": {
-          "$ref": "TemplateVersionPayload",
-          "description": "Payload content of a TemplateVersion resource."
-        },
-        "templateFormat": {
-          "enum": [
-            "TEMPLATE_FORMAT_UNSPECIFIED",
-            "TEMPLATE_FORMAT_YAML",
-            "TEMPLATE_FORMAT_JSON"
-          ],
-          "type": "string",
-          "description": "Format of the template version.",
-          "enumDescriptions": [
-            "The default / unset value. The API will default to the YAML format.",
-            "YAML format.",
-            "JSON format."
-          ]
-        },
-        "templateVersion": {
-          "type": "string",
-          "description": "Resource identifier of a TemplateVersion in the format `projects/*/locations/*/templates/*/versions/*`."
-        },
-        "parameterVersion": {
-          "type": "string",
-          "description": "The resource name of the ParameterVersion used to render the template version in the format `projects/*/locations/*/parameters/*/versions/*`."
-        }
-      },
-      "id": "RenderTemplateVersionResponse",
-      "description": "Message describing response for `RenderTemplateVersion` method",
-      "type": "object"
-    },
-    "ParameterVersionPayload": {
-      "properties": {
-        "data": {
-          "format": "byte",
-          "description": "Required. bytes data for storing payload.",
-          "type": "string"
-        },
-        "dataCrc32c": {
-          "description": "Optional. The integrity checksum of the payload. If provided, the server will verify that the checksum matches the payload. If not provided, the server will generate the checksum.",
-          "type": "string",
-          "format": "int64"
-        }
-      },
-      "id": "ParameterVersionPayload",
-      "description": "Message for storing a ParameterVersion resource's payload data",
-      "type": "object"
-    },
-    "ListTemplatesResponse": {
-      "id": "ListTemplatesResponse",
-      "properties": {
-        "nextPageToken": {
-          "type": "string",
-          "description": "A token identifying a page of results the server should return."
-        },
-        "unreachable": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          },
-          "description": "Unordered list. Locations that could not be reached."
-        },
-        "templates": {
-          "items": {
-            "$ref": "Template"
-          },
-          "type": "array",
-          "description": "The list of Templates"
-        }
-      },
-      "type": "object",
-      "description": "Message for response to listing Templates"
-    },
-    "ResourcePolicyMember": {
-      "id": "ResourcePolicyMember",
-      "properties": {
-        "iamPolicyUidPrincipal": {
-          "description": "Output only. IAM policy binding member referring to a Google Cloud resource by system-assigned unique identifier (https://google.aip.dev/148#uid). If a resource is deleted and recreated with the same name, the binding will not be applicable to the new resource Example: `principal://parametermanager.googleapis.com/projects/12345/uid/locations/us-central1-a/parameters/a918fed5`",
-          "type": "string",
-          "readOnly": true
-        },
-        "iamPolicyNamePrincipal": {
-          "description": "Output only. IAM policy binding member referring to a Google Cloud resource by user-assigned name (https://google.aip.dev/122). If a resource is deleted and recreated with the same name, the binding will be applicable to the new resource. Example: `principal://parametermanager.googleapis.com/projects/12345/name/locations/us-central1-a/parameters/my-parameter`",
-          "readOnly": true,
-          "type": "string"
-        }
-      },
-      "type": "object",
-      "description": "Output-only policy member strings of a Google Cloud resource's built-in identity."
-    },
-    "TemplateVersion": {
-      "description": "Message describing TemplateVersion resource",
-      "properties": {
-        "payload": {
-          "description": "Required. Immutable. Payload content of a TemplateVersion resource.",
-          "$ref": "TemplateVersionPayload"
-        },
-        "disabled": {
-          "type": "boolean",
-          "description": "Optional. Disabled boolean to determine if a TemplateVersion acts as a metadata only resource (payload is never returned if disabled is true)."
-        },
-        "createTime": {
-          "format": "google-datetime",
-          "readOnly": true,
-          "description": "Output only. Create time stamp",
-          "type": "string"
-        },
-        "updateTime": {
-          "type": "string",
-          "readOnly": true,
-          "format": "google-datetime",
-          "description": "Output only. Update time stamp"
-        },
-        "name": {
-          "type": "string",
-          "description": "Identifier. The resource name of the TemplateVersion in the format `projects/*/locations/*/templates/*/versions/*`."
-        }
-      },
-      "id": "TemplateVersion",
-      "type": "object"
-    },
-    "Template": {
-      "id": "Template",
-      "type": "object",
-      "description": "Message describing Template resource",
-      "properties": {
-        "labels": {
-          "description": "Optional. Labels as key value pairs",
-          "type": "object",
-          "additionalProperties": {
-            "type": "string"
-          }
-        },
-        "createTime": {
-          "format": "google-datetime",
-          "type": "string",
-          "readOnly": true,
-          "description": "Output only. Create time stamp"
-        },
-        "updateTime": {
-          "readOnly": true,
-          "type": "string",
-          "format": "google-datetime",
-          "description": "Output only. Update time stamp"
-        },
-        "name": {
-          "description": "Identifier. The resource name of the Template in the format `projects/*/locations/*/templates/*`.",
-          "type": "string"
-        },
-        "format": {
-          "enumDescriptions": [
-            "The default / unset value. The API will default to the YAML format.",
-            "YAML format.",
-            "JSON format."
-          ],
-          "type": "string",
-          "description": "Optional. Specifies the format of a Template.",
-          "enum": [
-            "TEMPLATE_FORMAT_UNSPECIFIED",
-            "TEMPLATE_FORMAT_YAML",
-            "TEMPLATE_FORMAT_JSON"
-          ]
-        }
-      }
-    },
-    "Empty": {
-      "type": "object",
-      "id": "Empty",
-      "properties": {},
-      "description": "A generic empty message that you can re-use to avoid defining duplicated empty messages in your APIs. A typical example is to use it as the request or the response type of an API method. For instance: service Foo { rpc Bar(google.protobuf.Empty) returns (google.protobuf.Empty); }"
-    },
-    "ParameterVersion": {
-      "id": "ParameterVersion",
-      "type": "object",
-      "properties": {
-        "createTime": {
-          "description": "Output only. Create time stamp",
-          "format": "google-datetime",
-          "type": "string",
-          "readOnly": true
-        },
-        "updateTime": {
-          "description": "Output only. Update time stamp",
-          "format": "google-datetime",
-          "readOnly": true,
-          "type": "string"
-        },
-        "payload": {
-          "$ref": "ParameterVersionPayload",
-          "description": "Required. Immutable. Payload content of a ParameterVersion resource. This is only returned when the request provides the View value of FULL (default for GET request)."
-        },
-        "checksumSource": {
-          "description": "Optional. Output only. The source of the checksum.",
-          "enum": [
-            "CHECKSUM_SOURCE_UNSPECIFIED",
-            "SERVER_GENERATED",
-            "USER_SPECIFIED"
-          ],
-          "enumDescriptions": [
-            "The default / unset value.",
-            "The checksum was generated by the server.",
-            "The checksum was provided by the user."
-          ],
-          "readOnly": true,
-          "type": "string"
-        },
-        "disabled": {
-          "description": "Optional. Disabled boolean to determine if a ParameterVersion acts as a metadata only resource (payload is never returned if disabled is true). If true any calls will always default to BASIC view even if the user explicitly passes FULL view as part of the request. A render call on a disabled resource fails with an error. Default value is False.",
-          "type": "boolean"
-        },
-        "kmsKeyVersion": {
-          "readOnly": true,
-          "type": "string",
-          "description": "Optional. Output only. The resource name of the KMS key version used to encrypt the ParameterVersion payload. This field is populated only if the Parameter resource has customer managed encryption key (CMEK) configured."
-        },
-        "name": {
-          "description": "Identifier. The resource name of the ParameterVersion in the format `projects/*/locations/*/parameters/*/versions/*`.",
-          "type": "string"
-        }
-      },
-      "description": "Message describing ParameterVersion resource"
-    },
-    "Location": {
-      "description": "A resource that represents a Google Cloud location.",
-      "properties": {
-        "locationId": {
-          "description": "The canonical id for this location. For example: `\"us-east1\"`.",
-          "type": "string"
-        },
-        "name": {
-          "description": "Resource name for the location, which may vary between implementations. For example: `\"projects/example-project/locations/us-east1\"`",
-          "type": "string"
-        },
-        "labels": {
-          "additionalProperties": {
-            "type": "string"
-          },
-          "type": "object",
-          "description": "Cross-service attributes for the location. For example {\"cloud.googleapis.com/region\": \"us-east1\"}"
-        },
-        "metadata": {
-          "type": "object",
-          "additionalProperties": {
-            "description": "Properties of the object. Contains field @type with type URL.",
-            "type": "any"
-          },
-          "description": "Service-specific metadata. For example the available capacity at the given location."
-        },
-        "displayName": {
-          "description": "The friendly name for this location, typically a nearby city name. For example, \"Tokyo\".",
-          "type": "string"
-        }
-      },
-      "type": "object",
-      "id": "Location"
-    },
-    "ListLocationsResponse": {
-      "properties": {
-        "locations": {
-          "items": {
-            "$ref": "Location"
-          },
-          "description": "A list of locations that matches the specified filter in the request.",
-          "type": "array"
-        },
-        "nextPageToken": {
-          "description": "The standard List next-page token.",
-          "type": "string"
-        }
-      },
-      "id": "ListLocationsResponse",
-      "type": "object",
-      "description": "The response message for Locations.ListLocations."
-    },
-    "ListParametersResponse": {
-      "description": "Message for response to listing Parameters",
-      "id": "ListParametersResponse",
-      "properties": {
-        "nextPageToken": {
-          "type": "string",
-          "description": "A token identifying a page of results the server should return."
-        },
-        "parameters": {
-          "type": "array",
-          "items": {
-            "$ref": "Parameter"
-          },
-          "description": "The list of Parameters"
-        },
-        "unreachable": {
-          "description": "Unordered list. Locations that could not be reached.",
-          "items": {
-            "type": "string"
-          },
-          "type": "array"
-        }
-      },
-      "type": "object"
-    }
-  },
-  "icons": {
-    "x32": "http://www.google.com/images/icons/product/search-32.gif",
-    "x16": "http://www.google.com/images/icons/product/search-16.gif"
-  },
-  "rootUrl": "https://parametermanager.googleapis.com/",
-  "resources": {
-    "projects": {
-      "resources": {
-        "locations": {
-          "resources": {
-            "parameters": {
-              "resources": {
-                "versions": {
-                  "methods": {
-                    "render": {
-                      "id": "parametermanager.projects.locations.parameters.versions.render",
-                      "response": {
-                        "$ref": "RenderParameterVersionResponse"
-                      },
-                      "httpMethod": "GET",
-                      "parameters": {
-                        "name": {
-                          "description": "Required. Name of the resource",
-                          "required": true,
-                          "type": "string",
-                          "location": "path",
-                          "pattern": "^projects/[^/]+/locations/[^/]+/parameters/[^/]+/versions/[^/]+$"
-                        }
-                      },
-                      "flatPath": "v1/projects/{projectsId}/locations/{locationsId}/parameters/{parametersId}/versions/{versionsId}:render",
-                      "path": "v1/{+name}:render",
-                      "scopes": [
-                        "https://www.googleapis.com/auth/cloud-platform"
-                      ],
-                      "parameterOrder": [
-                        "name"
-                      ],
-                      "description": "Gets rendered version of a ParameterVersion."
-                    },
-                    "create": {
-                      "id": "parametermanager.projects.locations.parameters.versions.create",
-                      "parameters": {
-                        "parameterVersionId": {
-                          "type": "string",
-                          "location": "query",
-                          "description": "Required. Id of the ParameterVersion resource"
-                        },
-                        "requestId": {
-                          "description": "Optional. An optional request ID to identify requests. Specify a unique request ID so that if you must retry your request, the server will know to ignore the request if it has already been completed. The server will guarantee that for at least 60 minutes since the first request. For example, consider a situation where you make an initial request and the request times out. If you make the request again with the same request ID, the server can check if original operation with the same request ID was received, and if so, will ignore the second request. This prevents clients from accidentally creating duplicate commitments. The request ID must be a valid UUID with the exception that zero UUID is not supported (00000000-0000-0000-0000-000000000000).",
-                          "type": "string",
-                          "location": "query"
-                        },
-                        "parent": {
-                          "location": "path",
-                          "type": "string",
-                          "pattern": "^projects/[^/]+/locations/[^/]+/parameters/[^/]+$",
-                          "description": "Required. Value for parent in the format `projects/*/locations/*/parameters/*`.",
-                          "required": true
-                        }
-                      },
-                      "flatPath": "v1/projects/{projectsId}/locations/{locationsId}/parameters/{parametersId}/versions",
-                      "description": "Creates a new ParameterVersion in a given project, location, and parameter.",
-                      "scopes": [
-                        "https://www.googleapis.com/auth/cloud-platform"
-                      ],
-                      "path": "v1/{+parent}/versions",
-                      "response": {
-                        "$ref": "ParameterVersion"
-                      },
-                      "request": {
-                        "$ref": "ParameterVersion"
-                      },
-                      "httpMethod": "POST",
-                      "parameterOrder": [
-                        "parent"
-                      ]
-                    },
-                    "patch": {
-                      "flatPath": "v1/projects/{projectsId}/locations/{locationsId}/parameters/{parametersId}/versions/{versionsId}",
-                      "id": "parametermanager.projects.locations.parameters.versions.patch",
-                      "parameterOrder": [
-                        "name"
-                      ],
-                      "parameters": {
-                        "updateMask": {
-                          "type": "string",
-                          "format": "google-fieldmask",
-                          "description": "Optional. Field mask is used to specify the fields to be overwritten in the ParameterVersion resource by the update. The fields specified in the update_mask are relative to the resource, not the full request. A mutable field will be overwritten if it is in the mask. If the user does not provide a mask then all mutable fields present in the request will be overwritten.",
-                          "location": "query"
-                        },
-                        "name": {
-                          "location": "path",
-                          "pattern": "^projects/[^/]+/locations/[^/]+/parameters/[^/]+/versions/[^/]+$",
-                          "type": "string",
-                          "required": true,
-                          "description": "Identifier. The resource name of the ParameterVersion in the format `projects/*/locations/*/parameters/*/versions/*`."
-                        },
-                        "requestId": {
-                          "location": "query",
-                          "description": "Optional. An optional request ID to identify requests. Specify a unique request ID so that if you must retry your request, the server will know to ignore the request if it has already been completed. The server will guarantee that for at least 60 minutes since the first request. For example, consider a situation where you make an initial request and the request times out. If you make the request again with the same request ID, the server can check if original operation with the same request ID was received, and if so, will ignore the second request. This prevents clients from accidentally creating duplicate commitments. The request ID must be a valid UUID with the exception that zero UUID is not supported (00000000-0000-0000-0000-000000000000).",
-                          "type": "string"
-                        }
-                      },
-                      "description": "Updates a single ParameterVersion.",
-                      "request": {
-                        "$ref": "ParameterVersion"
-                      },
-                      "path": "v1/{+name}",
-                      "httpMethod": "PATCH",
-                      "response": {
-                        "$ref": "ParameterVersion"
-                      },
-                      "scopes": [
-                        "https://www.googleapis.com/auth/cloud-platform"
-                      ]
-                    },
-                    "get": {
-                      "description": "Gets details of a single ParameterVersion.",
-                      "response": {
-                        "$ref": "ParameterVersion"
-                      },
-                      "parameters": {
-                        "name": {
-                          "description": "Required. Name of the resource in the format `projects/*/locations/*/parameters/*/versions/*`.",
-                          "location": "path",
-                          "type": "string",
-                          "required": true,
-                          "pattern": "^projects/[^/]+/locations/[^/]+/parameters/[^/]+/versions/[^/]+$"
-                        },
-                        "view": {
-                          "description": "Optional. View of the ParameterVersion. In the default FULL view, all metadata & payload associated with the ParameterVersion will be returned.",
-                          "enum": [
-                            "VIEW_UNSPECIFIED",
-                            "BASIC",
-                            "FULL"
-                          ],
-                          "enumDescriptions": [
-                            "The default / unset value. The API will default to the FULL view.",
-                            "Include only the metadata for the resource.",
-                            "Include metadata & other relevant payload data as well. This is the default view."
-                          ],
-                          "type": "string",
-                          "location": "query"
-                        }
-                      },
-                      "path": "v1/{+name}",
-                      "parameterOrder": [
-                        "name"
-                      ],
-                      "flatPath": "v1/projects/{projectsId}/locations/{locationsId}/parameters/{parametersId}/versions/{versionsId}",
-                      "httpMethod": "GET",
-                      "scopes": [
-                        "https://www.googleapis.com/auth/cloud-platform"
-                      ],
-                      "id": "parametermanager.projects.locations.parameters.versions.get"
-                    },
-                    "delete": {
-                      "scopes": [
-                        "https://www.googleapis.com/auth/cloud-platform"
-                      ],
-                      "path": "v1/{+name}",
-                      "description": "Deletes a single ParameterVersion.",
-                      "response": {
-                        "$ref": "Empty"
-                      },
-                      "parameterOrder": [
-                        "name"
-                      ],
-                      "parameters": {
-                        "name": {
-                          "location": "path",
-                          "type": "string",
-                          "description": "Required. Name of the resource in the format `projects/*/locations/*/parameters/*/versions/*`.",
-                          "pattern": "^projects/[^/]+/locations/[^/]+/parameters/[^/]+/versions/[^/]+$",
-                          "required": true
-                        },
-                        "requestId": {
-                          "type": "string",
-                          "description": "Optional. An optional request ID to identify requests. Specify a unique request ID so that if you must retry your request, the server will know to ignore the request if it has already been completed. The server will guarantee that for at least 60 minutes after the first request. For example, consider a situation where you make an initial request and the request times out. If you make the request again with the same request ID, the server can check if original operation with the same request ID was received, and if so, will ignore the second request. This prevents clients from accidentally creating duplicate commitments. The request ID must be a valid UUID with the exception that zero UUID is not supported (00000000-0000-0000-0000-000000000000).",
-                          "location": "query"
-                        }
-                      },
-                      "httpMethod": "DELETE",
-                      "flatPath": "v1/projects/{projectsId}/locations/{locationsId}/parameters/{parametersId}/versions/{versionsId}",
-                      "id": "parametermanager.projects.locations.parameters.versions.delete"
-                    },
-                    "list": {
-                      "flatPath": "v1/projects/{projectsId}/locations/{locationsId}/parameters/{parametersId}/versions",
-                      "path": "v1/{+parent}/versions",
-                      "scopes": [
-                        "https://www.googleapis.com/auth/cloud-platform"
-                      ],
-                      "parameters": {
-                        "pageToken": {
-                          "description": "Optional. A page token, received from a previous `ListParameterVersions` call. Provide this to retrieve the subsequent page. When paginating, all other parameters provided to `ListParameterVersions` must match the call that provided the page token.",
-                          "type": "string",
-                          "location": "query"
-                        },
-                        "pageSize": {
-                          "location": "query",
-                          "format": "int32",
-                          "description": "Optional. Requested page size. Server may return fewer items than requested. If unspecified, server will pick an appropriate default.",
-                          "type": "integer"
-                        },
-                        "filter": {
-                          "location": "query",
-                          "description": "Optional. Filtering results",
-                          "type": "string"
-                        },
-                        "orderBy": {
-                          "type": "string",
-                          "description": "Optional. Hint for how to order the results",
-                          "location": "query"
-                        },
-                        "parent": {
-                          "required": true,
-                          "type": "string",
-                          "description": "Required. Parent value for ListParameterVersionsRequest in the format `projects/*/locations/*/parameters/*`.",
-                          "location": "path",
-                          "pattern": "^projects/[^/]+/locations/[^/]+/parameters/[^/]+$"
-                        }
-                      },
-                      "response": {
-                        "$ref": "ListParameterVersionsResponse"
-                      },
-                      "id": "parametermanager.projects.locations.parameters.versions.list",
-                      "httpMethod": "GET",
-                      "description": "Lists ParameterVersions in a given project, location, and parameter.",
-                      "parameterOrder": [
-                        "parent"
-                      ]
-                    }
-                  }
-                }
-              },
-              "methods": {
-                "create": {
-                  "parameters": {
-                    "parent": {
-                      "location": "path",
-                      "pattern": "^projects/[^/]+/locations/[^/]+$",
-                      "description": "Required. Value for parent in the format `projects/*/locations/*`.",
-                      "type": "string",
-                      "required": true
-                    },
-                    "parameterId": {
-                      "location": "query",
-                      "description": "Required. Id of the Parameter resource",
-                      "type": "string"
-                    },
-                    "requestId": {
-                      "location": "query",
-                      "type": "string",
-                      "description": "Optional. An optional request ID to identify requests. Specify a unique request ID so that if you must retry your request, the server will know to ignore the request if it has already been completed. The server will guarantee that for at least 60 minutes since the first request. For example, consider a situation where you make an initial request and the request times out. If you make the request again with the same request ID, the server can check if original operation with the same request ID was received, and if so, will ignore the second request. This prevents clients from accidentally creating duplicate commitments. The request ID must be a valid UUID with the exception that zero UUID is not supported (00000000-0000-0000-0000-000000000000)."
-                    }
-                  },
-                  "flatPath": "v1/projects/{projectsId}/locations/{locationsId}/parameters",
-                  "id": "parametermanager.projects.locations.parameters.create",
-                  "path": "v1/{+parent}/parameters",
-                  "scopes": [
-                    "https://www.googleapis.com/auth/cloud-platform"
-                  ],
-                  "parameterOrder": [
-                    "parent"
-                  ],
-                  "description": "Creates a new Parameter in a given project and location.",
-                  "httpMethod": "POST",
-                  "request": {
-                    "$ref": "Parameter"
-                  },
-                  "response": {
-                    "$ref": "Parameter"
-                  }
-                },
-                "delete": {
-                  "parameterOrder": [
-                    "name"
-                  ],
-                  "id": "parametermanager.projects.locations.parameters.delete",
-                  "description": "Deletes a single Parameter.",
-                  "httpMethod": "DELETE",
-                  "response": {
-                    "$ref": "Empty"
-                  },
-                  "parameters": {
-                    "name": {
-                      "location": "path",
-                      "pattern": "^projects/[^/]+/locations/[^/]+/parameters/[^/]+$",
-                      "type": "string",
-                      "description": "Required. Name of the resource in the format `projects/*/locations/*/parameters/*`.",
-                      "required": true
-                    },
-                    "requestId": {
-                      "location": "query",
-                      "description": "Optional. An optional request ID to identify requests. Specify a unique request ID so that if you must retry your request, the server will know to ignore the request if it has already been completed. The server will guarantee that for at least 60 minutes after the first request. For example, consider a situation where you make an initial request and the request times out. If you make the request again with the same request ID, the server can check if original operation with the same request ID was received, and if so, will ignore the second request. This prevents clients from accidentally creating duplicate commitments. The request ID must be a valid UUID with the exception that zero UUID is not supported (00000000-0000-0000-0000-000000000000).",
-                      "type": "string"
-                    }
-                  },
-                  "scopes": [
-                    "https://www.googleapis.com/auth/cloud-platform"
-                  ],
-                  "path": "v1/{+name}",
-                  "flatPath": "v1/projects/{projectsId}/locations/{locationsId}/parameters/{parametersId}"
-                },
-                "get": {
-                  "path": "v1/{+name}",
-                  "description": "Gets details of a single Parameter.",
-                  "flatPath": "v1/projects/{projectsId}/locations/{locationsId}/parameters/{parametersId}",
-                  "scopes": [
-                    "https://www.googleapis.com/auth/cloud-platform"
-                  ],
-                  "parameters": {
-                    "name": {
-                      "description": "Required. Name of the resource in the format `projects/*/locations/*/parameters/*`.",
-                      "location": "path",
-                      "required": true,
-                      "pattern": "^projects/[^/]+/locations/[^/]+/parameters/[^/]+$",
-                      "type": "string"
-                    }
-                  },
-                  "parameterOrder": [
-                    "name"
-                  ],
-                  "httpMethod": "GET",
-                  "response": {
-                    "$ref": "Parameter"
-                  },
-                  "id": "parametermanager.projects.locations.parameters.get"
-                },
-                "list": {
-                  "parameters": {
-                    "parent": {
-                      "description": "Required. Parent value for ListParametersRequest in the format `projects/*/locations/*`.",
-                      "type": "string",
-                      "location": "path",
-                      "required": true,
-                      "pattern": "^projects/[^/]+/locations/[^/]+$"
-                    },
-                    "filter": {
-                      "type": "string",
-                      "description": "Optional. Filtering results",
-                      "location": "query"
-                    },
-                    "pageSize": {
-                      "location": "query",
-                      "type": "integer",
-                      "format": "int32",
-                      "description": "Optional. Requested page size. Server may return fewer items than requested. If unspecified, server will pick an appropriate default."
-                    },
-                    "pageToken": {
-                      "type": "string",
-                      "location": "query",
-                      "description": "Optional. A page token, received from a previous `ListParameters` call. Provide this to retrieve the subsequent page. When paginating, all other parameters provided to `ListParameters` must match the call that provided the page token."
-                    },
-                    "orderBy": {
-                      "type": "string",
-                      "location": "query",
-                      "description": "Optional. Hint for how to order the results"
-                    }
-                  },
-                  "response": {
-                    "$ref": "ListParametersResponse"
-                  },
-                  "parameterOrder": [
-                    "parent"
-                  ],
-                  "scopes": [
-                    "https://www.googleapis.com/auth/cloud-platform"
-                  ],
-                  "id": "parametermanager.projects.locations.parameters.list",
-                  "description": "Lists Parameters in a given project and location.",
-                  "flatPath": "v1/projects/{projectsId}/locations/{locationsId}/parameters",
-                  "httpMethod": "GET",
-                  "path": "v1/{+parent}/parameters"
-                },
-                "patch": {
-                  "path": "v1/{+name}",
-                  "description": "Updates a single Parameter.",
-                  "request": {
-                    "$ref": "Parameter"
-                  },
-                  "httpMethod": "PATCH",
-                  "flatPath": "v1/projects/{projectsId}/locations/{locationsId}/parameters/{parametersId}",
-                  "id": "parametermanager.projects.locations.parameters.patch",
-                  "scopes": [
-                    "https://www.googleapis.com/auth/cloud-platform"
-                  ],
-                  "parameters": {
-                    "name": {
-                      "description": "Identifier. The resource name of the Parameter in the format `projects/*/locations/*/parameters/*`.",
-                      "required": true,
-                      "type": "string",
-                      "location": "path",
-                      "pattern": "^projects/[^/]+/locations/[^/]+/parameters/[^/]+$"
-                    },
-                    "requestId": {
-                      "type": "string",
-                      "location": "query",
-                      "description": "Optional. An optional request ID to identify requests. Specify a unique request ID so that if you must retry your request, the server will know to ignore the request if it has already been completed. The server will guarantee that for at least 60 minutes since the first request. For example, consider a situation where you make an initial request and the request times out. If you make the request again with the same request ID, the server can check if original operation with the same request ID was received, and if so, will ignore the second request. This prevents clients from accidentally creating duplicate commitments. The request ID must be a valid UUID with the exception that zero UUID is not supported (00000000-0000-0000-0000-000000000000)."
-                    },
-                    "updateMask": {
-                      "description": "Optional. Field mask is used to specify the fields to be overwritten in the Parameter resource by the update. The fields specified in the update_mask are relative to the resource, not the full request. A mutable field will be overwritten if it is in the mask. If the user does not provide a mask then all mutable fields present in the request will be overwritten.",
-                      "format": "google-fieldmask",
-                      "location": "query",
-                      "type": "string"
-                    }
-                  },
-                  "parameterOrder": [
-                    "name"
-                  ],
-                  "response": {
-                    "$ref": "Parameter"
-                  }
-                }
-              }
-            },
-            "templates": {
-              "resources": {
-                "versions": {
-                  "methods": {
-                    "patch": {
-                      "parameters": {
-                        "name": {
-                          "location": "path",
-                          "required": true,
-                          "pattern": "^projects/[^/]+/locations/[^/]+/templates/[^/]+/versions/[^/]+$",
-                          "type": "string",
-                          "description": "Identifier. The resource name of the TemplateVersion in the format `projects/*/locations/*/templates/*/versions/*`."
-                        },
-                        "requestId": {
-                          "location": "query",
-                          "description": "Optional. An optional request ID to identify requests. Specify a unique request ID so that if you must retry your request, the server will know to ignore the request if it has already been completed. The server will guarantee that for at least 60 minutes since the first request. For example, consider a situation where you make an initial request and the request times out. If you make the request again with the same request ID, the server can check if original operation with the same request ID was received, and if so, will ignore the second request. This prevents clients from accidentally creating duplicate commitments. The request ID must be a valid UUID with the exception that zero UUID is not supported (00000000-0000-0000-0000-000000000000).",
-                          "type": "string"
-                        },
-                        "updateMask": {
-                          "format": "google-fieldmask",
-                          "type": "string",
-                          "description": "Optional. Field mask is used to specify the fields to be overwritten in the TemplateVersion resource by the update. The fields specified in the update_mask are relative to the resource, not the full request. A mutable field will be overwritten if it is in the mask. If the user does not provide a mask then all mutable fields present in the request will be overwritten.",
-                          "location": "query"
-                        }
-                      },
-                      "response": {
-                        "$ref": "TemplateVersion"
-                      },
-                      "scopes": [
-                        "https://www.googleapis.com/auth/cloud-platform"
-                      ],
-                      "description": "Updates a single TemplateVersion.",
-                      "path": "v1/{+name}",
-                      "parameterOrder": [
-                        "name"
-                      ],
-                      "request": {
-                        "$ref": "TemplateVersion"
-                      },
-                      "id": "parametermanager.projects.locations.templates.versions.patch",
-                      "httpMethod": "PATCH",
-                      "flatPath": "v1/projects/{projectsId}/locations/{locationsId}/templates/{templatesId}/versions/{versionsId}"
-                    },
-                    "render": {
-                      "httpMethod": "GET",
-                      "scopes": [
-                        "https://www.googleapis.com/auth/cloud-platform"
-                      ],
-                      "description": "Gets rendered version of a TemplateVersion.",
-                      "response": {
-                        "$ref": "RenderTemplateVersionResponse"
-                      },
-                      "parameterOrder": [
-                        "name"
-                      ],
-                      "id": "parametermanager.projects.locations.templates.versions.render",
-                      "flatPath": "v1/projects/{projectsId}/locations/{locationsId}/templates/{templatesId}/versions/{versionsId}:render",
-                      "path": "v1/{+name}:render",
-                      "parameters": {
-                        "parameterVersion": {
-                          "type": "string",
-                          "location": "query",
-                          "description": "Required. Parameter version used to render the template version."
-                        },
-                        "name": {
-                          "pattern": "^projects/[^/]+/locations/[^/]+/templates/[^/]+/versions/[^/]+$",
-                          "required": true,
-                          "description": "Required. Name of the resource",
-                          "type": "string",
-                          "location": "path"
-                        }
-                      }
-                    },
-                    "get": {
-                      "parameters": {
-                        "view": {
-                          "type": "string",
-                          "location": "query",
-                          "description": "Optional. Specifies the view of the TemplateVersion to return. In the default FULL view, all metadata & payload associated with the TemplateVersion will be returned.",
-                          "enum": [
-                            "VIEW_UNSPECIFIED",
-                            "BASIC",
-                            "FULL"
-                          ],
-                          "enumDescriptions": [
-                            "The default / unset value. The API will default to the FULL view.",
-                            "Include only the metadata for the resource.",
-                            "Include metadata & other relevant payload data as well. This is the default view."
-                          ]
-                        },
-                        "name": {
-                          "description": "Required. Name of the resource in the format `projects/*/locations/*/templates/*/versions/*`.",
-                          "type": "string",
-                          "location": "path",
-                          "required": true,
-                          "pattern": "^projects/[^/]+/locations/[^/]+/templates/[^/]+/versions/[^/]+$"
-                        }
-                      },
-                      "scopes": [
-                        "https://www.googleapis.com/auth/cloud-platform"
-                      ],
-                      "path": "v1/{+name}",
-                      "response": {
-                        "$ref": "TemplateVersion"
-                      },
-                      "description": "Gets details of a single TemplateVersion.",
-                      "id": "parametermanager.projects.locations.templates.versions.get",
-                      "flatPath": "v1/projects/{projectsId}/locations/{locationsId}/templates/{templatesId}/versions/{versionsId}",
-                      "httpMethod": "GET",
-                      "parameterOrder": [
-                        "name"
-                      ]
-                    },
-                    "list": {
-                      "httpMethod": "GET",
-                      "id": "parametermanager.projects.locations.templates.versions.list",
-                      "path": "v1/{+parent}/versions",
-                      "response": {
-                        "$ref": "ListTemplateVersionsResponse"
-                      },
-                      "description": "Lists TemplateVersions in a given project, location, and template.",
-                      "scopes": [
-                        "https://www.googleapis.com/auth/cloud-platform"
-                      ],
-                      "flatPath": "v1/projects/{projectsId}/locations/{locationsId}/templates/{templatesId}/versions",
-                      "parameters": {
-                        "filter": {
-                          "location": "query",
-                          "description": "Optional. Filtering results",
-                          "type": "string"
-                        },
-                        "pageSize": {
-                          "location": "query",
-                          "type": "integer",
-                          "format": "int32",
-                          "description": "Optional. Requested page size. Server may return fewer items than requested. If unspecified, server will pick an appropriate default."
-                        },
-                        "parent": {
-                          "pattern": "^projects/[^/]+/locations/[^/]+/templates/[^/]+$",
-                          "required": true,
-                          "type": "string",
-                          "location": "path",
-                          "description": "Required. Parent value for ListTemplateVersionsRequest in the format `projects/*/locations/*/templates/*`."
-                        },
-                        "orderBy": {
-                          "location": "query",
-                          "type": "string",
-                          "description": "Optional. Hint for how to order the results"
-                        },
-                        "pageToken": {
-                          "description": "Optional. A page token, received from a previous `ListTemplateVersions` call. Provide this to retrieve the subsequent page. When paginating, all other parameters provided to `ListTemplateVersions` must match the call that provided the page token.",
-                          "location": "query",
-                          "type": "string"
-                        }
-                      },
-                      "parameterOrder": [
-                        "parent"
-                      ]
-                    },
-                    "create": {
-                      "path": "v1/{+parent}/versions",
-                      "flatPath": "v1/projects/{projectsId}/locations/{locationsId}/templates/{templatesId}/versions",
-                      "description": "Creates a new TemplateVersion in a given project, location, and template.",
-                      "parameterOrder": [
-                        "parent"
-                      ],
-                      "request": {
-                        "$ref": "TemplateVersion"
-                      },
-                      "parameters": {
-                        "requestId": {
-                          "description": "Optional. An optional request ID to identify requests. Specify a unique request ID so that if you must retry your request, the server will know to ignore the request if it has already been completed. The server will guarantee that for at least 60 minutes since the first request. For example, consider a situation where you make an initial request and the request times out. If you make the request again with the same request ID, the server can check if original operation with the same request ID was received, and if so, will ignore the second request. This prevents clients from accidentally creating duplicate commitments. The request ID must be a valid UUID with the exception that zero UUID is not supported (00000000-0000-0000-0000-000000000000).",
-                          "location": "query",
-                          "type": "string"
-                        },
-                        "parent": {
-                          "description": "Required. Value for parent in the format `projects/*/locations/*/templates/*`.",
-                          "required": true,
-                          "type": "string",
-                          "pattern": "^projects/[^/]+/locations/[^/]+/templates/[^/]+$",
-                          "location": "path"
-                        },
-                        "templateVersionId": {
-                          "description": "Required. Id of the TemplateVersion resource",
-                          "location": "query",
-                          "type": "string"
-                        }
-                      },
-                      "httpMethod": "POST",
-                      "response": {
-                        "$ref": "TemplateVersion"
-                      },
-                      "scopes": [
-                        "https://www.googleapis.com/auth/cloud-platform"
-                      ],
-                      "id": "parametermanager.projects.locations.templates.versions.create"
-                    },
-                    "delete": {
-                      "scopes": [
-                        "https://www.googleapis.com/auth/cloud-platform"
-                      ],
-                      "flatPath": "v1/projects/{projectsId}/locations/{locationsId}/templates/{templatesId}/versions/{versionsId}",
-                      "parameters": {
-                        "requestId": {
-                          "type": "string",
-                          "location": "query",
-                          "description": "Optional. An optional request ID to identify requests. Specify a unique request ID so that if you must retry your request, the server will know to ignore the request if it has already been completed. The server will guarantee that for at least 60 minutes after the first request. For example, consider a situation where you make an initial request and the request times out. If you make the request again with the same request ID, the server can check if original operation with the same request ID was received, and if so, will ignore the second request. This prevents clients from accidentally creating duplicate commitments. The request ID must be a valid UUID with the exception that zero UUID is not supported (00000000-0000-0000-0000-000000000000)."
-                        },
-                        "name": {
-                          "description": "Required. Name of the resource in the format `projects/*/locations/*/templates/*/versions/*`.",
-                          "location": "path",
-                          "required": true,
-                          "pattern": "^projects/[^/]+/locations/[^/]+/templates/[^/]+/versions/[^/]+$",
-                          "type": "string"
-                        }
-                      },
-                      "id": "parametermanager.projects.locations.templates.versions.delete",
-                      "description": "Deletes a single TemplateVersion.",
-                      "parameterOrder": [
-                        "name"
-                      ],
-                      "response": {
-                        "$ref": "Empty"
-                      },
-                      "path": "v1/{+name}",
-                      "httpMethod": "DELETE"
-                    }
-                  }
-                }
-              },
-              "methods": {
-                "create": {
-                  "path": "v1/{+parent}/templates",
-                  "parameterOrder": [
-                    "parent"
-                  ],
-                  "flatPath": "v1/projects/{projectsId}/locations/{locationsId}/templates",
-                  "httpMethod": "POST",
-                  "scopes": [
-                    "https://www.googleapis.com/auth/cloud-platform"
-                  ],
-                  "description": "Creates a new Template in a given project and location.",
-                  "response": {
-                    "$ref": "Template"
-                  },
-                  "request": {
-                    "$ref": "Template"
-                  },
-                  "id": "parametermanager.projects.locations.templates.create",
-                  "parameters": {
-                    "requestId": {
-                      "description": "Optional. An optional request ID to identify requests. Specify a unique request ID so that if you must retry your request, the server will know to ignore the request if it has already been completed. The server will guarantee that for at least 60 minutes since the first request. For example, consider a situation where you make an initial request and the request times out. If you make the request again with the same request ID, the server can check if original operation with the same request ID was received, and if so, will ignore the second request. This prevents clients from accidentally creating duplicate commitments. The request ID must be a valid UUID with the exception that zero UUID is not supported (00000000-0000-0000-0000-000000000000).",
-                      "type": "string",
-                      "location": "query"
-                    },
-                    "parent": {
-                      "required": true,
-                      "pattern": "^projects/[^/]+/locations/[^/]+$",
-                      "type": "string",
-                      "description": "Required. Value for parent in the format `projects/*/locations/*`.",
-                      "location": "path"
-                    },
-                    "templateId": {
-                      "description": "Required. Id of the Template resource",
-                      "location": "query",
-                      "type": "string"
-                    }
-                  }
-                },
-                "delete": {
-                  "id": "parametermanager.projects.locations.templates.delete",
-                  "scopes": [
-                    "https://www.googleapis.com/auth/cloud-platform"
-                  ],
-                  "parameterOrder": [
-                    "name"
-                  ],
-                  "response": {
-                    "$ref": "Empty"
-                  },
-                  "httpMethod": "DELETE",
-                  "flatPath": "v1/projects/{projectsId}/locations/{locationsId}/templates/{templatesId}",
-                  "parameters": {
-                    "name": {
-                      "description": "Required. Name of the resource in the format `projects/*/locations/*/templates/*`.",
-                      "pattern": "^projects/[^/]+/locations/[^/]+/templates/[^/]+$",
-                      "location": "path",
-                      "type": "string",
-                      "required": true
-                    },
-                    "requestId": {
-                      "description": "Optional. An optional request ID to identify requests. Specify a unique request ID so that if you must retry your request, the server will know to ignore the request if it has already been completed. The server will guarantee that for at least 60 minutes after the first request. For example, consider a situation where you make an initial request and the request times out. If you make the request again with the same request ID, the server can check if original operation with the same request ID was received, and if so, will ignore the second request. This prevents clients from accidentally creating duplicate commitments. The request ID must be a valid UUID with the exception that zero UUID is not supported (00000000-0000-0000-0000-000000000000).",
-                      "location": "query",
-                      "type": "string"
-                    }
-                  },
-                  "description": "Deletes a single Template.",
-                  "path": "v1/{+name}"
-                },
-                "get": {
-                  "flatPath": "v1/projects/{projectsId}/locations/{locationsId}/templates/{templatesId}",
-                  "parameters": {
-                    "name": {
-                      "required": true,
-                      "pattern": "^projects/[^/]+/locations/[^/]+/templates/[^/]+$",
-                      "location": "path",
-                      "type": "string",
-                      "description": "Required. Name of the resource in the format `projects/*/locations/*/templates/*`."
-                    }
-                  },
-                  "description": "Gets details of a single Template.",
-                  "httpMethod": "GET",
-                  "id": "parametermanager.projects.locations.templates.get",
-                  "response": {
-                    "$ref": "Template"
-                  },
-                  "scopes": [
-                    "https://www.googleapis.com/auth/cloud-platform"
-                  ],
-                  "path": "v1/{+name}",
-                  "parameterOrder": [
-                    "name"
-                  ]
-                },
-                "list": {
-                  "id": "parametermanager.projects.locations.templates.list",
-                  "parameters": {
-                    "filter": {
-                      "description": "Optional. Filtering results",
-                      "type": "string",
-                      "location": "query"
-                    },
-                    "orderBy": {
-                      "type": "string",
-                      "location": "query",
-                      "description": "Optional. Hint for how to order the results"
-                    },
-                    "pageToken": {
-                      "location": "query",
-                      "type": "string",
-                      "description": "Optional. A page token, received from a previous `ListTemplates` call. Provide this to retrieve the subsequent page. When paginating, all other parameters provided to `ListTemplates` must match the call that provided the page token."
-                    },
-                    "parent": {
-                      "type": "string",
-                      "required": true,
-                      "location": "path",
-                      "pattern": "^projects/[^/]+/locations/[^/]+$",
-                      "description": "Required. Parent value for ListTemplatesRequest in the format `projects/*/locations/*`."
-                    },
-                    "pageSize": {
-                      "location": "query",
-                      "description": "Optional. Requested page size. Server may return fewer items than requested. If unspecified, server will pick an appropriate default.",
-                      "format": "int32",
-                      "type": "integer"
-                    }
-                  },
-                  "flatPath": "v1/projects/{projectsId}/locations/{locationsId}/templates",
-                  "description": "Lists Templates in a given project and location.",
-                  "httpMethod": "GET",
-                  "response": {
-                    "$ref": "ListTemplatesResponse"
-                  },
-                  "parameterOrder": [
-                    "parent"
-                  ],
-                  "path": "v1/{+parent}/templates",
-                  "scopes": [
-                    "https://www.googleapis.com/auth/cloud-platform"
-                  ]
-                },
-                "patch": {
-                  "flatPath": "v1/projects/{projectsId}/locations/{locationsId}/templates/{templatesId}",
-                  "parameterOrder": [
-                    "name"
-                  ],
-                  "request": {
-                    "$ref": "Template"
-                  },
-                  "parameters": {
-                    "updateMask": {
-                      "format": "google-fieldmask",
-                      "location": "query",
-                      "description": "Optional. Field mask is used to specify the fields to be overwritten in the Template resource by the update. The fields specified in the update_mask are relative to the resource, not the full request. A mutable field will be overwritten if it is in the mask. If the user does not provide a mask then all mutable fields present in the request will be overwritten.",
-                      "type": "string"
-                    },
-                    "requestId": {
-                      "location": "query",
-                      "description": "Optional. An optional request ID to identify requests. Specify a unique request ID so that if you must retry your request, the server will know to ignore the request if it has already been completed. The server will guarantee that for at least 60 minutes since the first request. For example, consider a situation where you make an initial request and the request times out. If you make the request again with the same request ID, the server can check if original operation with the same request ID was received, and if so, will ignore the second request. This prevents clients from accidentally creating duplicate commitments. The request ID must be a valid UUID with the exception that zero UUID is not supported (00000000-0000-0000-0000-000000000000).",
-                      "type": "string"
-                    },
-                    "name": {
-                      "pattern": "^projects/[^/]+/locations/[^/]+/templates/[^/]+$",
-                      "required": true,
-                      "location": "path",
-                      "type": "string",
-                      "description": "Identifier. The resource name of the Template in the format `projects/*/locations/*/templates/*`."
-                    }
-                  },
-                  "id": "parametermanager.projects.locations.templates.patch",
-                  "scopes": [
-                    "https://www.googleapis.com/auth/cloud-platform"
-                  ],
-                  "path": "v1/{+name}",
-                  "description": "Updates a single Template.",
-                  "response": {
-                    "$ref": "Template"
-                  },
-                  "httpMethod": "PATCH"
-                }
-              }
-            }
-          },
-          "methods": {
-            "list": {
-              "id": "parametermanager.projects.locations.list",
-              "response": {
-                "$ref": "ListLocationsResponse"
-              },
-              "path": "v1/{+name}/locations",
-              "description": "Lists information about the supported locations for this service. This method lists locations based on the resource scope provided in the ListLocationsRequest.name field: * **Global locations**: If `name` is empty, the method lists the public locations available to all projects. * **Project-specific locations**: If `name` follows the format `projects/{project}`, the method lists locations visible to that specific project. This includes public, private, or other project-specific locations enabled for the project. For gRPC and client library implementations, the resource name is passed as the `name` field. For direct service calls, the resource name is incorporated into the request path based on the specific service implementation and version.",
-              "httpMethod": "GET",
-              "scopes": [
-                "https://www.googleapis.com/auth/cloud-platform"
-              ],
-              "parameters": {
-                "name": {
-                  "location": "path",
-                  "pattern": "^projects/[^/]+$",
-                  "type": "string",
-                  "description": "The resource that owns the locations collection, if applicable.",
-                  "required": true
-                },
-                "filter": {
-                  "location": "query",
-                  "description": "A filter to narrow down results to a preferred subset. The filtering language accepts strings like `\"displayName=tokyo\"`, and is documented in more detail in [AIP-160](https://google.aip.dev/160).",
-                  "type": "string"
-                },
-                "pageToken": {
-                  "type": "string",
-                  "description": "A page token received from the `next_page_token` field in the response. Send that page token to receive the subsequent page.",
-                  "location": "query"
-                },
-                "pageSize": {
-                  "description": "The maximum number of results to return. If not set, the service selects a default.",
-                  "format": "int32",
-                  "location": "query",
-                  "type": "integer"
-                },
-                "extraLocationTypes": {
-                  "location": "query",
-                  "type": "string",
-                  "description": "Optional. Do not use this field unless explicitly documented otherwise. This is primarily for internal usage.",
-                  "repeated": true
-                }
-              },
-              "flatPath": "v1/projects/{projectsId}/locations",
-              "parameterOrder": [
-                "name"
-              ]
-            },
-            "get": {
-              "path": "v1/{+name}",
-              "response": {
-                "$ref": "Location"
-              },
-              "parameters": {
-                "name": {
-                  "location": "path",
-                  "pattern": "^projects/[^/]+/locations/[^/]+$",
-                  "type": "string",
-                  "description": "Resource name for the location.",
-                  "required": true
-                }
-              },
-              "scopes": [
-                "https://www.googleapis.com/auth/cloud-platform"
-              ],
-              "description": "Gets information about a location.",
-              "id": "parametermanager.projects.locations.get",
-              "flatPath": "v1/projects/{projectsId}/locations/{locationsId}",
-              "httpMethod": "GET",
-              "parameterOrder": [
-                "name"
-              ]
-            }
-          }
-        }
-      }
-    }
-  },
-  "fullyEncodeReservedExpansion": true,
-  "canonicalName": "Parameter Manager",
-  "ownerName": "Google",
+  "version": "v1",
+  "mtlsRootUrl": "https://parametermanager.mtls.googleapis.com/",
+  "protocol": "rest",
   "baseUrl": "https://parametermanager.googleapis.com/",
   "title": "Parameter Manager API",
+  "id": "parametermanager:v1",
+  "rootUrl": "https://parametermanager.googleapis.com/",
+  "servicePath": "",
+  "fullyEncodeReservedExpansion": true,
+  "documentationLink": "https://cloud.google.com/secret-manager/parameter-manager/docs/overview",
+  "ownerName": "Google",
   "auth": {
     "oauth2": {
       "scopes": {
@@ -1608,91 +714,985 @@
       }
     }
   },
-  "name": "parametermanager",
-  "id": "parametermanager:v1",
-  "servicePath": "",
-  "mtlsRootUrl": "https://parametermanager.mtls.googleapis.com/",
-  "version_module": true,
-  "protocol": "rest",
-  "revision": "20261215",
-  "version": "v1",
+  "kind": "discovery#restDescription",
+  "description": "Parameter Manager is a single source of truth to store, access and manage the lifecycle of your workload parameters. Parameter Manager aims to make management of sensitive application parameters effortless for customers without diminishing focus on security.",
   "parameters": {
-    "prettyPrint": {
-      "description": "Returns response with indentations and line breaks.",
-      "type": "boolean",
-      "default": "true",
-      "location": "query"
+    "alt": {
+      "location": "query",
+      "default": "json",
+      "enum": [
+        "json",
+        "media",
+        "proto"
+      ],
+      "description": "Data format for response.",
+      "enumDescriptions": [
+        "Responses with Content-Type of application/json",
+        "Media download with context-dependent Content-Type",
+        "Responses with Content-Type of application/x-protobuf"
+      ],
+      "type": "string"
+    },
+    "uploadType": {
+      "location": "query",
+      "type": "string",
+      "description": "Legacy upload protocol for media (e.g. \"media\", \"multipart\")."
     },
     "fields": {
+      "description": "Selector specifying which fields to include in a partial response.",
+      "location": "query",
+      "type": "string"
+    },
+    "prettyPrint": {
+      "description": "Returns response with indentations and line breaks.",
+      "default": "true",
+      "type": "boolean",
+      "location": "query"
+    },
+    "key": {
+      "type": "string",
+      "description": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "location": "query"
+    },
+    "$.xgafv": {
+      "enumDescriptions": [
+        "v1 error format",
+        "v2 error format"
+      ],
       "type": "string",
       "location": "query",
-      "description": "Selector specifying which fields to include in a partial response."
+      "description": "V1 error format.",
+      "enum": [
+        "1",
+        "2"
+      ]
+    },
+    "oauth_token": {
+      "location": "query",
+      "description": "OAuth 2.0 token for the current user.",
+      "type": "string"
     },
     "access_token": {
       "location": "query",
       "type": "string",
       "description": "OAuth access token."
     },
-    "oauth_token": {
-      "type": "string",
-      "location": "query",
-      "description": "OAuth 2.0 token for the current user."
-    },
     "callback": {
+      "type": "string",
       "description": "JSONP",
-      "location": "query",
-      "type": "string"
-    },
-    "uploadType": {
-      "description": "Legacy upload protocol for media (e.g. \"media\", \"multipart\").",
-      "location": "query",
-      "type": "string"
+      "location": "query"
     },
     "upload_protocol": {
       "description": "Upload protocol for media (e.g. \"raw\", \"multipart\").",
-      "location": "query",
-      "type": "string"
-    },
-    "alt": {
-      "location": "query",
-      "type": "string",
-      "default": "json",
-      "enumDescriptions": [
-        "Responses with Content-Type of application/json",
-        "Media download with context-dependent Content-Type",
-        "Responses with Content-Type of application/x-protobuf"
-      ],
-      "description": "Data format for response.",
-      "enum": [
-        "json",
-        "media",
-        "proto"
-      ]
-    },
-    "key": {
-      "description": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
       "type": "string",
       "location": "query"
     },
-    "$.xgafv": {
-      "enum": [
-        "1",
-        "2"
-      ],
-      "description": "V1 error format.",
-      "location": "query",
-      "enumDescriptions": [
-        "v1 error format",
-        "v2 error format"
-      ],
-      "type": "string"
-    },
     "quotaUser": {
       "type": "string",
-      "location": "query",
-      "description": "Available to use for quota purposes for server-side applications. Can be any arbitrary string assigned to a user, but should not exceed 40 characters."
+      "description": "Available to use for quota purposes for server-side applications. Can be any arbitrary string assigned to a user, but should not exceed 40 characters.",
+      "location": "query"
     }
   },
-  "batchPath": "batch",
-  "description": "Parameter Manager is a single source of truth to store, access and manage the lifecycle of your workload parameters. Parameter Manager aims to make management of sensitive application parameters effortless for customers without diminishing focus on security."
+  "basePath": "",
+  "resources": {
+    "projects": {
+      "resources": {
+        "locations": {
+          "resources": {
+            "templates": {
+              "resources": {
+                "versions": {
+                  "methods": {
+                    "delete": {
+                      "response": {
+                        "$ref": "Empty"
+                      },
+                      "httpMethod": "DELETE",
+                      "flatPath": "v1/projects/{projectsId}/locations/{locationsId}/templates/{templatesId}/versions/{versionsId}",
+                      "scopes": [
+                        "https://www.googleapis.com/auth/cloud-platform"
+                      ],
+                      "path": "v1/{+name}",
+                      "parameterOrder": [
+                        "name"
+                      ],
+                      "parameters": {
+                        "requestId": {
+                          "location": "query",
+                          "type": "string",
+                          "description": "Optional. An optional request ID to identify requests. Specify a unique request ID so that if you must retry your request, the server will know to ignore the request if it has already been completed. The server will guarantee that for at least 60 minutes after the first request. For example, consider a situation where you make an initial request and the request times out. If you make the request again with the same request ID, the server can check if original operation with the same request ID was received, and if so, will ignore the second request. This prevents clients from accidentally creating duplicate commitments. The request ID must be a valid UUID with the exception that zero UUID is not supported (00000000-0000-0000-0000-000000000000)."
+                        },
+                        "name": {
+                          "description": "Required. Name of the resource in the format `projects/*/locations/*/templates/*/versions/*`.",
+                          "required": true,
+                          "type": "string",
+                          "location": "path",
+                          "pattern": "^projects/[^/]+/locations/[^/]+/templates/[^/]+/versions/[^/]+$"
+                        }
+                      },
+                      "id": "parametermanager.projects.locations.templates.versions.delete",
+                      "description": "Deletes a single TemplateVersion."
+                    },
+                    "list": {
+                      "response": {
+                        "$ref": "ListTemplateVersionsResponse"
+                      },
+                      "flatPath": "v1/projects/{projectsId}/locations/{locationsId}/templates/{templatesId}/versions",
+                      "httpMethod": "GET",
+                      "parameterOrder": [
+                        "parent"
+                      ],
+                      "scopes": [
+                        "https://www.googleapis.com/auth/cloud-platform"
+                      ],
+                      "path": "v1/{+parent}/versions",
+                      "id": "parametermanager.projects.locations.templates.versions.list",
+                      "description": "Lists TemplateVersions in a given project, location, and template.",
+                      "parameters": {
+                        "filter": {
+                          "description": "Optional. Filtering results",
+                          "type": "string",
+                          "location": "query"
+                        },
+                        "pageSize": {
+                          "type": "integer",
+                          "location": "query",
+                          "description": "Optional. Requested page size. Server may return fewer items than requested. If unspecified, server will pick an appropriate default.",
+                          "format": "int32"
+                        },
+                        "pageToken": {
+                          "type": "string",
+                          "location": "query",
+                          "description": "Optional. A page token, received from a previous `ListTemplateVersions` call. Provide this to retrieve the subsequent page. When paginating, all other parameters provided to `ListTemplateVersions` must match the call that provided the page token."
+                        },
+                        "orderBy": {
+                          "description": "Optional. Hint for how to order the results",
+                          "type": "string",
+                          "location": "query"
+                        },
+                        "parent": {
+                          "pattern": "^projects/[^/]+/locations/[^/]+/templates/[^/]+$",
+                          "required": true,
+                          "type": "string",
+                          "location": "path",
+                          "description": "Required. Parent value for ListTemplateVersionsRequest in the format `projects/*/locations/*/templates/*`."
+                        }
+                      }
+                    },
+                    "patch": {
+                      "scopes": [
+                        "https://www.googleapis.com/auth/cloud-platform"
+                      ],
+                      "parameters": {
+                        "name": {
+                          "type": "string",
+                          "location": "path",
+                          "description": "Identifier. The resource name of the TemplateVersion in the format `projects/*/locations/*/templates/*/versions/*`.",
+                          "required": true,
+                          "pattern": "^projects/[^/]+/locations/[^/]+/templates/[^/]+/versions/[^/]+$"
+                        },
+                        "updateMask": {
+                          "format": "google-fieldmask",
+                          "description": "Optional. Field mask is used to specify the fields to be overwritten in the TemplateVersion resource by the update. The fields specified in the update_mask are relative to the resource, not the full request. A mutable field will be overwritten if it is in the mask. If the user does not provide a mask then all mutable fields present in the request will be overwritten.",
+                          "type": "string",
+                          "location": "query"
+                        },
+                        "requestId": {
+                          "description": "Optional. An optional request ID to identify requests. Specify a unique request ID so that if you must retry your request, the server will know to ignore the request if it has already been completed. The server will guarantee that for at least 60 minutes since the first request. For example, consider a situation where you make an initial request and the request times out. If you make the request again with the same request ID, the server can check if original operation with the same request ID was received, and if so, will ignore the second request. This prevents clients from accidentally creating duplicate commitments. The request ID must be a valid UUID with the exception that zero UUID is not supported (00000000-0000-0000-0000-000000000000).",
+                          "location": "query",
+                          "type": "string"
+                        }
+                      },
+                      "path": "v1/{+name}",
+                      "response": {
+                        "$ref": "TemplateVersion"
+                      },
+                      "flatPath": "v1/projects/{projectsId}/locations/{locationsId}/templates/{templatesId}/versions/{versionsId}",
+                      "description": "Updates a single TemplateVersion.",
+                      "httpMethod": "PATCH",
+                      "parameterOrder": [
+                        "name"
+                      ],
+                      "id": "parametermanager.projects.locations.templates.versions.patch",
+                      "request": {
+                        "$ref": "TemplateVersion"
+                      }
+                    },
+                    "render": {
+                      "flatPath": "v1/projects/{projectsId}/locations/{locationsId}/templates/{templatesId}/versions/{versionsId}:render",
+                      "response": {
+                        "$ref": "RenderTemplateVersionResponse"
+                      },
+                      "httpMethod": "GET",
+                      "parameterOrder": [
+                        "name"
+                      ],
+                      "description": "Gets rendered version of a TemplateVersion.",
+                      "path": "v1/{+name}:render",
+                      "id": "parametermanager.projects.locations.templates.versions.render",
+                      "scopes": [
+                        "https://www.googleapis.com/auth/cloud-platform"
+                      ],
+                      "parameters": {
+                        "parameterVersion": {
+                          "description": "Required. Parameter version used to render the template version.",
+                          "type": "string",
+                          "location": "query"
+                        },
+                        "name": {
+                          "pattern": "^projects/[^/]+/locations/[^/]+/templates/[^/]+/versions/[^/]+$",
+                          "required": true,
+                          "location": "path",
+                          "description": "Required. Name of the resource",
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "get": {
+                      "parameterOrder": [
+                        "name"
+                      ],
+                      "parameters": {
+                        "view": {
+                          "enum": [
+                            "VIEW_UNSPECIFIED",
+                            "BASIC",
+                            "FULL"
+                          ],
+                          "description": "Optional. Specifies the view of the TemplateVersion to return. In the default FULL view, all metadata & payload associated with the TemplateVersion will be returned.",
+                          "enumDescriptions": [
+                            "The default / unset value. The API will default to the FULL view.",
+                            "Include only the metadata for the resource.",
+                            "Include metadata & other relevant payload data as well. This is the default view."
+                          ],
+                          "type": "string",
+                          "location": "query"
+                        },
+                        "name": {
+                          "description": "Required. Name of the resource in the format `projects/*/locations/*/templates/*/versions/*`.",
+                          "pattern": "^projects/[^/]+/locations/[^/]+/templates/[^/]+/versions/[^/]+$",
+                          "required": true,
+                          "type": "string",
+                          "location": "path"
+                        }
+                      },
+                      "scopes": [
+                        "https://www.googleapis.com/auth/cloud-platform"
+                      ],
+                      "id": "parametermanager.projects.locations.templates.versions.get",
+                      "description": "Gets details of a single TemplateVersion.",
+                      "httpMethod": "GET",
+                      "flatPath": "v1/projects/{projectsId}/locations/{locationsId}/templates/{templatesId}/versions/{versionsId}",
+                      "response": {
+                        "$ref": "TemplateVersion"
+                      },
+                      "path": "v1/{+name}"
+                    },
+                    "create": {
+                      "parameters": {
+                        "requestId": {
+                          "location": "query",
+                          "type": "string",
+                          "description": "Optional. An optional request ID to identify requests. Specify a unique request ID so that if you must retry your request, the server will know to ignore the request if it has already been completed. The server will guarantee that for at least 60 minutes since the first request. For example, consider a situation where you make an initial request and the request times out. If you make the request again with the same request ID, the server can check if original operation with the same request ID was received, and if so, will ignore the second request. This prevents clients from accidentally creating duplicate commitments. The request ID must be a valid UUID with the exception that zero UUID is not supported (00000000-0000-0000-0000-000000000000)."
+                        },
+                        "parent": {
+                          "location": "path",
+                          "required": true,
+                          "type": "string",
+                          "description": "Required. Value for parent in the format `projects/*/locations/*/templates/*`.",
+                          "pattern": "^projects/[^/]+/locations/[^/]+/templates/[^/]+$"
+                        },
+                        "templateVersionId": {
+                          "location": "query",
+                          "type": "string",
+                          "description": "Required. Id of the TemplateVersion resource"
+                        }
+                      },
+                      "request": {
+                        "$ref": "TemplateVersion"
+                      },
+                      "description": "Creates a new TemplateVersion in a given project, location, and template.",
+                      "parameterOrder": [
+                        "parent"
+                      ],
+                      "httpMethod": "POST",
+                      "flatPath": "v1/projects/{projectsId}/locations/{locationsId}/templates/{templatesId}/versions",
+                      "path": "v1/{+parent}/versions",
+                      "id": "parametermanager.projects.locations.templates.versions.create",
+                      "response": {
+                        "$ref": "TemplateVersion"
+                      },
+                      "scopes": [
+                        "https://www.googleapis.com/auth/cloud-platform"
+                      ]
+                    }
+                  }
+                }
+              },
+              "methods": {
+                "create": {
+                  "httpMethod": "POST",
+                  "flatPath": "v1/projects/{projectsId}/locations/{locationsId}/templates",
+                  "parameterOrder": [
+                    "parent"
+                  ],
+                  "response": {
+                    "$ref": "Template"
+                  },
+                  "request": {
+                    "$ref": "Template"
+                  },
+                  "parameters": {
+                    "templateId": {
+                      "description": "Required. Id of the Template resource",
+                      "type": "string",
+                      "location": "query"
+                    },
+                    "parent": {
+                      "description": "Required. Value for parent in the format `projects/*/locations/*`.",
+                      "location": "path",
+                      "type": "string",
+                      "pattern": "^projects/[^/]+/locations/[^/]+$",
+                      "required": true
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "description": "Optional. An optional request ID to identify requests. Specify a unique request ID so that if you must retry your request, the server will know to ignore the request if it has already been completed. The server will guarantee that for at least 60 minutes since the first request. For example, consider a situation where you make an initial request and the request times out. If you make the request again with the same request ID, the server can check if original operation with the same request ID was received, and if so, will ignore the second request. This prevents clients from accidentally creating duplicate commitments. The request ID must be a valid UUID with the exception that zero UUID is not supported (00000000-0000-0000-0000-000000000000).",
+                      "location": "query"
+                    }
+                  },
+                  "description": "Creates a new Template in a given project and location.",
+                  "path": "v1/{+parent}/templates",
+                  "scopes": [
+                    "https://www.googleapis.com/auth/cloud-platform"
+                  ],
+                  "id": "parametermanager.projects.locations.templates.create"
+                },
+                "get": {
+                  "httpMethod": "GET",
+                  "parameterOrder": [
+                    "name"
+                  ],
+                  "path": "v1/{+name}",
+                  "scopes": [
+                    "https://www.googleapis.com/auth/cloud-platform"
+                  ],
+                  "flatPath": "v1/projects/{projectsId}/locations/{locationsId}/templates/{templatesId}",
+                  "parameters": {
+                    "name": {
+                      "description": "Required. Name of the resource in the format `projects/*/locations/*/templates/*`.",
+                      "type": "string",
+                      "location": "path",
+                      "required": true,
+                      "pattern": "^projects/[^/]+/locations/[^/]+/templates/[^/]+$"
+                    }
+                  },
+                  "id": "parametermanager.projects.locations.templates.get",
+                  "response": {
+                    "$ref": "Template"
+                  },
+                  "description": "Gets details of a single Template."
+                },
+                "list": {
+                  "httpMethod": "GET",
+                  "flatPath": "v1/projects/{projectsId}/locations/{locationsId}/templates",
+                  "description": "Lists Templates in a given project and location.",
+                  "response": {
+                    "$ref": "ListTemplatesResponse"
+                  },
+                  "id": "parametermanager.projects.locations.templates.list",
+                  "scopes": [
+                    "https://www.googleapis.com/auth/cloud-platform"
+                  ],
+                  "parameterOrder": [
+                    "parent"
+                  ],
+                  "parameters": {
+                    "pageSize": {
+                      "description": "Optional. Requested page size. Server may return fewer items than requested. If unspecified, server will pick an appropriate default.",
+                      "format": "int32",
+                      "type": "integer",
+                      "location": "query"
+                    },
+                    "pageToken": {
+                      "type": "string",
+                      "description": "Optional. A page token, received from a previous `ListTemplates` call. Provide this to retrieve the subsequent page. When paginating, all other parameters provided to `ListTemplates` must match the call that provided the page token.",
+                      "location": "query"
+                    },
+                    "parent": {
+                      "type": "string",
+                      "description": "Required. Parent value for ListTemplatesRequest in the format `projects/*/locations/*`.",
+                      "location": "path",
+                      "pattern": "^projects/[^/]+/locations/[^/]+$",
+                      "required": true
+                    },
+                    "orderBy": {
+                      "location": "query",
+                      "description": "Optional. Hint for how to order the results",
+                      "type": "string"
+                    },
+                    "filter": {
+                      "location": "query",
+                      "description": "Optional. Filtering results",
+                      "type": "string"
+                    }
+                  },
+                  "path": "v1/{+parent}/templates"
+                },
+                "delete": {
+                  "flatPath": "v1/projects/{projectsId}/locations/{locationsId}/templates/{templatesId}",
+                  "description": "Deletes a single Template.",
+                  "response": {
+                    "$ref": "Empty"
+                  },
+                  "scopes": [
+                    "https://www.googleapis.com/auth/cloud-platform"
+                  ],
+                  "parameters": {
+                    "name": {
+                      "type": "string",
+                      "description": "Required. Name of the resource in the format `projects/*/locations/*/templates/*`.",
+                      "location": "path",
+                      "pattern": "^projects/[^/]+/locations/[^/]+/templates/[^/]+$",
+                      "required": true
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "description": "Optional. An optional request ID to identify requests. Specify a unique request ID so that if you must retry your request, the server will know to ignore the request if it has already been completed. The server will guarantee that for at least 60 minutes after the first request. For example, consider a situation where you make an initial request and the request times out. If you make the request again with the same request ID, the server can check if original operation with the same request ID was received, and if so, will ignore the second request. This prevents clients from accidentally creating duplicate commitments. The request ID must be a valid UUID with the exception that zero UUID is not supported (00000000-0000-0000-0000-000000000000).",
+                      "location": "query"
+                    }
+                  },
+                  "id": "parametermanager.projects.locations.templates.delete",
+                  "httpMethod": "DELETE",
+                  "parameterOrder": [
+                    "name"
+                  ],
+                  "path": "v1/{+name}"
+                },
+                "patch": {
+                  "flatPath": "v1/projects/{projectsId}/locations/{locationsId}/templates/{templatesId}",
+                  "response": {
+                    "$ref": "Template"
+                  },
+                  "description": "Updates a single Template.",
+                  "id": "parametermanager.projects.locations.templates.patch",
+                  "parameters": {
+                    "updateMask": {
+                      "location": "query",
+                      "type": "string",
+                      "format": "google-fieldmask",
+                      "description": "Optional. Field mask is used to specify the fields to be overwritten in the Template resource by the update. The fields specified in the update_mask are relative to the resource, not the full request. A mutable field will be overwritten if it is in the mask. If the user does not provide a mask then all mutable fields present in the request will be overwritten."
+                    },
+                    "name": {
+                      "description": "Identifier. The resource name of the Template in the format `projects/*/locations/*/templates/*`.",
+                      "type": "string",
+                      "location": "path",
+                      "required": true,
+                      "pattern": "^projects/[^/]+/locations/[^/]+/templates/[^/]+$"
+                    },
+                    "requestId": {
+                      "description": "Optional. An optional request ID to identify requests. Specify a unique request ID so that if you must retry your request, the server will know to ignore the request if it has already been completed. The server will guarantee that for at least 60 minutes since the first request. For example, consider a situation where you make an initial request and the request times out. If you make the request again with the same request ID, the server can check if original operation with the same request ID was received, and if so, will ignore the second request. This prevents clients from accidentally creating duplicate commitments. The request ID must be a valid UUID with the exception that zero UUID is not supported (00000000-0000-0000-0000-000000000000).",
+                      "type": "string",
+                      "location": "query"
+                    }
+                  },
+                  "request": {
+                    "$ref": "Template"
+                  },
+                  "scopes": [
+                    "https://www.googleapis.com/auth/cloud-platform"
+                  ],
+                  "parameterOrder": [
+                    "name"
+                  ],
+                  "httpMethod": "PATCH",
+                  "path": "v1/{+name}"
+                }
+              }
+            },
+            "parameters": {
+              "resources": {
+                "versions": {
+                  "methods": {
+                    "list": {
+                      "path": "v1/{+parent}/versions",
+                      "scopes": [
+                        "https://www.googleapis.com/auth/cloud-platform"
+                      ],
+                      "httpMethod": "GET",
+                      "id": "parametermanager.projects.locations.parameters.versions.list",
+                      "flatPath": "v1/projects/{projectsId}/locations/{locationsId}/parameters/{parametersId}/versions",
+                      "response": {
+                        "$ref": "ListParameterVersionsResponse"
+                      },
+                      "parameterOrder": [
+                        "parent"
+                      ],
+                      "description": "Lists ParameterVersions in a given project, location, and parameter.",
+                      "parameters": {
+                        "parent": {
+                          "description": "Required. Parent value for ListParameterVersionsRequest in the format `projects/*/locations/*/parameters/*`.",
+                          "required": true,
+                          "location": "path",
+                          "pattern": "^projects/[^/]+/locations/[^/]+/parameters/[^/]+$",
+                          "type": "string"
+                        },
+                        "orderBy": {
+                          "type": "string",
+                          "description": "Optional. Hint for how to order the results",
+                          "location": "query"
+                        },
+                        "pageSize": {
+                          "type": "integer",
+                          "format": "int32",
+                          "location": "query",
+                          "description": "Optional. Requested page size. Server may return fewer items than requested. If unspecified, server will pick an appropriate default."
+                        },
+                        "pageToken": {
+                          "type": "string",
+                          "description": "Optional. A page token, received from a previous `ListParameterVersions` call. Provide this to retrieve the subsequent page. When paginating, all other parameters provided to `ListParameterVersions` must match the call that provided the page token.",
+                          "location": "query"
+                        },
+                        "filter": {
+                          "description": "Optional. Filtering results",
+                          "location": "query",
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "get": {
+                      "flatPath": "v1/projects/{projectsId}/locations/{locationsId}/parameters/{parametersId}/versions/{versionsId}",
+                      "description": "Gets details of a single ParameterVersion.",
+                      "response": {
+                        "$ref": "ParameterVersion"
+                      },
+                      "path": "v1/{+name}",
+                      "parameters": {
+                        "name": {
+                          "description": "Required. Name of the resource in the format `projects/*/locations/*/parameters/*/versions/*`.",
+                          "location": "path",
+                          "required": true,
+                          "pattern": "^projects/[^/]+/locations/[^/]+/parameters/[^/]+/versions/[^/]+$",
+                          "type": "string"
+                        },
+                        "view": {
+                          "enum": [
+                            "VIEW_UNSPECIFIED",
+                            "BASIC",
+                            "FULL"
+                          ],
+                          "description": "Optional. View of the ParameterVersion. In the default FULL view, all metadata & payload associated with the ParameterVersion will be returned.",
+                          "type": "string",
+                          "location": "query",
+                          "enumDescriptions": [
+                            "The default / unset value. The API will default to the FULL view.",
+                            "Include only the metadata for the resource.",
+                            "Include metadata & other relevant payload data as well. This is the default view."
+                          ]
+                        }
+                      },
+                      "scopes": [
+                        "https://www.googleapis.com/auth/cloud-platform"
+                      ],
+                      "parameterOrder": [
+                        "name"
+                      ],
+                      "httpMethod": "GET",
+                      "id": "parametermanager.projects.locations.parameters.versions.get"
+                    },
+                    "patch": {
+                      "httpMethod": "PATCH",
+                      "scopes": [
+                        "https://www.googleapis.com/auth/cloud-platform"
+                      ],
+                      "description": "Updates a single ParameterVersion.",
+                      "id": "parametermanager.projects.locations.parameters.versions.patch",
+                      "parameters": {
+                        "updateMask": {
+                          "format": "google-fieldmask",
+                          "description": "Optional. Field mask is used to specify the fields to be overwritten in the ParameterVersion resource by the update. The fields specified in the update_mask are relative to the resource, not the full request. A mutable field will be overwritten if it is in the mask. If the user does not provide a mask then all mutable fields present in the request will be overwritten.",
+                          "type": "string",
+                          "location": "query"
+                        },
+                        "name": {
+                          "type": "string",
+                          "description": "Identifier. The resource name of the ParameterVersion in the format `projects/*/locations/*/parameters/*/versions/*`.",
+                          "pattern": "^projects/[^/]+/locations/[^/]+/parameters/[^/]+/versions/[^/]+$",
+                          "location": "path",
+                          "required": true
+                        },
+                        "requestId": {
+                          "description": "Optional. An optional request ID to identify requests. Specify a unique request ID so that if you must retry your request, the server will know to ignore the request if it has already been completed. The server will guarantee that for at least 60 minutes since the first request. For example, consider a situation where you make an initial request and the request times out. If you make the request again with the same request ID, the server can check if original operation with the same request ID was received, and if so, will ignore the second request. This prevents clients from accidentally creating duplicate commitments. The request ID must be a valid UUID with the exception that zero UUID is not supported (00000000-0000-0000-0000-000000000000).",
+                          "type": "string",
+                          "location": "query"
+                        }
+                      },
+                      "response": {
+                        "$ref": "ParameterVersion"
+                      },
+                      "path": "v1/{+name}",
+                      "request": {
+                        "$ref": "ParameterVersion"
+                      },
+                      "flatPath": "v1/projects/{projectsId}/locations/{locationsId}/parameters/{parametersId}/versions/{versionsId}",
+                      "parameterOrder": [
+                        "name"
+                      ]
+                    },
+                    "create": {
+                      "flatPath": "v1/projects/{projectsId}/locations/{locationsId}/parameters/{parametersId}/versions",
+                      "parameters": {
+                        "parent": {
+                          "description": "Required. Value for parent in the format `projects/*/locations/*/parameters/*`.",
+                          "type": "string",
+                          "location": "path",
+                          "required": true,
+                          "pattern": "^projects/[^/]+/locations/[^/]+/parameters/[^/]+$"
+                        },
+                        "parameterVersionId": {
+                          "location": "query",
+                          "type": "string",
+                          "description": "Required. Id of the ParameterVersion resource"
+                        },
+                        "requestId": {
+                          "type": "string",
+                          "description": "Optional. An optional request ID to identify requests. Specify a unique request ID so that if you must retry your request, the server will know to ignore the request if it has already been completed. The server will guarantee that for at least 60 minutes since the first request. For example, consider a situation where you make an initial request and the request times out. If you make the request again with the same request ID, the server can check if original operation with the same request ID was received, and if so, will ignore the second request. This prevents clients from accidentally creating duplicate commitments. The request ID must be a valid UUID with the exception that zero UUID is not supported (00000000-0000-0000-0000-000000000000).",
+                          "location": "query"
+                        }
+                      },
+                      "response": {
+                        "$ref": "ParameterVersion"
+                      },
+                      "description": "Creates a new ParameterVersion in a given project, location, and parameter.",
+                      "scopes": [
+                        "https://www.googleapis.com/auth/cloud-platform"
+                      ],
+                      "path": "v1/{+parent}/versions",
+                      "id": "parametermanager.projects.locations.parameters.versions.create",
+                      "parameterOrder": [
+                        "parent"
+                      ],
+                      "httpMethod": "POST",
+                      "request": {
+                        "$ref": "ParameterVersion"
+                      }
+                    },
+                    "delete": {
+                      "scopes": [
+                        "https://www.googleapis.com/auth/cloud-platform"
+                      ],
+                      "parameterOrder": [
+                        "name"
+                      ],
+                      "parameters": {
+                        "name": {
+                          "required": true,
+                          "pattern": "^projects/[^/]+/locations/[^/]+/parameters/[^/]+/versions/[^/]+$",
+                          "type": "string",
+                          "location": "path",
+                          "description": "Required. Name of the resource in the format `projects/*/locations/*/parameters/*/versions/*`."
+                        },
+                        "requestId": {
+                          "description": "Optional. An optional request ID to identify requests. Specify a unique request ID so that if you must retry your request, the server will know to ignore the request if it has already been completed. The server will guarantee that for at least 60 minutes after the first request. For example, consider a situation where you make an initial request and the request times out. If you make the request again with the same request ID, the server can check if original operation with the same request ID was received, and if so, will ignore the second request. This prevents clients from accidentally creating duplicate commitments. The request ID must be a valid UUID with the exception that zero UUID is not supported (00000000-0000-0000-0000-000000000000).",
+                          "location": "query",
+                          "type": "string"
+                        }
+                      },
+                      "path": "v1/{+name}",
+                      "response": {
+                        "$ref": "Empty"
+                      },
+                      "id": "parametermanager.projects.locations.parameters.versions.delete",
+                      "flatPath": "v1/projects/{projectsId}/locations/{locationsId}/parameters/{parametersId}/versions/{versionsId}",
+                      "description": "Deletes a single ParameterVersion.",
+                      "httpMethod": "DELETE"
+                    },
+                    "render": {
+                      "path": "v1/{+name}:render",
+                      "description": "Gets rendered version of a ParameterVersion.",
+                      "parameters": {
+                        "name": {
+                          "pattern": "^projects/[^/]+/locations/[^/]+/parameters/[^/]+/versions/[^/]+$",
+                          "type": "string",
+                          "description": "Required. Name of the resource",
+                          "required": true,
+                          "location": "path"
+                        }
+                      },
+                      "scopes": [
+                        "https://www.googleapis.com/auth/cloud-platform"
+                      ],
+                      "parameterOrder": [
+                        "name"
+                      ],
+                      "id": "parametermanager.projects.locations.parameters.versions.render",
+                      "flatPath": "v1/projects/{projectsId}/locations/{locationsId}/parameters/{parametersId}/versions/{versionsId}:render",
+                      "response": {
+                        "$ref": "RenderParameterVersionResponse"
+                      },
+                      "httpMethod": "GET"
+                    }
+                  }
+                }
+              },
+              "methods": {
+                "get": {
+                  "id": "parametermanager.projects.locations.parameters.get",
+                  "parameterOrder": [
+                    "name"
+                  ],
+                  "parameters": {
+                    "name": {
+                      "location": "path",
+                      "description": "Required. Name of the resource in the format `projects/*/locations/*/parameters/*`.",
+                      "required": true,
+                      "type": "string",
+                      "pattern": "^projects/[^/]+/locations/[^/]+/parameters/[^/]+$"
+                    }
+                  },
+                  "flatPath": "v1/projects/{projectsId}/locations/{locationsId}/parameters/{parametersId}",
+                  "response": {
+                    "$ref": "Parameter"
+                  },
+                  "description": "Gets details of a single Parameter.",
+                  "httpMethod": "GET",
+                  "scopes": [
+                    "https://www.googleapis.com/auth/cloud-platform"
+                  ],
+                  "path": "v1/{+name}"
+                },
+                "list": {
+                  "path": "v1/{+parent}/parameters",
+                  "response": {
+                    "$ref": "ListParametersResponse"
+                  },
+                  "flatPath": "v1/projects/{projectsId}/locations/{locationsId}/parameters",
+                  "httpMethod": "GET",
+                  "scopes": [
+                    "https://www.googleapis.com/auth/cloud-platform"
+                  ],
+                  "parameterOrder": [
+                    "parent"
+                  ],
+                  "parameters": {
+                    "parent": {
+                      "description": "Required. Parent value for ListParametersRequest in the format `projects/*/locations/*`.",
+                      "location": "path",
+                      "pattern": "^projects/[^/]+/locations/[^/]+$",
+                      "type": "string",
+                      "required": true
+                    },
+                    "pageSize": {
+                      "format": "int32",
+                      "description": "Optional. Requested page size. Server may return fewer items than requested. If unspecified, server will pick an appropriate default.",
+                      "type": "integer",
+                      "location": "query"
+                    },
+                    "pageToken": {
+                      "location": "query",
+                      "description": "Optional. A page token, received from a previous `ListParameters` call. Provide this to retrieve the subsequent page. When paginating, all other parameters provided to `ListParameters` must match the call that provided the page token.",
+                      "type": "string"
+                    },
+                    "filter": {
+                      "type": "string",
+                      "description": "Optional. Filtering results",
+                      "location": "query"
+                    },
+                    "orderBy": {
+                      "type": "string",
+                      "description": "Optional. Hint for how to order the results",
+                      "location": "query"
+                    }
+                  },
+                  "id": "parametermanager.projects.locations.parameters.list",
+                  "description": "Lists Parameters in a given project and location."
+                },
+                "patch": {
+                  "parameterOrder": [
+                    "name"
+                  ],
+                  "id": "parametermanager.projects.locations.parameters.patch",
+                  "path": "v1/{+name}",
+                  "flatPath": "v1/projects/{projectsId}/locations/{locationsId}/parameters/{parametersId}",
+                  "request": {
+                    "$ref": "Parameter"
+                  },
+                  "scopes": [
+                    "https://www.googleapis.com/auth/cloud-platform"
+                  ],
+                  "parameters": {
+                    "updateMask": {
+                      "format": "google-fieldmask",
+                      "type": "string",
+                      "location": "query",
+                      "description": "Optional. Field mask is used to specify the fields to be overwritten in the Parameter resource by the update. The fields specified in the update_mask are relative to the resource, not the full request. A mutable field will be overwritten if it is in the mask. If the user does not provide a mask then all mutable fields present in the request will be overwritten."
+                    },
+                    "name": {
+                      "pattern": "^projects/[^/]+/locations/[^/]+/parameters/[^/]+$",
+                      "description": "Identifier. The resource name of the Parameter in the format `projects/*/locations/*/parameters/*`.",
+                      "type": "string",
+                      "required": true,
+                      "location": "path"
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "description": "Optional. An optional request ID to identify requests. Specify a unique request ID so that if you must retry your request, the server will know to ignore the request if it has already been completed. The server will guarantee that for at least 60 minutes since the first request. For example, consider a situation where you make an initial request and the request times out. If you make the request again with the same request ID, the server can check if original operation with the same request ID was received, and if so, will ignore the second request. This prevents clients from accidentally creating duplicate commitments. The request ID must be a valid UUID with the exception that zero UUID is not supported (00000000-0000-0000-0000-000000000000).",
+                      "location": "query"
+                    }
+                  },
+                  "response": {
+                    "$ref": "Parameter"
+                  },
+                  "description": "Updates a single Parameter.",
+                  "httpMethod": "PATCH"
+                },
+                "create": {
+                  "description": "Creates a new Parameter in a given project and location.",
+                  "id": "parametermanager.projects.locations.parameters.create",
+                  "request": {
+                    "$ref": "Parameter"
+                  },
+                  "scopes": [
+                    "https://www.googleapis.com/auth/cloud-platform"
+                  ],
+                  "httpMethod": "POST",
+                  "parameterOrder": [
+                    "parent"
+                  ],
+                  "flatPath": "v1/projects/{projectsId}/locations/{locationsId}/parameters",
+                  "response": {
+                    "$ref": "Parameter"
+                  },
+                  "parameters": {
+                    "requestId": {
+                      "type": "string",
+                      "location": "query",
+                      "description": "Optional. An optional request ID to identify requests. Specify a unique request ID so that if you must retry your request, the server will know to ignore the request if it has already been completed. The server will guarantee that for at least 60 minutes since the first request. For example, consider a situation where you make an initial request and the request times out. If you make the request again with the same request ID, the server can check if original operation with the same request ID was received, and if so, will ignore the second request. This prevents clients from accidentally creating duplicate commitments. The request ID must be a valid UUID with the exception that zero UUID is not supported (00000000-0000-0000-0000-000000000000)."
+                    },
+                    "parameterId": {
+                      "location": "query",
+                      "type": "string",
+                      "description": "Required. Id of the Parameter resource"
+                    },
+                    "parent": {
+                      "pattern": "^projects/[^/]+/locations/[^/]+$",
+                      "type": "string",
+                      "location": "path",
+                      "required": true,
+                      "description": "Required. Value for parent in the format `projects/*/locations/*`."
+                    }
+                  },
+                  "path": "v1/{+parent}/parameters"
+                },
+                "delete": {
+                  "parameters": {
+                    "requestId": {
+                      "type": "string",
+                      "description": "Optional. An optional request ID to identify requests. Specify a unique request ID so that if you must retry your request, the server will know to ignore the request if it has already been completed. The server will guarantee that for at least 60 minutes after the first request. For example, consider a situation where you make an initial request and the request times out. If you make the request again with the same request ID, the server can check if original operation with the same request ID was received, and if so, will ignore the second request. This prevents clients from accidentally creating duplicate commitments. The request ID must be a valid UUID with the exception that zero UUID is not supported (00000000-0000-0000-0000-000000000000).",
+                      "location": "query"
+                    },
+                    "name": {
+                      "type": "string",
+                      "description": "Required. Name of the resource in the format `projects/*/locations/*/parameters/*`.",
+                      "location": "path",
+                      "required": true,
+                      "pattern": "^projects/[^/]+/locations/[^/]+/parameters/[^/]+$"
+                    }
+                  },
+                  "parameterOrder": [
+                    "name"
+                  ],
+                  "description": "Deletes a single Parameter.",
+                  "scopes": [
+                    "https://www.googleapis.com/auth/cloud-platform"
+                  ],
+                  "path": "v1/{+name}",
+                  "flatPath": "v1/projects/{projectsId}/locations/{locationsId}/parameters/{parametersId}",
+                  "httpMethod": "DELETE",
+                  "response": {
+                    "$ref": "Empty"
+                  },
+                  "id": "parametermanager.projects.locations.parameters.delete"
+                }
+              }
+            }
+          },
+          "methods": {
+            "list": {
+              "scopes": [
+                "https://www.googleapis.com/auth/cloud-platform"
+              ],
+              "httpMethod": "GET",
+              "description": "Lists information about the supported locations for this service. This method lists locations based on the resource scope provided in the ListLocationsRequest.name field: * **Global locations**: If `name` is empty, the method lists the public locations available to all projects. * **Project-specific locations**: If `name` follows the format `projects/{project}`, the method lists locations visible to that specific project. This includes public, private, or other project-specific locations enabled for the project. For gRPC and client library implementations, the resource name is passed as the `name` field. For direct service calls, the resource name is incorporated into the request path based on the specific service implementation and version.",
+              "response": {
+                "$ref": "ListLocationsResponse"
+              },
+              "flatPath": "v1/projects/{projectsId}/locations",
+              "parameters": {
+                "extraLocationTypes": {
+                  "repeated": true,
+                  "description": "Optional. Do not use this field unless explicitly documented otherwise. This is primarily for internal usage.",
+                  "location": "query",
+                  "type": "string"
+                },
+                "name": {
+                  "location": "path",
+                  "required": true,
+                  "type": "string",
+                  "pattern": "^projects/[^/]+$",
+                  "description": "The resource that owns the locations collection, if applicable."
+                },
+                "pageToken": {
+                  "description": "A page token received from the `next_page_token` field in the response. Send that page token to receive the subsequent page.",
+                  "location": "query",
+                  "type": "string"
+                },
+                "filter": {
+                  "location": "query",
+                  "description": "A filter to narrow down results to a preferred subset. The filtering language accepts strings like `\"displayName=tokyo\"`, and is documented in more detail in [AIP-160](https://google.aip.dev/160).",
+                  "type": "string"
+                },
+                "pageSize": {
+                  "location": "query",
+                  "format": "int32",
+                  "type": "integer",
+                  "description": "The maximum number of results to return. If not set, the service selects a default."
+                }
+              },
+              "path": "v1/{+name}/locations",
+              "id": "parametermanager.projects.locations.list",
+              "parameterOrder": [
+                "name"
+              ]
+            },
+            "get": {
+              "response": {
+                "$ref": "Location"
+              },
+              "parameterOrder": [
+                "name"
+              ],
+              "httpMethod": "GET",
+              "flatPath": "v1/projects/{projectsId}/locations/{locationsId}",
+              "description": "Gets information about a location.",
+              "scopes": [
+                "https://www.googleapis.com/auth/cloud-platform"
+              ],
+              "id": "parametermanager.projects.locations.get",
+              "path": "v1/{+name}",
+              "parameters": {
+                "name": {
+                  "description": "Resource name for the location.",
+                  "type": "string",
+                  "location": "path",
+                  "required": true,
+                  "pattern": "^projects/[^/]+/locations/[^/]+$"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
 }
